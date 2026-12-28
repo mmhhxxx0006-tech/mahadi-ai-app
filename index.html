@@ -970,4 +970,64 @@ fetch(AUTH_API+'/api/health').then(r=>r.json()).then(d=>{
 }).catch(()=>{});
 authModeSet('login');renderLogin();
 </script>
+
+<!-- Auth-first gate (28 Dec 2026): app opens on signup/login first.
+     Once logged in (mai_session_v2) it is remembered and the gate
+     never shows again until logout. Old mai_session is ignored once
+     so everyone sees the new login-first screen a single time. -->
+<style>
+#authGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;padding:18px 14px 40px;background:radial-gradient(600px 320px at 85% -10%,rgba(124,58,237,.55),transparent 65%),radial-gradient(520px 300px at -10% 110%,rgba(3,105,161,.55),transparent 65%),#070b1a}
+#authGate .gate-wrap{max-width:560px;margin:0 auto}
+#authGate .gate-title{text-align:center;color:#fff;margin:10px 0 4px;font-size:26px;line-height:1.3}
+#authGate .gate-sub{text-align:center;color:#cbd5e1;margin:0 0 16px;line-height:1.6}
+#authGate #loginPanel{margin-top:0!important}
+body.auth-locked{overflow:hidden}
+</style>
+<script>
+(function(){
+ var KEY='mai_session_v2';
+ var panel=document.getElementById('loginPanel');
+ if(!panel)return;
+ var placeholder=document.createComment('loginPanel-home');
+ panel.parentNode.insertBefore(placeholder,panel);
+ function loggedIn(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
+ function update(){
+  var gate=document.getElementById('authGate');
+  if(loggedIn()){
+   document.body.classList.remove('auth-locked');
+   if(gate){placeholder.parentNode.insertBefore(panel,placeholder);gate.remove();}
+   return;
+  }
+  // One-time reset of the old session keys so the login-first
+  // screen is actually seen; after this login it is remembered.
+  try{localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
+      localStorage.removeItem('mai_refer_code');localStorage.removeItem('mai_tokens');}catch(e){}
+  if(typeof renderLogin==='function')renderLogin();
+  if(!gate){
+   gate=document.createElement('div');gate.id='authGate';
+   gate.innerHTML='<div class="gate-wrap"><h2 class="gate-title">🔐 প্রথমে সাইন আপ / লগইন করো</h2>'+
+    '<p class="gate-sub">⛔ সাইন আপ / লগইন ছাড়া অ্যাপে ঢোকা যাবে না।<br>'+
+    '🆕 নতুন হলে Gmail + পাসওয়ার্ড + রেফার কোড (থাকলে) দিয়ে সাইন আপ করো।<br>'+
+    '✅ একবার লগইন করলেই মনে থাকবে — বারবার চাইবে না।</p></div>';
+   document.body.appendChild(gate);
+   gate.querySelector('.gate-wrap').appendChild(panel);
+  }
+  document.body.classList.add('auth-locked');
+  gate.scrollTop=0;
+ }
+ var _done=window.authDone;
+ if(typeof _done==='function'){window.authDone=function(d,msg){
+   try{localStorage.setItem(KEY,d.token);}catch(e){}
+   _done(d,msg);update();
+   if(typeof loginMsg==='function')loginMsg('✅ লগইন হয়ে গেছে — মনে রাখা হলো, বারবার লগইন চাইবে না। 🎉 এখন অ্যাপ ব্যবহার করতে পারবে। বটে ফিরে গিয়ে ✅ ফর্ম শেষ করেছি বাটনে চাপ দিলে বটেও লগইন মনে থাকবে।');
+ };}
+ var _out=window.authLogout;
+ if(typeof _out==='function'){window.authLogout=async function(){
+   try{localStorage.removeItem(KEY);}catch(e){}
+   await _out();update();
+ };}
+ window.authGateUpdate=update;
+ update();
+})();
+</script>
 </body></html>
