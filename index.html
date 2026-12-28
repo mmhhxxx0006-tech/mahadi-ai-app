@@ -4,7 +4,7 @@
 <meta name="description" content="Mahadi Ai Mini App v5 — Portal — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
 <meta name="theme-color" content="#070b1d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atma:wght@500;600;700&family=Baloo+Da+2:wght@500;600;700;800&family=Galada&family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -173,6 +173,25 @@ nav button.on{transform:translateY(-2px)}
 input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 :focus-visible{outline:3px solid rgba(56,189,248,.65);outline-offset:2px}
 @media(max-width:380px){.grid{gap:8px}.card{font-size:13px;padding-inline:3px}.balance{font-size:38px}main{padding-inline:11px}}
+
+/* ===== Modern beautiful Bangla fonts (28 Dec 2026) =====
+   Body/UI: Hind Siliguri · Display/headings: Baloo Da 2 + Galada
+   Story/result reading: Tiro Bangla · Rounded accents: Atma */
+:root{--font-body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+--font-display:'Baloo Da 2','Hind Siliguri',sans-serif;
+--font-deco:'Galada','Baloo Da 2',cursive;
+--font-read:'Tiro Bangla','Hind Siliguri',serif;
+--font-round:'Atma','Baloo Da 2',sans-serif}
+body{font-family:var(--font-body);font-feature-settings:"kern" 1,"liga" 1;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+h1,.topbar b,.balance,.stats b{font-family:var(--font-display)}
+h3,#gate h2,.hero figcaption,.gallery figcaption{font-family:var(--font-deco);font-weight:400;letter-spacing:.2px}
+h3{font-size:23px}
+.tag,.live,.chip,.social a,nav button,.card,button.act,button.ghost,.task b,.feat b,.suggest b{font-family:var(--font-round)}
+.msg{font-family:var(--font-body);line-height:1.65}
+#taskOut{font-family:var(--font-read);font-size:17.5px;line-height:1.85;letter-spacing:.1px;padding:18px 20px}
+#taskOut b{font-family:var(--font-display)}
+input,textarea,select,.composer input{font-family:var(--font-body)}
+input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 </style></head><body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <div id="gate"><div class="box">
@@ -227,7 +246,10 @@ input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 <button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>ভিডিও</button>
 <button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার</button>
 <button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ</button>
-<button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button></div>
+<button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button>
+<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও</button>
+<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets</button>
+<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options</button></div>
 </section>
 <section id="chatTab" class="tab">
 <div class="suggest">
@@ -301,6 +323,17 @@ input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 <p><button class="ghost" onclick="ytClipHelp()">▶️ ক্লিপের উপায় দেখাও</button></p><div id="clipYtOut"></div>
 <p><small>⚠️ শুধু নিজের ভিডিও বা মালিকের অনুমতি / Creative Commons থাকলেই ক্লিপ করো। অন্যের কপিরাইট ভিডিও ক্লিপ করে ছাড়লে ক্লেইম/স্ট্রাইক আসতে পারে। আগে থেকে থাকা ওয়াটারমার্ক/ক্রেডিট মোছা হয় না। ব্রাউজারে ক্লিপ রিয়েল-টাইমে তৈরি হয় (১৫ সেকেন্ডের ক্লিপে ~১৫ সেকেন্ড লাগবে)।</small></p>
 </div>
+<div class="panel" style="margin-top:14px" id="assetsPanel"><h3 style="margin-top:0">💎 Assets · ✅ Task options · 🎵 গান · 🖼️ Binance NFT</h3>
+<div class="grid">
+<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও<br><small>/music — Gemini Lyria, লিমিটে লোকাল সুর</small></button>
+<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets<br><small>/assets — পয়েন্ট, রেফারেল, NFT</small></button>
+<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options<br><small>/tasks — কাজ বেছে নাও</small></button>
+<button class="card" onclick="botCmd('/nft')"><span>🖼️</span>Binance NFT<br><small>/nft — mint প্যাকেজ + গাইড</small></button>
+</div>
+<p><small>🔐 এই Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো।
+তাই Gemini চ্যাট/ছবি/গান বটের সার্ভার থেকে চলে। কার্ডে চাপ দিলে বট খুলবে, সেখানে কমান্ডটা লিখলেই কাজ হবে।
+NFT-র ক্ষেত্রেও বট mint করে না বা খরচ করে না — /nft-তে গাইড পাবে, mint নিজের Binance অ্যাকাউন্টে নিজেকেই করতে হবে।</small></p>
+</div>
 <div class="social">
 <a href="https://t.me/mahadiai001">📢 Telegram চ্যানেল</a>
 <a href="https://www.youtube.com/@islamicvoicebangla03-yt">▶️ YouTube</a>
@@ -320,6 +353,7 @@ input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
 if(localStorage.getItem('followed'))document.getElementById('gate').style.display='none';
 function followDone(){localStorage.setItem('followed','1');document.getElementById('gate').style.display='none';}
+function botCmd(cmd){toast('🤖 বটে গিয়ে লেখো: '+cmd);window.open('https://t.me/mahadiai_bot','_blank');}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600);}
 function tab(id,btn){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));
 document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(e=>e.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});}
