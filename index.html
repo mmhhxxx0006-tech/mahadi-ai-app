@@ -1,0 +1,168 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Mahadi Ai</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;background:var(--tg-theme-bg-color,#0f172a);color:var(--tg-theme-text-color,#fff)}
+header{padding:16px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899);text-align:center}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+nav{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:var(--tg-theme-bg-color,#0f172a);z-index:5}
+nav button{flex:1;padding:10px 4px;border:0;border-radius:12px;background:#1e293b;color:#cbd5e1;font-weight:600}
+nav button.on{background:#0ea5e9;color:#fff}
+main{padding:0 12px 90px}.tab{display:none}.tab.on{display:block}
+#chat{height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.5;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word}
+.me{align-self:flex-end;background:#0ea5e9;color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#1e293b;border-bottom-left-radius:4px}
+.row{display:flex;gap:8px}input,textarea,select{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:16px;width:100%}
+button.act{padding:12px 18px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:18px 10px;border-radius:16px;background:#1e293b;text-align:center;border:0;color:#fff;font-size:15px}
+.card span{display:block;font-size:28px;margin-bottom:6px}
+img.out,video.out{width:100%;border-radius:16px;margin-top:12px}
+#gate{position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .box{max-width:400px;width:100%;text-align:center}#gate a{display:block;margin:10px 0;padding:13px;border-radius:12px;background:#1e293b;color:#fff;text-decoration:none;font-weight:700}
+#gate button{width:100%;padding:14px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;font-size:16px}
+small{opacity:.7}.spin{opacity:.7}
+</style></head><body>
+<div id="gate"><div class="box"><h2>❤️ আগে ফলো / সাবস্ক্রাইব করো</h2>
+<p>চারটিতেই ফলো না করলে Mini App ব্যবহার করা যাবে না।</p>
+<a href="https://www.youtube.com/@islamicvoicebangla03-yt" target="_blank">▶️ YouTube সাবস্ক্রাইব করো</a>
+<a href="https://www.facebook.com/61596804174974" target="_blank">👍 Facebook পেজ ফলো করো</a>
+<a href="https://www.tiktok.com/@froutvlog123" target="_blank">🎵 TikTok ফলো করো</a>
+<a href="https://t.me/mahadiai001" target="_blank">📢 Telegram চ্যানেল জয়েন করো</a>
+<button onclick="followDone()">✅ আমি ফলো করেছি</button></div></div>
+<header><h1>🤖 Mahadi Ai</h1><p>তোমার আধুনিক AI এজেন্ট — চ্যাট, ছবি, ভিডিও সব এক জায়গায়</p></header>
+<nav>
+<button class="on" onclick="tab('chatTab',this)">💬 চ্যাট</button>
+<button onclick="tab('imageTab',this)">🖼 ছবি</button>
+<button onclick="tab('videoTab',this)">🎬 ভিডিও</button>
+<button onclick="tab('portalTab',this)">🌐 পোর্টাল</button></nav>
+<main>
+<section id="chatTab" class="tab on"><div id="chat"></div>
+<div class="row"><input id="chatIn" placeholder="কথা লেখো..." onkeydown="if(event.key==='Enter')sendChat()">
+<button class="act" onclick="sendChat()">পাঠাও</button></div></section>
+<section id="imageTab" class="tab"><h3>🖼 ছবি বানাও (1080×1920)</h3>
+<textarea id="imgPrompt" rows="3" placeholder="beautiful village in Bangladesh, sunset, cinematic"></textarea>
+<p><button class="act" onclick="makeImage()">ছবি বানাও</button> <span id="imgStatus" class="spin"></span></p>
+<div id="imgOut"></div></section>
+<section id="videoTab" class="tab"><h3>🎬 ছবি থেকে জুম ভিডিও (ব্রাউজারেই বানায়)</h3>
+<input type="file" id="vidFile" accept="image/*">
+<p><button class="act" onclick="makeVideo()">ভিডিও বানাও</button> <span id="vidStatus" class="spin"></span></p>
+<div id="vidOut"></div></section>
+<section id="portalTab" class="tab"><h3>🌐 সব ফিচার</h3><div class="grid" id="grid"></div>
+<p><select id="taskKind"></select></p>
+<textarea id="taskArg" rows="3" placeholder="বিষয় / লেখা এখানে লেখো"></textarea>
+<p><button class="act" onclick="runTask()">চালাও</button> <span id="taskStatus" class="spin"></span></p>
+<div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
+<p><small>❤️ <a href="https://t.me/mahadiai001" style="color:#38bdf8">Telegram চ্যানেল</a> ·
+<a href="https://www.youtube.com/@islamicvoicebangla03-yt" style="color:#38bdf8">YouTube</a></small></p>
+</section></main>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+if(localStorage.getItem('followed'))document.getElementById('gate').style.display='none';
+function followDone(){localStorage.setItem('followed','1');document.getElementById('gate').style.display='none';}
+function tab(id,btn){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));
+document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(e=>e.classList.remove('on'));btn.classList.add('on');}
+function bubble(t,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;
+const c=document.getElementById('chat');c.appendChild(d);c.scrollTop=c.scrollHeight;return d;}
+bubble('আসসালামু আলাইকুম! 👋 আমি Mahadi Ai। কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো।','bot');
+const SYSTEM="Your name is Mahadi Ai. If anyone asks your name, answer: 'আমার নাম Mahadi Ai'. Greet with আসসালামু আলাইকুম / ওয়ালাইকুম আসসালাম, NEVER Namaste/নমস্তে. Reply in natural Bengali script unless user writes another language. Short, friendly, human-like. Never say দোস্ত, never say you are busy. Do not address the user as Mahadi.";
+let history=[];
+function clean(t){return (t||'').replace(/নমস্তে|নমস্কার|namaste/gi,'আসসালামু আলাইকুম').replace(/দোস্ত/g,'বন্ধু').trim();}
+function localReply(t){const s=t.toLowerCase();
+ if(/তোমার নাম|তুমি কে|your name|who are you|নাম কী|নাম কি/.test(s))return 'আসসালামু আলাইকুম! আমার নাম Mahadi Ai 🤖 — তোমার নিজের AI এজেন্ট।';
+ if(/আসসালামু|salam|সালাম/.test(s)&&s.length<=30)return 'ওয়ালাইকুম আসসালাম! কেমন আছো?';
+ if(/কেমন আছ|kemon acho|how are you/.test(s))return 'আলহামদুলিল্লাহ ভালো। তুমি কেমন আছো?';
+ if(/ধন্যবাদ|thank/.test(s))return 'তোমাকেও ধন্যবাদ! ❤️ আর কিছু লাগলে বলো।';
+ return 'বুঝলাম। আরেকটু বিস্তারিত বলো, আমি সাহায্য করছি।';}
+async function aiText(prompt,msgs){
+ try{
+  const r=await fetch('https://text.pollinations.ai/?referrer=mahadiai_bot',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages:msgs||[{role:'system',content:SYSTEM},{role:'user',content:prompt}],model:'openai-fast'})});
+  const t=clean(await r.text());
+  if(r.ok&&t.length>1&&!/free limit|payment required|rate limit/i.test(t))return t;
+ }catch(e){}
+ try{
+  const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent((SYSTEM+'\n'+prompt).slice(0,1500))+'?model=openai-fast&referrer=mahadiai_bot');
+  const t=clean(await r.text());
+  if(r.ok&&t.length>1&&!/free limit|payment required|rate limit/i.test(t))return t;
+ }catch(e){}
+ return null;}
+async function sendChat(){const i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;i.value='';
+ bubble(t,'me');const wait=bubble('লিখছি...','bot');
+ const fixed=/তোমার নাম|তুমি কে|your name|who are you|নাম কী|নাম কি|আসসালামু/.test(t.toLowerCase())&&t.length<=40;
+ let reply=fixed?localReply(t):await aiText(t,[{role:'system',content:SYSTEM},...history.slice(-10),{role:'user',content:t}]);
+ if(!reply)reply=localReply(t);
+ wait.textContent=reply;history.push({role:'user',content:t},{role:'assistant',content:reply});history=history.slice(-20);}
+async function makeImage(){const p=document.getElementById('imgPrompt').value.trim();if(!p)return alert('বর্ণনা লেখো');
+ const s=document.getElementById('imgStatus');s.textContent='ছবি বানাচ্ছি... (ফ্রি লিমিটে ১ মিনিট পর্যন্ত লাগতে পারে)';
+ const full=p+', ultra detailed, cinematic lighting, vibrant colors, sharp focus, high quality, no text, no letters, no words, no watermark';
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=720&height=1280&nologo=true&model=sana&referrer=mahadiai_bot&seed='+Math.floor(Math.random()*999999);
+ const img=new Image();img.className='out';img.alt=p;
+ img.onload=()=>{s.textContent='';};
+ img.onerror=()=>{s.textContent='ছবি বানানো গেল না — ফ্রি লিমিট হতে পারে, ১ মিনিট পর আবার চেষ্টা করো।';};
+ document.getElementById('imgOut').innerHTML='';document.getElementById('imgOut').appendChild(img);
+ const a=document.createElement('a');a.href=url;a.target='_blank';a.textContent='📥 বড় ছবি খোলো / ডাউনলোড করো';a.style.color='#38bdf8';
+ const par=document.createElement('p');par.appendChild(a);document.getElementById('imgOut').appendChild(par);
+ img.src=url;}
+async function makeVideo(){const f=document.getElementById('vidFile').files[0];if(!f)return alert('ছবি বেছে নাও');
+ const s=document.getElementById('vidStatus');
+ if(!window.MediaRecorder){s.textContent='এই ব্রাউজারে ভিডিও বানানো যাবে না — বটে ছবি পাঠাও।';return;}
+ s.textContent='ভিডিও বানাচ্ছি...';
+ const bmp=await createImageBitmap(f);
+ const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const ctx=cv.getContext('2d');
+ const stream=cv.captureStream(30);
+ const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+ const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:{videoBitsPerSecond:6000000});
+ const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);rec.start();
+ const t0=performance.now(),DUR=6000;
+ await new Promise(res=>{function frame(now){const p=Math.min(1,(now-t0)/DUR);
+   const scale=Math.max(cv.width/bmp.width,cv.height/bmp.height)*(1+0.18*p);
+   const w=bmp.width*scale,h=bmp.height*scale;
+   ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+   ctx.drawImage(bmp,(cv.width-w)/2,(cv.height-h)/2,w,h);
+   if(p<1)requestAnimationFrame(frame);else res();}requestAnimationFrame(frame);});
+ rec.stop();await done;
+ const type=rec.mimeType||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+ const url=URL.createObjectURL(new Blob(chunks,{type}));
+ document.getElementById('vidOut').innerHTML=`<video class="out" src="${url}" controls autoplay loop playsinline></video><p><a href="${url}" download="mahadi-ai.${ext}" style="color:#38bdf8">📥 ডাউনলোড করো (.${ext})</a></p>`;
+ s.textContent='হয়ে গেছে! এটা ছবির ওপর ক্যামেরা-জুম ভিডিও, আসল Veo motion নয়।';}
+const TASKS=[['script','🎬','ভিডিও স্ক্রিপ্ট'],['title','🏷','টাইটেল'],['hashtag','🔖','হ্যাশট্যাগ'],
+['caption','✍️','ক্যাপশন'],['story','📖','গল্প'],['study','📚','পড়াশোনা'],['quiz','❓','কুইজ'],
+['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
+['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড']];
+const PROMPTS={script:'এই বিষয়ে ৬০ সেকেন্ডের বাংলা ভিডিওর ভয়েসওভার স্ক্রিপ্ট লেখো, মজার ও আকর্ষণীয় করে: ',
+title:'এই বিষয়ে YouTube-এর জন্য ৫টা আকর্ষণীয় বাংলা টাইটেল দাও, নম্বর দিয়ে: ',
+hashtag:'এই বিষয়ের ভিডিওর জন্য ১৫টা বাংলা+ইংরেজি হ্যাশট্যাগ দাও, এক লাইনে: ',
+caption:'এই বিষয়ে YouTube-এর জন্য ৩টা আকর্ষণীয় বাংলা টাইটেল আর হ্যাশট্যাগ দাও: ',
+story:'এই বিষয়ে ছোট সুন্দর বাংলা গল্প লেখো (২০০ শব্দের মধ্যে): ',
+study:'আলিম ছাত্রের জন্য সহজ বাংলায় বুঝিয়ে দাও, উদাহরণসহ: ',
+quiz:'এই বিষয়ে বাংলায় ৩টা MCQ কুইজ বানাও, অপশন ক খ গ ঘ, শেষে উত্তর আলাদা করে দাও: ',
+translate:'Translate this to Bengali if English, or to English if Bengali. Only translation: '};
+const grid=document.getElementById('grid'),sel=document.getElementById('taskKind');
+TASKS.forEach(([k,icon,name])=>{sel.innerHTML+=`<option value="${k}">${icon} ${name}</option>`;
+grid.innerHTML+=`<button class="card" onclick="sel.value='${k}';document.getElementById('taskArg').focus()"><span>${icon}</span>${name}</button>`;});
+function calc(expr){const e=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**').replace(/,/g,'');
+ if(!/^[0-9+\-*/().% ]+$/.test(e))throw new Error('bad');
+ const v=Function('"use strict";return('+e+')')();
+ return '🧮 '+expr+' = '+v;}
+async function runTask(){const kind=sel.value,arg=document.getElementById('taskArg').value.trim();
+ const s=document.getElementById('taskStatus'),out=document.getElementById('taskOut');s.textContent='কাজ চলছে...';out.style.display='block';out.textContent='';
+ try{
+  if(kind==='qr'){out.innerHTML=`<img class="out" src="https://api.qrserver.com/v1/create-qr-code/?size=900x900&margin=20&data=${encodeURIComponent(arg||'https://t.me/mahadiai_bot')}">`;}
+  else if(kind==='calc'){out.textContent=calc(arg);}
+  else if(kind==='weather'){const city=arg||'Dhaka';
+   const d=await (await fetch('https://wttr.in/'+encodeURIComponent(city)+'?format=j1')).json();
+   const c=d.current_condition[0];
+   out.textContent=`🌦 ${city}-এর আবহাওয়া\n🌡 তাপমাত্রা: ${c.temp_C}°C (অনুভূত ${c.FeelsLikeC}°C)\n☁️ ${c.weatherDesc[0].value}\n💧 আর্দ্রতা: ${c.humidity}%\n💨 বাতাস: ${c.windspeedKmph} km/h`;}
+  else if(kind==='prayer'){const city=arg||'Dhaka';
+   const d=(await (await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Bangladesh&method=1')).json()).data.timings;
+   const names={Fajr:'ফজর',Sunrise:'সূর্যোদয়',Dhuhr:'যোহর',Asr:'আসর',Maghrib:'মাগরিব',Isha:'এশা'};
+   out.textContent='🕌 আজকের নামাজের সময় ('+city+')\n'+Object.entries(names).map(([k,v])=>v+': '+d[k]).join('\n');}
+  else{const r=await aiText(PROMPTS[kind]+(arg||'বাংলাদেশ'));
+   out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
+  s.textContent='';
+ }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+</script></body></html>
