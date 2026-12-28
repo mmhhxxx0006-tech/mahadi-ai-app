@@ -1,0 +1,25 @@
+# Render Blueprint for the Mahadi Ai Mini App backend.
+# Repo root must contain: index.html, profile-photo.jpg, server.py,
+# requirements.txt, render.yaml (this file). No secrets in this file:
+# TELEGRAM_BOT_TOKEN is entered only in the Render dashboard.
+services:
+  - type: web
+    name: mahadi-ai-app
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      # Optional: enables OTP delivery to linked Telegram accounts.
+      # sync: false = Render asks for the value in the dashboard;
+      # leave it empty to run without Telegram OTP delivery.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      # Account store location. Render free filesystem is ephemeral:
+      # accounts are lost on redeploy/restart. With a paid persistent
+      # disk mounted at /data, change this to /data/accounts.json.
+      - key: AUTH_DATA_FILE
+        value: /tmp/mahadi-accounts.json
+      - key: CORS_ORIGIN
+        value: https://mmhhxxx0006-tech.github.io

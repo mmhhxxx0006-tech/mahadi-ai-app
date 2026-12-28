@@ -870,7 +870,7 @@ async function authOtp(){const f=loginFields();if(!f.email)return loginMsg('আ�
  catch(e){loginMsg('⚠️ এই পেজ থেকে OTP পাঠানো যাচ্ছে না — বটে /login দিয়ে ইমেইল যুক্ত করে OTP নাও।');}}
 async function authSetPassword(){const f=loginFields();
  if(f.password.length<8)return loginMsg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দাও।');
- if(!f.otp)return loginMsg('আগে OTP নাও (বটে /login অথবা OTP বাটন)।');
+ // New account: OTP may be empty. Existing account: server requires OTP.
  loginMsg('পাসওয়ার্ড সেট করছি...');
  try{const d=await authPost('/api/auth/set-password',f);
   localStorage.setItem('mai_session',d.token);localStorage.setItem('mai_login_email',d.email);
