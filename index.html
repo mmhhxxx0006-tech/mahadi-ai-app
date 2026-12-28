@@ -1,7 +1,7 @@
 <!doctype html><html lang="bn" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Mahadi Ai — তোমার AI এজেন্ট</title>
-<meta name="description" content="Mahadi Ai Mini App v3 — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
+<meta name="description" content="Mahadi Ai Mini App v4 — Portal — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
 <meta name="theme-color" content="#070b1d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -112,6 +112,19 @@ small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
 .feat b{display:block;color:var(--txt);font-size:15px;margin-bottom:2px}
 #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(13,18,42,.94);color:#fff;border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+.portal-hero{background:linear-gradient(135deg,rgba(14,165,233,.35),rgba(139,92,246,.35),rgba(236,72,153,.3));border:1px solid var(--line);border-radius:28px;padding:20px;text-align:center;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.balance{font-family:'Baloo Da 2',sans-serif;font-size:44px;line-height:1.1;font-weight:800}
+.coin{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 60%,#b45309);box-shadow:0 14px 34px rgba(245,158,11,.5);animation:floaty 3s ease-in-out infinite}
+.progress{height:12px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);border-radius:999px;transition:width .6s}
+.task{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin:10px 0;text-align:left}
+.task .ic{font-size:26px}.task b{display:block}.task small{display:block}
+.task button{margin-left:auto;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.stats b{display:block;font-size:20px}
+.refbox{display:flex;gap:8px}.refbox input{flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--input);color:var(--txt);min-width:0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div class="aurora"><i></i><i></i><i></i></div>
@@ -143,12 +156,34 @@ small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
 <div class="hero" id="hero"></div>
 
 <main>
-<section id="chatTab" class="tab on">
+<section id="homeTab" class="tab on">
+<div class="portal-hero"><div class="coin">🪙</div>
+<small>আমার পয়েন্ট ব্যালেন্স</small><div class="balance"><span id="points">0</span> <small>পয়েন্ট</small></div>
+<p style="color:var(--mut);margin:6px 0">⭐ এটা শুধু অ্যাপের মজার পয়েন্ট — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
+<div class="progress"><i id="mineBar"></i></div>
+<p id="mineStatus">⛏️ ডেইলি পয়েন্ট নিতে নিচের বাটনে চাপ দাও</p>
+<button class="act" id="mineBtn" onclick="startMining()">⛏️ পয়েন্ট সংগ্রহ শুরু করো</button></div>
+<div class="stats"><div><b id="stToday">0</b><small>আজকের পয়েন্ট</small></div><div><b id="stTasks">0/4</b><small>টাস্ক শেষ</small></div><div><b id="stLevel">1</b><small>লেভেল</small></div></div>
+<h3>🎁 রিওয়ার্ড টাস্ক</h3><div id="taskList"></div>
+<h3>👥 বন্ধুকে ইনভাইট করো</h3><div class="panel">
+<p style="margin-top:0;color:var(--mut)">তোমার রেফারেল লিংক বন্ধুকে পাঠাও — বন্ধু বটে জয়েন করলে বটে রেফারেল গণনা হবে।</p>
+<div class="refbox"><input id="refLink" readonly value="https://t.me/mahadiai_bot"><button class="act" onclick="copyRef()">📋 কপি</button></div>
+<p><button class="ghost" onclick="shareRef()">↗ বন্ধুকে শেয়ার করো</button></p></div>
+<h3>🚀 দ্রুত ফিচার</h3>
+<div class="grid">
+<button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট</button>
+<button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও</button>
+<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>ভিডিও</button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার</button>
+<button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ</button>
+<button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button></div>
+</section>
+<section id="chatTab" class="tab">
 <div class="suggest">
 <button onclick="ask('আসসালামু আলাইকুম! কেমন আছো?')"><b>👋 সালাম দাও</b><span>কথা শুরু করো Mahadi Ai-এর সাথে</span></button>
 <button onclick="ask('একটা মজার গল্প বলো')"><b>📖 মজার গল্প</b><span>ছোট্ট হাসির গল্প শোনো</span></button>
 <button onclick="ask('আজকের জন্য একটা সুন্দর উপদেশ দাও')"><b>💡 আজকের উপদেশ</b><span>দিনটা সুন্দর করার পরামর্শ</span></button>
-<button onclick="tab('imageTab',document.querySelectorAll('nav button')[1])"><b>🖼 ছবি বানাই</b><span>লেখা থেকে AI ছবি তৈরি করো</span></button>
+<button onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><b>🖼 ছবি বানাই</b><span>লেখা থেকে AI ছবি তৈরি করো</span></button>
 </div>
 <div class="panel"><div id="chat"></div></div>
 <div class="chips">
@@ -199,7 +234,8 @@ small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
 </section></main>
 <div id="toast"></div>
 <nav>
-<button class="on" onclick="tab('chatTab',this)"><span>💬</span>চ্যাট</button>
+<button class="on" onclick="tab('homeTab',this)"><span>🏠</span>হোম</button>
+<button onclick="tab('chatTab',this)"><span>💬</span>চ্যাট</button>
 <button onclick="tab('imageTab',this)"><span>🖼</span>ছবি</button>
 <button onclick="tab('videoTab',this)"><span>🎬</span>ভিডিও</button>
 <button onclick="tab('portalTab',this)"><span>🌐</span>পোর্টাল</button></nav>
@@ -235,7 +271,7 @@ PRESETS.forEach(([title,sub,prompt],i)=>{
  f.innerHTML='<img loading="lazy" alt="">'+'<figcaption>'+title+'<small>'+sub+' — ট্যাপ করে বানাও</small></figcaption>';
  const img=f.querySelector('img');img.alt=title;img.src=presetUrl(prompt,720,420,1000+i);
  img.onerror=()=>{img.style.display='none';};
- f.onclick=()=>{tab('imageTab',document.querySelectorAll('nav button')[1]);document.getElementById('imgPrompt').value=prompt;toast('🖼 প্রিসেট বেছে নেওয়া হয়েছে — "ছবি বানাও" চাপো');};
+ f.onclick=()=>{tab('imageTab',document.querySelectorAll('nav button')[2]);document.getElementById('imgPrompt').value=prompt;toast('🖼 প্রিসেট বেছে নেওয়া হয়েছে — "ছবি বানাও" চাপো');};
  hero.appendChild(f);
  const g=document.createElement('figure');
  g.innerHTML='<img loading="lazy" alt="">'+'<figcaption>'+title+'</figcaption>';
@@ -363,9 +399,47 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
   s.textContent='';
  }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
-function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav button')[3]);sel.value=kind;document.getElementById('taskArg').value=arg;runTask();}
+function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav button')[4]);sel.value=kind;document.getElementById('taskArg').value=arg;runTask();}
 function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button,.card,nav button'))buzz();});
 function ask(t){document.getElementById('chatIn').value=t;sendChat();}
 function copyOut(){const t=document.getElementById('taskOut').innerText;if(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast('📋 কপি হয়েছে');}}
+
+// Portal points (local only, not money/crypto)
+let pts=+localStorage.getItem('mai_points')||0;
+let doneTasks=JSON.parse(localStorage.getItem('mai_tasks')||'[]');
+const TASKS2=[['yt','▶️','YouTube সাবস্ক্রাইব','https://www.youtube.com/@islamicvoicebangla03-yt',50],
+['fb','👍','Facebook ফলো','https://www.facebook.com/61596804174974',50],
+['tk','🎵','TikTok ফলো','https://www.tiktok.com/@froutvlog123',50],
+['tg','📢','Telegram চ্যানেল জয়েন','https://t.me/mahadiai001',50]];
+function savePts(){localStorage.setItem('mai_points',pts);renderPortal();}
+function renderPortal(){document.getElementById('points').textContent=pts;
+ document.getElementById('stTasks').textContent=doneTasks.length+'/4';
+ document.getElementById('stLevel').textContent=1+Math.floor(pts/500);
+ const today=localStorage.getItem('mai_today_'+new Date().toDateString())||0;
+ document.getElementById('stToday').textContent=today;
+ const tl=document.getElementById('taskList');tl.innerHTML='';
+ TASKS2.forEach(([id,ic,name,url,reward])=>{const done=doneTasks.includes(id);
+  const d=document.createElement('div');d.className='task';
+  d.innerHTML='<span class="ic">'+ic+'</span><div><b>'+name+'</b><small>+'+reward+' পয়েন্ট</small></div>';
+  const b=document.createElement('button');b.className=done?'ghost':'act';b.textContent=done?'✅ শেষ':'যাও';
+  b.disabled=done;b.onclick=()=>{window.open(url,'_blank');setTimeout(()=>{if(!doneTasks.includes(id)){doneTasks.push(id);localStorage.setItem('mai_tasks',JSON.stringify(doneTasks));pts+=reward;addToday(reward);savePts();toast('🎉 +'+reward+' পয়েন্ট!');}},1500);};
+  d.appendChild(b);tl.appendChild(d);});}
+function addToday(n){const k='mai_today_'+new Date().toDateString();localStorage.setItem(k,(+localStorage.getItem(k)||0)+n);}
+let mineTimer=null;
+function startMining(){const last=+localStorage.getItem('mai_mine')||0;const now=Date.now();
+ if(now-last<4*3600*1000){const left=Math.ceil((4*3600*1000-(now-last))/60000);
+  document.getElementById('mineStatus').textContent='⏳ আবার পয়েন্ট নিতে পারবে '+left+' মিনিট পর';toast('⏳ '+left+' মিনিট পর আবার');return;}
+ const btn=document.getElementById('mineBtn');btn.disabled=true;let p=0;
+ document.getElementById('mineStatus').textContent='⛏️ পয়েন্ট সংগ্রহ হচ্ছে...';
+ mineTimer=setInterval(()=>{p+=4;document.getElementById('mineBar').style.width=Math.min(100,p)+'%';
+  if(p>=100){clearInterval(mineTimer);localStorage.setItem('mai_mine',Date.now());pts+=100;addToday(100);savePts();
+   document.getElementById('mineStatus').textContent='🎉 +১০০ পয়েন্ট পেয়েছো! ৪ ঘণ্টা পর আবার নিতে পারবে।';
+   btn.disabled=false;btn.textContent='⛏️ আবার সংগ্রহ করো';toast('🎉 +100 পয়েন্ট!');}},120);}
+function refUrl(){const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+ return 'https://t.me/mahadiai_bot'+(uid?'?start=ref_'+uid:'');}
+document.getElementById('refLink').value=refUrl();
+function copyRef(){navigator.clipboard&&navigator.clipboard.writeText(refUrl());toast('📋 রেফারেল লিংক কপি হয়েছে');}
+function shareRef(){window.open('https://t.me/share/url?url='+encodeURIComponent(refUrl())+'&text='+encodeURIComponent('Mahadi Ai বটে জয়েন করো 🤖'),' _blank'.trim());}
+renderPortal();
 </script></body></html>
