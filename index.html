@@ -221,7 +221,8 @@ small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
 <div class="panel" style="margin-top:14px">
 <p style="margin-top:0"><select id="taskKind"></select></p>
 <textarea id="taskArg" rows="3" placeholder="বিষয় / লেখা এখানে লেখো"></textarea>
-<p><button class="act" onclick="runTask()">🚀 চালাও</button> <button class="ghost" onclick="copyOut()">📋 কপি</button> <button class="ghost" onclick="shareApp()">↗ শেয়ার</button> <span id="taskStatus" class="spin"></span></p>
+<p><button class="act" onclick="runTask()">🚀 চালাও</button> <button class="ghost" onclick="copyOut()">📋 কপি</button> <button class="ghost" onclick="downloadOut()">📥 .txt ডাউনলোড</button> <button class="ghost" onclick="shareApp()">↗ শেয়ার</button> <span id="taskStatus" class="spin"></span></p>
+<p><small>📖 গল্প, #️⃣ হ্যাশট্যাগ, ✨ প্রম্পট, 🔑 Keyword, 💻 Code — যেটাই বানাও, 📋 কপি বাটনে পুরোটা কপি হবে, 📥 .txt ডাউনলোডে ফাইল হিসেবে নামবে।</small></p>
 <div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
 </div>
 <div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার</h3>
@@ -374,8 +375,8 @@ async function makeVideo(){const f=document.getElementById('vidFile').files[0];i
  s.textContent='হয়ে গেছে! এটা ছবির ওপর ক্যামেরা-জুম ভিডিও, আসল Veo motion নয়।';}
 const TASKS=[['script','🎬','ভিডিও স্ক্রিপ্ট'],['title','🏷','টাইটেল'],['hashtag','🔖','হ্যাশট্যাগ'],
 ['caption','✍️','ক্যাপশন'],['story','📖','গল্প'],['study','📚','পড়াশোনা'],['quiz','❓','কুইজ'],
-['prompt','✨','Prompt Maker'],['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
-['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড']];
+['prompt','✨','Prompt Maker'],['keyword','🔑','Keyword'],['code','💻','Code'],['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
+['deepsearch','🔎','Deep Search'],['socialsearch','👤','নাম/Username সার্চ'],['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড']];
 const PROMPTS={script:'বিষয়: {A}\n৬০ সেকেন্ডের বাংলা ভিডিওর ভয়েসওভার স্ক্রিপ্ট লেখো (১৩০-১৫০ শব্দ): [০-৫স হুক] [৫-২৫স শুরু ও সমস্যা] [২৫-৪৫স মোড়, সংলাপসহ] [৪৫-৬০স পাঞ্চলাইন + ফলো আহ্বান]।',
 title:'বিষয়: {A}\nYouTube-এর জন্য ঠিক ৫টা আকর্ষণীয় বাংলা টাইটেল দাও নম্বর দিয়ে, ৫ রকম স্টাইলে (প্রশ্ন/চমক/সংখ্যা/আবেগ/রহস্য), শেষে ইমোজি।',
 hashtag:'বিষয়: {A}\nঠিক ১৫টা বাংলা+ইংরেজি হ্যাশট্যাগ দাও এক লাইনে, শুধু হ্যাশট্যাগ।',
@@ -384,6 +385,9 @@ story:'বিষয়: {A}\nসুন্দর সম্পূর্ণ বা�
 study:'বিষয়: {A}\nআলিম ছাত্রের জন্য সহজ বাংলায়: ১) মূল ধারণা ২) ধাপে ধাপে ব্যাখ্যা উদাহরণসহ ৩) মনে রাখো — পরীক্ষার পয়েন্ট বুলেটে ৪) যাচাইয়ের ২টা প্রশ্ন।',
 quiz:'বিষয়: {A}\nবাংলায় ঠিক ৫টা MCQ, অপশন ক) খ) গ) ঘ), শেষে ✅ উত্তর আলাদা করে।',
 prompt:'তুমি expert prompt engineer। চাহিদা: {A}\nভাষা বলা থাকলে সেই ভাষায়, না থাকলে 🇧🇩 বাংলা ও 🇬🇧 English দুটো prompt দাও। ছবি হলে আলো/ক্যামেরা/স্টাইল/ratio, ভিডিও হলে দৃশ্য/নড়াচড়া/ক্যামেরা/সংলাপ/৮ সেকেন্ড, লেখা হলে role/টোন/দৈর্ঘ্য/কাঠামো নির্দিষ্ট করো। কপি করে ব্যবহারের মতো করে দাও, শেষে ২টা variation আইডিয়া।',
+keyword:'বিষয়: {A}\nYouTube ভিডিওর জন্য সেরা ২০টা keyword/tag দাও। প্রথম লাইনে 🔑 Keyword: তারপর সব keyword কমা দিয়ে এক লাইনে, বাংলা ও ইংরেজি মিশিয়ে, সার্চের মতো করে। আর কিছু নয়।',
+code:'চাহিদা: {A}\nতুমি expert programmer। সম্পূর্ণ চালানো যায় এমন code লেখো। ভাষা বলা থাকলে সেই ভাষায়, না থাকলে Python। প্রথম লাইনে 💻 তোমার Code: তারপর শুধু code, ছোট বাংলা commentসহ। শেষে ▶️ চালাতে: এক লাইনে।',
+deepsearch:'বিষয়: {A}\nগভীর অনুসন্ধানের মতো বাংলায় বিস্তারিত গোছানো উত্তর: ১) সারাংশ ২) মূল তথ্য ধাপে ধাপে ৩) গুরুত্বপূর্ণ পয়েন্ট বুলেটে ৪) ভুল ধারণা থাকলে ঠিক করো ৫) আরও জানতে কী খুঁজবে। নিশ্চিত না হলে বানিয়ে বলো না।',
 translate:'Translate this to Bengali if English, or to English if Bengali. Only translation: {A}'};
 const grid=document.getElementById('grid'),sel=document.getElementById('taskKind');
 TASKS.forEach(([k,icon,name])=>{sel.innerHTML+=`<option value="${k}">${icon} ${name}</option>`;
@@ -395,7 +399,16 @@ function calc(expr){const e=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/
 async function runTask(){const kind=sel.value,arg=document.getElementById('taskArg').value.trim();
  const s=document.getElementById('taskStatus'),out=document.getElementById('taskOut');s.textContent='কাজ চলছে...';out.style.display='block';out.textContent='';
  try{
-  if(kind==='qr'){document.getElementById('qrLink').value=arg;document.getElementById('qrPanel').scrollIntoView({behavior:'smooth'});await makeQR(arg);out.innerHTML='🔳 নিচের QR মেকারে তৈরি হয়েছে — গ্যালারির ছবি/ভিডিওও বসাতে পারবে।';}
+  if(kind==='socialsearch'){const name=arg.replace(/^@/,'').trim(),q=encodeURIComponent(name),u=encodeURIComponent(name.replace(/\s+/g,''));
+   out.innerHTML='👤 <b>নাম/Username সার্চ: '+name.replace(/</g,'&lt;')+'</b><br><br>'+
+   '<a href="https://www.facebook.com/search/people/?q='+q+'" target="_blank" style="color:#38bdf8">👍 Facebook সার্চ</a> · '+
+   '<a href="https://www.instagram.com/'+u+'/" target="_blank" style="color:#38bdf8">📸 Instagram</a> · '+
+   '<a href="https://www.tiktok.com/@'+u+'" target="_blank" style="color:#38bdf8">🎵 TikTok</a> · '+
+   '<a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" style="color:#38bdf8">▶️ YouTube</a> · '+
+   '<a href="https://x.com/search?q='+q+'&f=user" target="_blank" style="color:#38bdf8">𝕏 X</a> · '+
+   '<a href="https://www.google.com/search?q='+q+'+facebook+instagram+tiktok" target="_blank" style="color:#38bdf8">🔎 Google</a>'+
+   '<br><br>⚠️ ছবি/মুখ দেখে মানুষ চেনা হয় না। একই নামের প্রোফাইল মানেই সেই মানুষের অ্যাকাউন্ট নয় — নিজে যাচাই করো।';}
+  else if(kind==='qr'){document.getElementById('qrLink').value=arg;document.getElementById('qrPanel').scrollIntoView({behavior:'smooth'});await makeQR(arg);out.innerHTML='🔳 নিচের QR মেকারে তৈরি হয়েছে — গ্যালারির ছবি/ভিডিওও বসাতে পারবে।';}
   else if(kind==='calc'){out.textContent=calc(arg);}
   else if(kind==='weather'){const city=arg||'Dhaka';
    const d=await (await fetch('https://wttr.in/'+encodeURIComponent(city)+'?format=j1')).json();
@@ -406,7 +419,9 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    const names={Fajr:'ফজর',Sunrise:'সূর্যোদয়',Dhuhr:'যোহর',Asr:'আসর',Maghrib:'মাগরিব',Isha:'এশা'};
    out.textContent='🕌 আজকের নামাজের সময় ('+city+')\n'+Object.entries(names).map(([k,v])=>v+': '+d[k]).join('\n');}
   else{const r=await aiText(PROMPTS[kind].replace('{A}',arg||'বাংলাদেশ'));
-   out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
+   out.textContent=r||localTask(kind,arg||'বাংলাদেশ');
+   if(kind==='deepsearch'){const q=encodeURIComponent(arg);out.innerHTML+='<br><br>🔎 <b>আসল সোর্স দেখো:</b> <a href="https://www.google.com/search?q='+q+'" target="_blank" style="color:#38bdf8">Google</a> · <a href="https://bn.wikipedia.org/w/index.php?search='+q+'" target="_blank" style="color:#38bdf8">Wikipedia</a> · <a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" style="color:#38bdf8">YouTube</a><br><small>AI সারাংশে ভুল থাকতে পারে, গুরুত্বপূর্ণ তথ্য সোর্সে যাচাই করো।</small>';}}
+  lastTask={kind:kind,text:out.innerText};
   s.textContent='';
  }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
 
@@ -449,7 +464,21 @@ function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav butt
 function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button,.card,nav button'))buzz();});
 function ask(t){document.getElementById('chatIn').value=t;sendChat();}
-function copyOut(){const t=document.getElementById('taskOut').innerText;if(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast('📋 কপি হয়েছে');}}
+let lastTask={kind:'result',text:''};
+function localTask(kind,arg){
+ if(kind==='deepsearch')return '🔎 Deep Search: '+arg+'\n\nফ্রি AI লিমিটে সারাংশ আসেনি — নিচের Google/Wikipedia লিংকে সোর্স দেখো, একটু পরে আবার চেষ্টা করো।';
+ if(kind==='keyword')return '🔑 Keyword:\n'+[arg,arg+' video',arg+' bangla',arg+' funny','bangla comedy','funny video bangladesh','viral bangla video','bangla cartoon','hasir adda','youtube shorts bangla','trending bangla','mojar video'].join(', ');
+ if(kind==='code')return '💻 তোমার Code:\n\n# Mahadi Ai — '+arg+"\ndef main():\n    print('আসসালামু আলাইকুম! "+arg.replace(/'/g,'')+"')\n\nif __name__ == '__main__':\n    main()\n\n▶️ চালাতে: python main.py";
+ if(kind==='hashtag')return '#'+arg.replace(/\s+/g,'')+' #মজারভিডিও #বাংলাকার্টুন #হাসিরআড্ডা #FunnyVideo #BanglaVideo #ViralVideo #Shorts #Bangladesh #Trending #Comedy';
+ if(kind==='story')return '📖 '+arg+' — এক অদম্য মনের গল্প\n\nনদীর ধারের ছোট্ট এক গ্রামে থাকত রাহিম। সে ভাবত, একদিন '+arg+' নিয়ে এমন কিছু করবে যা সবাইকে অবাক করে দেবে। মানুষ হাসত, কিন্তু সে হাল ছাড়েনি। দিনের পর দিন পরিশ্রমের পর একদিন সত্যিই তার স্বপ্ন পূরণ হলো।\n\nশিক্ষা: হাল না ছেড়ে ধৈর্য আর পরিশ্রম করলে অসম্ভবও সম্ভব হয়, ইনশাআল্লাহ।';
+ if(kind==='prompt')return '✨ তোমার Prompt তৈরি!\n\n🇧🇩 বাংলা:\n'+arg+' — সিনেমাটিক আলো, সুন্দর কম্পোজিশন, উজ্জ্বল রঙ, ultra detailed, 9:16, কোনো লেখা বা ওয়াটারমার্ক নয়।\n\n🇬🇧 English:\n'+arg+' — cinematic lighting, beautiful composition, vibrant colors, ultra detailed, 9:16 aspect ratio, no text, no watermark.';
+ return 'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
+function downloadOut(){const t=document.getElementById('taskOut').innerText;if(!t){toast('আগে কিছু বানাও');return;}
+ const name='mahadi-ai-'+(lastTask.kind||'result')+'.txt';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('📥 '+name+' ডাউনলোড হচ্ছে');}
+async function copyOut(){const t=document.getElementById('taskOut').innerText;if(!t){toast('আগে কিছু বানাও');return;}
+ try{await navigator.clipboard.writeText(t);toast('📋 পুরোটা কপি হয়েছে');}
+ catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 পুরোটা কপি হয়েছে');}}
 
 // Portal points (local only, not money/crypto)
 let pts=+localStorage.getItem('mai_points')||0;
