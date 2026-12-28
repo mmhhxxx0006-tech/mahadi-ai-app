@@ -45,6 +45,7 @@ h1{font-family:'Baloo Da 2','Hind Siliguri',sans-serif;margin:2px 0 0;font-size:
 .hero::-webkit-scrollbar{display:none}
 .hero figure{position:relative;flex:0 0 72%;max-width:320px;margin:0;border-radius:24px;overflow:hidden;scroll-snap-align:center;border:1px solid var(--line);background:linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899);box-shadow:0 16px 40px rgba(0,0,0,.35);cursor:pointer}
 .hero img{width:100%;height:168px;object-fit:cover;display:block}
+.hero .presetArt{height:168px;display:flex;align-items:center;justify-content:center;font-size:72px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 45%),linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899)}
 .hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font-weight:800;font-size:15px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
 .hero figcaption small{display:block;font-weight:600;opacity:.85}
 main{padding:8px 14px 118px;max-width:640px;margin:0 auto}
@@ -92,6 +93,7 @@ button.ghost{padding:10px 16px;border:1px solid var(--line);border-radius:14px;b
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
 .gallery figure{margin:0;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;border:1px solid var(--line);background:linear-gradient(135deg,#0ea5e9,#ec4899)}
 .gallery img{width:100%;height:92px;object-fit:cover;display:block;transition:.3s}
+.gallery .presetArt{height:92px;display:flex;align-items:center;justify-content:center;font-size:42px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 45%),linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899)}
 .gallery figure:active img{transform:scale(1.08)}
 .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;color:#fff;font-size:12.5px;font-weight:800;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 img.out,video.out{width:100%;border-radius:20px;margin-top:12px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.35)}
@@ -271,16 +273,18 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="sendbtn" onclick="sendChat()" aria-label="পাঠাও">➤</button>
 </div>
 <div class="feat">
-<div><b>🖼 AI ছবি</b>লেখা দিলেই সুন্দর ছবি বানিয়ে দেবো</div>
+<div><b>🍌 Nano Banana ছবি</b>শুধু Gemini মডেলে ছবি, মুখ বদলাবে না</div>
 <div><b>🎬 ভিডিও</b>ছবি থেকে সিনেমাটিক জুম ভিডিও</div>
 <div><b>🎬 স্ক্রিপ্ট-টাইটেল</b>ভিডিওর জন্য তৈরি লেখা এক ক্লিকে</div>
 <div><b>🕌 নামাজ-আবহাওয়া</b>প্রতিদিনের দরকারি তথ্য সাথে সাথে</div>
 </div></section>
 
-<section id="imageTab" class="tab"><h3>🖼 ছবি বানাও</h3><div class="panel">
+<section id="imageTab" class="tab"><h3>🍌 ছবি বানাও — শুধু Nano Banana (Gemini)</h3><div class="panel">
+<p style="color:var(--mut);margin-top:0">ছবির মডেল শুধু একটাই: <b>🍌 Nano Banana — Gemini API মডেল</b>। অন্য কোনো ছবির মডেল এখানে নেই। মানুষের মুখ বদলাবে না — নিজের ছবি এডিট করতে বটে ছবি পাঠিয়ে ক্যাপশনে লেখো কী বদলাবে।</p>
 <textarea id="imgPrompt" rows="3" placeholder="beautiful village in Bangladesh, sunset, cinematic"></textarea>
 <div class="gallery" id="gallery"></div>
-<p style="margin:0"><button class="act" onclick="makeImage()">✨ ছবি বানাও</button> <span id="imgStatus" class="spin"></span></p>
+<p style="margin:0"><button class="act" onclick="makeImage()">🍌 Nano Banana দিয়ে বানাও</button> <span id="imgStatus" class="spin"></span></p>
+<p><small>🔐 এই ওয়েবসাইট/Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো। তাই বাটনে চাপ দিলে কমান্ডটা কপি হয়ে বট খুলবে; বটে পেস্ট করে পাঠালেই Gemini Nano Banana দিয়ে ছবি তৈরি হবে। Gemini-র ফ্রি লিমিট শেষ থাকলে বট অন্য মডেলে যাবে না, সৎভাবে বলবে পরে আবার চেষ্টা করতে।</small></p>
 <div id="imgOut"></div></div></section>
 
 <section id="videoTab" class="tab"><h3>🎬 ছবি থেকে ভিডিও</h3><div class="panel">
@@ -367,7 +371,9 @@ async function shareApp(){const data={title:'Mahadi Ai',text:'Mahadi Ai — ত�
  try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e&&e.name==='AbortError')return;}
  try{await navigator.clipboard.writeText(data.text+' '+data.url);toast('📋 লিংক কপি হয়েছে — বন্ধুকে পাঠাও!');}
  catch(e){window.open('https://t.me/share/url?url='+encodeURIComponent(data.url)+'&text='+encodeURIComponent(data.text),'_blank');}}
-// hero + gallery presets (stable Pollinations URLs, fixed seeds)
+// hero + gallery presets: prompt ideas only (no other image model).
+// Tapping one fills the prompt; the picture itself is made ONLY by
+// Nano Banana (Gemini) in the bot — see makeImage().
 const PRESETS=[
 ['🌿 বাংলাদেশের গ্রাম','নদী, নৌকা আর সকালের কুয়াশা','green village of Bangladesh, river, boat, morning fog, cinematic'],
 ['🕌 সূর্যাস্তে মসজিদ','সোনালি আলোয় শান্ত সৌন্দর্য','beautiful mosque at sunset, golden light, reflection in water'],
@@ -375,20 +381,19 @@ const PRESETS=[
 ['🌆 ঢাকার রাত','নিয়ন আলোয় আধুনিক শহর','Dhaka city at night, neon lights, rickshaw, cinematic'],
 ['🥟 গরম সামোসা','খাবারের ছবি এক ক্লিকে','delicious samosa on plate, steam, food photography'],
 ['🚀 মহাকাশ অভিযান','কল্পনার জগতে ঘুরে এসো','astronaut in space, colorful nebula, ultra detailed']];
-function presetUrl(p,w,h,seed){return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', ultra detailed, vibrant colors, no text, no watermark')+'?width='+w+'&height='+h+'&nologo=true&model=sana&referrer=mahadiai_bot&seed='+seed;}
 const hero=document.getElementById('hero'),gallery=document.getElementById('gallery');
-PRESETS.forEach(([title,sub,prompt],i)=>{
+PRESETS.forEach(([title,sub,prompt])=>{
+ const emoji=title.split(' ')[0];
  const f=document.createElement('figure');
- f.innerHTML='<img loading="lazy" alt="">'+'<figcaption>'+title+'<small>'+sub+' — ট্যাপ করে বানাও</small></figcaption>';
- const img=f.querySelector('img');img.alt=title;img.src=presetUrl(prompt,720,420,1000+i);
- img.onerror=()=>{img.style.display='none';};
- f.onclick=()=>{tab('imageTab',document.querySelectorAll('nav button')[2]);document.getElementById('imgPrompt').value=prompt;toast('🖼 প্রিসেট বেছে নেওয়া হয়েছে — "ছবি বানাও" চাপো');};
+ const art=document.createElement('div');art.className='presetArt';art.textContent=emoji;f.appendChild(art);
+ const cap=document.createElement('figcaption');cap.textContent=title;
+ const sm=document.createElement('small');sm.textContent=sub+' — ট্যাপ করে Nano Banana দিয়ে বানাও';cap.appendChild(sm);f.appendChild(cap);
+ f.onclick=()=>{tab('imageTab',document.querySelectorAll('nav button')[2]);document.getElementById('imgPrompt').value=prompt;toast('🍌 প্রিসেট বেছে নেওয়া হয়েছে — "Nano Banana দিয়ে বানাও" চাপো');};
  hero.appendChild(f);
  const g=document.createElement('figure');
- g.innerHTML='<img loading="lazy" alt="">'+'<figcaption>'+title+'</figcaption>';
- const gi=g.querySelector('img');gi.alt=title;gi.src=presetUrl(prompt,420,420,1000+i);
- gi.onerror=()=>{gi.style.display='none';};
- g.onclick=()=>{document.getElementById('imgPrompt').value=prompt;toast('✅ প্রিসেট সেট হয়েছে');};
+ const gart=document.createElement('div');gart.className='presetArt';gart.textContent=emoji;g.appendChild(gart);
+ const gcap=document.createElement('figcaption');gcap.textContent=title;g.appendChild(gcap);
+ g.onclick=()=>{document.getElementById('imgPrompt').value=prompt;toast('✅ প্রিসেট সেট হয়েছে — Nano Banana দিয়ে বানাও');};
  gallery.appendChild(g);});
 // chat
 function bubble(t,cls){const d=document.createElement('div');d.className='msg '+cls;
@@ -441,16 +446,24 @@ function voiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechReco
  rec.onend=()=>{btn.classList.remove('rec');btn.textContent='🎤';};
  try{rec.start();}catch(e){btn.classList.remove('rec');btn.textContent='🎤';}}
 async function makeImage(){const p=document.getElementById('imgPrompt').value.trim();if(!p)return alert('বর্ণনা লেখো');
- const s=document.getElementById('imgStatus');s.textContent='ছবি বানাচ্ছি... (ফ্রি লিমিটে ১ মিনিট পর্যন্ত লাগতে পারে)';
- const full=p+', ultra detailed, cinematic lighting, vibrant colors, sharp focus, high quality, no text, no letters, no words, no watermark';
- const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=720&height=1280&nologo=true&model=sana&referrer=mahadiai_bot&seed='+Math.floor(Math.random()*999999);
- const img=new Image();img.className='out';img.alt=p;
- img.onload=()=>{s.textContent='';};
- img.onerror=()=>{s.textContent='ছবি বানানো গেল না — ফ্রি লিমিট হতে পারে, ১ মিনিট পর আবার চেষ্টা করো।';};
- document.getElementById('imgOut').innerHTML='';document.getElementById('imgOut').appendChild(img);
- const a=document.createElement('a');a.href=url;a.target='_blank';a.textContent='📥 বড় ছবি খোলো / ডাউনলোড করো';a.style.color='#38bdf8';
- const par=document.createElement('p');par.appendChild(a);document.getElementById('imgOut').appendChild(par);
- img.src=url;}
+ // ONLY Nano Banana (Gemini). This static page cannot hold the Gemini
+ // API key (anyone could steal it), so the command is copied and the
+ // bot opens — pasting it there makes the picture with Gemini only.
+ // No Pollinations/Sana/Flux/Turbo or any other image model here.
+ const cmd='/image '+p;
+ const s=document.getElementById('imgStatus'),out=document.getElementById('imgOut');
+ let copied=false;
+ try{await navigator.clipboard.writeText(cmd);copied=true;}catch(e){}
+ s.textContent=copied?'🍌 কমান্ড কপি হয়েছে — বটে পেস্ট করে পাঠাও, Nano Banana দিয়ে ছবি হবে।':'🍌 নিচের কমান্ডটা কপি করে বটে পাঠাও।';
+ out.innerHTML='';
+ const par=document.createElement('p');
+ const code=document.createElement('code');code.textContent=cmd;code.style.wordBreak='break-word';par.appendChild(code);out.appendChild(par);
+ const btn=document.createElement('button');btn.className='act';btn.textContent='🤖 বট খোলো — Nano Banana দিয়ে ছবি বানাও';
+ btn.onclick=()=>window.open('https://t.me/mahadiai_bot','_blank');out.appendChild(btn);
+ const note=document.createElement('p');
+ note.innerHTML='<small>👤 মানুষের মুখ বদলাবে না। নিজের ছবি এডিট করতে বটে ছবিটা পাঠিয়ে ক্যাপশনে লেখো কী বদলাবে — মুখ একই থাকবে। Gemini লিমিট শেষ থাকলে বট অন্য মডেলে যাবে না।</small>';
+ out.appendChild(note);
+ toast('🍌 শুধু Nano Banana (Gemini) — বটে কমান্ডটা পাঠাও');}
 async function makeVideo(){const f=document.getElementById('vidFile').files[0];if(!f)return alert('ছবি বেছে নাও');
  const s=document.getElementById('vidStatus');
  if(!window.MediaRecorder){s.textContent='এই ব্রাউজারে ভিডিও বানানো যাবে না — বটে ছবি পাঠাও।';return;}
