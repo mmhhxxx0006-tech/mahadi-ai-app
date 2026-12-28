@@ -16,6 +16,22 @@ services:
       # leave it empty to run without Telegram OTP delivery.
       - key: TELEGRAM_BOT_TOKEN
         sync: false
+      # Optional: OTP to Gmail/email. Set ALL of SMTP_HOST/SMTP_USER/
+      # SMTP_PASS in the dashboard to enable; leave empty and OTP
+      # goes to Telegram only (UI says so honestly). Gmail example:
+      # SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_USER=<gmail>,
+      # SMTP_PASS=<Gmail App Password, NOT the real password>,
+      # SMTP_FROM=<gmail>. Never commit these values.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       # Account store location. Render free filesystem is ephemeral:
       # accounts are lost on redeploy/restart. With a paid persistent
       # disk mounted at /data, change this to /data/accounts.json.

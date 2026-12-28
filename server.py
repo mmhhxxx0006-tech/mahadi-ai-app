@@ -6,7 +6,8 @@ Email + Password + OTP auth API the login panel already calls:
 
     GET  /api/health
     POST /api/auth/otp           {email}
-    POST /api/auth/set-password  {email, password, otp}
+    POST /api/auth/signup        {email, password, refer_code, otp}
+    POST /api/auth/set-password  {email, password, otp, refer_code}
     POST /api/auth/login         {email, password, otp}
     POST /api/auth/me            {token}
     POST /api/auth/logout        {token}
@@ -18,9 +19,16 @@ Safety design (same rules as bot.py):
 - Session tokens are random, stored hashed, 7-day expiry.
 - Generic error messages (no account enumeration); passwords, OTPs and
   tokens are never logged or returned (except a fresh session token).
-- OTP delivery: only to the Telegram account linked to the login, and
-  only if TELEGRAM_BOT_TOKEN is set in the host's environment (Render
-  dashboard -> Environment). The token must never be committed to git.
+- OTP delivery: to the account email (Gmail etc.) ONLY if SMTP is
+  configured in the host environment (SMTP_HOST/SMTP_PORT/SMTP_USER/
+  SMTP_PASS/SMTP_FROM; for Gmail use an App Password, never the real
+  Gmail password), and/or to the linked Telegram account if
+  TELEGRAM_BOT_TOKEN is set. Secrets must never be committed to git.
+  With neither configured, OTP cannot be delivered and the API/UI
+  say so honestly instead of pretending an email was sent.
+- Signup accepts an optional refer code (another account's MAI-XXXXXX
+  code, or ref_<telegram_id>); each account gets its own refer code
+  and a referral count. Referral credit is fun points only.
 - First registration: set-password on a new email creates the account
   (email ownership is NOT verified - the email is the account name, as
   in the bot). Changing an existing password always requires a valid
@@ -40,9 +48,12 @@ import json
 import os
 import re
 import secrets
+import smtplib
+import ssl
 import threading
 import time
 import urllib.request
+from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +74,20 @@ EMAIL_RE = re.compile(r"[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}")
 def norm_email(email):
     email = (email or "").strip().lower()
     return email if EMAIL_RE.fullmatch(email) else ""
+
+
+REFER_RE = re.compile(r"(?:MAI-[A-Z0-9]{6}|REF_\d{3,20}|\d{3,20})")
+
+
+def norm_refer_code(code):
+    code = re.sub(r"\s+", "", str(code or "")).upper()
+    code = code.replace("REF-", "REF_")
+    return code if REFER_RE.fullmatch(code) else ""
+
+
+def smtp_configured():
+    return bool(os.environ.get("SMTP_HOST") and os.environ.get("SMTP_USER")
+                and os.environ.get("SMTP_PASS"))
 
 
 def hash_secret(secret, salt_hex):
@@ -135,43 +160,131 @@ class AuthStore:
         table[key] = hits
         return len(hits) >= limit
 
-    # -- API ----------------------------------------------------------
-    def request_otp(self, email):
-        """Returns (code, telegram_id) for delivery, or (None, None).
+    # -- refer codes --------------------------------------------------
+    @staticmethod
+    def _ensure_refer(rec, d):
+        if not rec.get("refer_code"):
+            alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+            while True:
+                code = "MAI-" + "".join(
+                    secrets.choice(alphabet) for _ in range(6))
+                if all(r.get("refer_code") != code for r in d.values()):
+                    break
+            rec["refer_code"] = code
+        rec.setdefault("referral_count", 0)
+        rec.setdefault("referred_by", "")
+        return rec["refer_code"]
 
-        The caller must deliver the code ONLY to that Telegram account
-        and must answer the web user generically either way."""
+    def _apply_refer(self, d, email, rec, refer_code):
+        """Apply optional refer code once, at signup. Returns
+        (ok, applied): ok=False only when a code was given but does
+        not belong to any account (so the form can say so honestly)."""
+        code = norm_refer_code(refer_code)
+        if not str(refer_code or "").strip():
+            return True, False
+        if not code:
+            return False, False
+        for other_email, other in d.items():
+            if other_email == email:
+                continue
+            self._ensure_refer(other, d)
+            match = (other.get("refer_code") == code or
+                     (other.get("telegram_id") and
+                      code in (str(other["telegram_id"]),
+                               "REF_" + str(other["telegram_id"]))))
+            if match:
+                if not rec.get("referred_by"):
+                    rec["referred_by"] = other["refer_code"]
+                    other["referral_count"] = int(
+                        other.get("referral_count", 0) or 0) + 1
+                return True, True
+        # A bare ref_<telegram_id> from the bot counts even before that
+        # person made a web account; count is kept on a stub record.
+        m = re.fullmatch(r"(?:REF_)?(\d{3,20})", code)
+        if m:
+            stub_key = "telegram:" + m.group(1)
+            stub = d.setdefault(stub_key, {
+                "email": "", "telegram_id": int(m.group(1)),
+                "pw_salt": "", "pw_hash": "", "sessions": {}})
+            self._ensure_refer(stub, d)
+            if not rec.get("referred_by"):
+                rec["referred_by"] = "REF_" + m.group(1)
+                stub["referral_count"] = int(
+                    stub.get("referral_count", 0) or 0) + 1
+            return True, True
+        return False, False
+
+    def account_info(self, email):
+        email = norm_email(email)
+        with self.lock:
+            d = self._load()
+            rec = d.get(email) if email else None
+            if not rec:
+                return {}
+            code = self._ensure_refer(rec, d)
+            self._save(d)
+            return {"email": email, "refer_code": code,
+                    "referral_count": int(rec.get("referral_count", 0) or 0),
+                    "referred_by": rec.get("referred_by", "")}
+
+    # -- API ----------------------------------------------------------
+    def request_otp_delivery(self, email):
+        """Returns dict(code, telegram_id, email) or empty dict.
+        Caller delivers ONLY to that email / Telegram account and
+        answers the web user generically about account existence."""
         email = norm_email(email)
         if not email:
-            return None, None
+            return {}
         with self.lock:
             if self._rate_limited(self._otp_sent, email, 5, 3600):
-                return None, None
+                return {}
             d = self._load()
             rec = d.get(email)
-            if not rec or not rec.get("telegram_id"):
-                return None, None
+            if not rec or not rec.get("pw_hash") and not rec.get("telegram_id"):
+                # Still allow OTP for a bot-linked account pre-password.
+                if not rec:
+                    return {}
             code = self._new_otp(rec)
             self._save(d)
             self._otp_sent.setdefault(email, []).append(time.time())
-            return code, int(rec["telegram_id"])
+            return {"code": code, "email": email,
+                    "telegram_id": int(rec["telegram_id"])
+                    if rec.get("telegram_id") else None}
 
-    def set_password(self, email, otp_code, password):
-        """New email -> register. Existing account -> OTP required."""
+    def request_otp(self, email):
+        """Backward-compatible (code, telegram_id) wrapper."""
+        got = self.request_otp_delivery(email)
+        if not got:
+            return None, None
+        return got["code"], got["telegram_id"]
+
+    def set_password(self, email, otp_code, password, refer_code=""):
+        """New email -> register (optional refer code). Existing
+        account -> OTP required. Returns (ok, token_or_error_key)."""
         email = norm_email(email)
         if not email or len(password or "") < 8:
-            return False, None
+            return False, "weak_password"
         with self.lock:
             d = self._load()
             rec = d.get(email)
+            is_new = rec is None or not rec.get("pw_hash")
             if rec is None:
                 rec = {"email": email, "telegram_id": None,
                        "pw_salt": "", "pw_hash": "",
                        "created": time.strftime("%Y-%m-%d"), "sessions": {}}
                 d[email] = rec
-            elif not self._check_otp(rec, otp_code):
+            elif rec.get("pw_hash") and not self._check_otp(rec, otp_code):
                 self._save(d)  # persist OTP try count
-                return False, None
+                return False, "bad_otp"
+            elif not rec.get("pw_hash") and rec.get("telegram_id") \
+                    and otp_code and not self._check_otp(rec, otp_code):
+                self._save(d)
+                return False, "bad_otp"
+            self._ensure_refer(rec, d)
+            if is_new and str(refer_code or "").strip():
+                ok, _applied = self._apply_refer(d, email, rec, refer_code)
+                if not ok:
+                    return False, "bad_refer"
             salt = secrets.token_hex(16)
             rec["pw_salt"] = salt
             rec["pw_hash"] = hash_secret(password, salt)
@@ -179,6 +292,18 @@ class AuthStore:
             token = self._new_session(rec)
             self._save(d)
             return True, token
+
+    def signup(self, email, password, refer_code="", otp_code=""):
+        """Explicit signup form: fails if the account already has a
+        password (use login instead). Returns (ok, token_or_key)."""
+        email = norm_email(email)
+        if not email or len(password or "") < 8:
+            return False, "weak_password"
+        with self.lock:
+            rec = self._load().get(email)
+            if rec and rec.get("pw_hash"):
+                return False, "exists"
+        return self.set_password(email, otp_code, password, refer_code)
 
     def login(self, email, password, otp_code=""):
         """Password login; OTP also required once Telegram is linked."""
@@ -265,6 +390,43 @@ def send_telegram_otp(telegram_id, code):
         return False
 
 
+def send_email_otp(email, code):
+    """Deliver OTP to the account email via SMTP, if configured.
+
+    Env: SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS (Gmail:
+    App Password), SMTP_FROM (defaults to SMTP_USER), SMTP_SSL=1 for
+    implicit TLS (port 465) instead of STARTTLS. No env -> False and
+    the caller must say honestly that Gmail OTP is not set up."""
+    if not smtp_configured() or not norm_email(email):
+        return False
+    host = os.environ["SMTP_HOST"]
+    port = int(os.environ.get("SMTP_PORT", "587") or 587)
+    user = os.environ["SMTP_USER"]
+    sender = os.environ.get("SMTP_FROM") or user
+    msg = EmailMessage()
+    msg["Subject"] = "Mahadi Ai OTP কোড"
+    msg["From"] = sender
+    msg["To"] = email
+    msg.set_content(
+        f"আসসালামু আলাইকুম!\n\nতোমার Mahadi Ai OTP: {code}\n"
+        "⏳ কোডটা ১০ মিনিট চলবে, কাউকে দেবে না।\n"
+        "তুমি OTP না চাইলে এই মেইল উপেক্ষা করো।")
+    try:
+        if os.environ.get("SMTP_SSL") == "1" or port == 465:
+            with smtplib.SMTP_SSL(host, port, timeout=15,
+                                  context=ssl.create_default_context()) as smtp:
+                smtp.login(user, os.environ["SMTP_PASS"])
+                smtp.send_message(msg)
+        else:
+            with smtplib.SMTP(host, port, timeout=15) as smtp:
+                smtp.starttls(context=ssl.create_default_context())
+                smtp.login(user, os.environ["SMTP_PASS"])
+                smtp.send_message(msg)
+        return True
+    except Exception:
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "MahadiAi/1.0"
 
@@ -313,8 +475,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self.send_json({
                 "ok": True, "app": "Mahadi Ai Mini App",
-                "auth": True,
-                "otp_delivery": bool(os.environ.get("TELEGRAM_BOT_TOKEN")),
+                "auth": True, "signup": True,
+                "otp_delivery_email": smtp_configured(),
+                "otp_delivery_telegram": bool(
+                    os.environ.get("TELEGRAM_BOT_TOKEN")),
+                "otp_delivery": smtp_configured() or bool(
+                    os.environ.get("TELEGRAM_BOT_TOKEN")),
             })
         elif path in STATIC_FILES:
             name, ctype = STATIC_FILES[path]
@@ -348,33 +514,62 @@ class Handler(BaseHTTPRequestHandler):
         password = str(body.get("password", ""))[:200]
         otp = str(body.get("otp", ""))[:12]
         token = str(body.get("token", ""))[:200]
+        refer_code = str(body.get("refer_code", ""))[:40]
 
         if path == "/api/auth/otp":
-            code, telegram_id = STORE.request_otp(email)
-            if code and telegram_id:
-                send_telegram_otp(telegram_id, code)
-            # Generic response either way (no account enumeration).
-            self.send_json({"ok": True, "message":
-                            "ইমেইলটা যুক্ত থাকলে OTP তোমার Telegram-এ গেছে।"})
-        elif path == "/api/auth/set-password":
-            ok, new_token = STORE.set_password(email, otp, password)
+            got = STORE.request_otp_delivery(email)
+            emailed = bool(got) and send_email_otp(got["email"], got["code"])
+            telegrammed = bool(got and got.get("telegram_id")) and \
+                send_telegram_otp(got["telegram_id"], got["code"])
+            # Honest about the channel, generic about account existence.
+            if smtp_configured():
+                message = ("অ্যাকাউন্ট থাকলে OTP তোমার Gmail/ইমেইলে "
+                           "পাঠানো হয়েছে — Inbox/Spam দেখো।")
+            elif os.environ.get("TELEGRAM_BOT_TOKEN"):
+                message = ("⚠️ Gmail OTP এখন সেট করা নেই (SMTP নেই)। "
+                           "অ্যাকাউন্ট Telegram-এর সাথে যুক্ত থাকলে "
+                           "OTP Telegram-এ গেছে।")
+            else:
+                message = ("⚠️ Gmail OTP এখন সেট করা নেই (SMTP নেই), "
+                           "Telegram OTP-ও সেট নেই — বটে /login দিয়ে "
+                           "OTP নাও।")
+            self.send_json({"ok": True, "message": message,
+                            "otp_delivery_email": smtp_configured(),
+                            "otp_delivery_telegram": bool(
+                                os.environ.get("TELEGRAM_BOT_TOKEN"))})
+        elif path in ("/api/auth/signup", "/api/auth/set-password"):
+            if path.endswith("signup"):
+                ok, new_token = STORE.signup(email, password, refer_code, otp)
+            else:
+                ok, new_token = STORE.set_password(
+                    email, otp, password, refer_code)
             if ok:
+                info = STORE.account_info(email)
                 self.send_json({"ok": True, "token": new_token,
-                                "email": norm_email(email)})
+                                "email": norm_email(email), **info})
+            elif new_token == "exists":
+                self.send_json({"ok": False, "error":
+                                "এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করো।"}, 409)
+            elif new_token == "bad_refer":
+                self.send_json({"ok": False, "error":
+                                "রেফার কোডটা ঠিক নয় — খালি রেখেও "
+                                "সাইন আপ করা যায়।"}, 400)
             else:
                 self.send_json({"ok": False, "error":
                                 "OTP ঠিক নয়/মেয়াদ শেষ, অথবা পাসওয়ার্ড ৮ অক্ষরের কম।"}, 400)
         elif path == "/api/auth/login":
             ok, new_token = STORE.login(email, password, otp)
             if ok:
+                info = STORE.account_info(email)
                 self.send_json({"ok": True, "token": new_token,
-                                "email": norm_email(email)})
+                                "email": norm_email(email), **info})
             else:
                 self.send_json({"ok": False,
                                 "error": "ইমেইল/পাসওয়ার্ড/OTP মেলেনি।"}, 401)
         elif path == "/api/auth/me":
             found = STORE.session_email(token)
-            self.send_json({"ok": bool(found), "email": found})
+            info = STORE.account_info(found) if found else {}
+            self.send_json({"ok": bool(found), "email": found, **info})
         elif path == "/api/auth/logout":
             STORE.logout(token)
             self.send_json({"ok": True})
