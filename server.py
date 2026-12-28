@@ -267,10 +267,15 @@ class AuthStore:
                 return {}
             d = self._load()
             rec = d.get(email)
-            if not rec or not rec.get("pw_hash") and not rec.get("telegram_id"):
-                # Still allow OTP for a bot-linked account pre-password.
-                if not rec:
-                    return {}
+            if rec is None:
+                # Signup step 1: Gmail code BEFORE the account exists,
+                # so a placeholder record holds the hashed OTP. No
+                # password/session yet; signup completes it.
+                rec = {"email": email, "telegram_id": None,
+                       "pw_salt": "", "pw_hash": "",
+                       "created": time.strftime("%Y-%m-%d"),
+                       "sessions": {}}
+                d[email] = rec
             code = self._new_otp(rec)
             self._save(d)
             self._otp_sent.setdefault(email, []).append(time.time())
@@ -300,11 +305,14 @@ class AuthStore:
                        "pw_salt": "", "pw_hash": "",
                        "created": time.strftime("%Y-%m-%d"), "sessions": {}}
                 d[email] = rec
-            elif rec.get("pw_hash") and not self._check_otp(rec, otp_code):
+            if rec.get("pw_hash") and not self._check_otp(rec, otp_code):
                 self._save(d)  # persist OTP try count
                 return False, "bad_otp"
-            elif not rec.get("pw_hash") and rec.get("telegram_id") \
-                    and otp_code and not self._check_otp(rec, otp_code):
+            elif is_new and (smtp_configured() or otp_code) \
+                    and not self._check_otp(rec, otp_code):
+                # Gmail OTP configured -> signup MUST prove the code
+                # sent to that Gmail. Without SMTP, OTP stays optional
+                # so nobody is locked out (form says so honestly).
                 self._save(d)
                 return False, "bad_otp"
             self._ensure_refer(rec, d)
@@ -334,9 +342,10 @@ class AuthStore:
         return self.set_password(email, otp_code, password, refer_code)
 
     def login(self, email, password, otp_code=""):
-        """Gmail+password login; OTP checked only when provided
-        (linking Telegram must not lock the form login out when no
-        SMTP/bot-token OTP delivery is configured)."""
+        """Gmail+password login. When Gmail OTP delivery (SMTP) is
+        configured, the code sent to that Gmail is REQUIRED; without
+        SMTP it is checked only when provided, so nobody is locked
+        out while email delivery is not set up."""
         email = norm_email(email)
         with self.lock:
             if email and self._rate_limited(self._login_fails, email, 10, 900):
@@ -345,7 +354,7 @@ class AuthStore:
             rec = d.get(email) if email else None
             ok = bool(rec and rec.get("pw_hash")) and hmac.compare_digest(
                 hash_secret(password or "", rec["pw_salt"]), rec["pw_hash"])
-            if ok and otp_code:
+            if ok and (smtp_configured() or otp_code):
                 ok = self._check_otp(rec, otp_code)
                 self._save(d)  # persist OTP try count / consumption
             if not ok:
@@ -581,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
                            "Telegram OTP-ও সেট নেই — বটে /login দিয়ে "
                            "OTP নাও।")
             self.send_json({"ok": True, "message": message,
-                            "otp_delivery_email": smtp_configured(),
+                            "otp_delivery_email": bool(emailed),
                             "otp_delivery_telegram": bool(
                                 os.environ.get("TELEGRAM_BOT_TOKEN"))})
         elif path in ("/api/auth/signup", "/api/auth/set-password"):

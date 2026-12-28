@@ -384,24 +384,112 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <a class="ad-chan" href="https://t.me/mahadiai001" target="_blank" rel="noopener">📢 চ্যানেলে জয়েন করো</a></div>
 <p class="ad-note">⭐ পয়েন্ট/ক্রেডিট শুধু বট ও অ্যাপের ভিতরের মজার হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না। লগইন/সাইন আপ সম্পূর্ণ ফ্রি।</p>
 </aside>
-<h3 style="margin-top:0">🔐 লগইন / 🆕 সাইন আপ ফর্ম • 🎟️ ফ্রি</h3>
-<p style="color:var(--mut,#cbd5e1);margin-top:0">ইমেইল + পাসওয়ার্ড দিয়ে লগইন করো, অথবা ইমেইল + পাসওয়ার্ড + রেফার কোড (ঐচ্ছিক) দিয়ে সাইন আপ করো। পাসওয়ার্ড হ্যাশ করে রাখা হয় (আসল পাসওয়ার্ড থাকে না)। ⚠️ পাসওয়ার্ড কখনো Telegram চ্যাটে পাঠাবে না — শুধু এই ফর্মে বসাও। <span id="otpChannelNote">OTP Gmail-এ যাবে শুধু সার্ভারে SMTP সেট থাকলে; না থাকলে OTP যুক্ত Telegram-এ আসবে, অথবা বটে <b>/login</b> দিয়ে OTP নাও।</span></p>
-<p id="loginState"></p>
-<p class="refer-bonus-note" style="margin:12px 0;padding:12px 14px;border-radius:14px;border:1px dashed #f59e0b;background:rgba(245,158,11,.14);line-height:1.6"><b>📌 বিশেষ দ্রষ্টব্য:</b> সাইন আপের সময় বন্ধুর সঠিক রেফার কোড দিলে তুমি <b>একবার ১,০০০ টোকেন ফ্রি</b> পাবে। 🪙 এগুলো শুধু বট/অ্যাপের ভিতরের মজার টোকেন/পয়েন্ট — <b>টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</b></p>
-<p style="display:flex;gap:8px"><button class="act" type="button" id="authTabLogin" onclick="authModeSet('login')" style="flex:1">🔐 লগইন</button><button class="ghost" type="button" id="authTabSignup" onclick="authModeSet('signup')" style="flex:1">🆕 সাইন আপ</button></p>
-<p><label>📧 ইমেইল<br><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p><label>🔑 পাসওয়ার্ড<br><input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p id="confirmRow" style="display:none"><label>🔑 পাসওয়ার্ড আবার<br><input id="loginPassword2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড আবার লেখো" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p id="referRow" style="display:none"><label>🎟️ রেফার কোড (ঐচ্ছিক) — সঠিক কোড দিলে ১,০০০ টোকেন ফ্রি<br><input id="loginRefer" autocomplete="off" placeholder="বন্ধুর রেফার কোড — যেমন ref_123456 / MAI-ABC123" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p><label>🔢 OTP কোড<br><input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP কোড (Gmail/Telegram-এ আসবে)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p><button class="act" type="button" id="authSubmit" onclick="authSubmit()">🔐 লগইন করো</button>
-<button class="ghost" type="button" onclick="authOtp()">🔑 OTP পাঠাও</button>
-<button class="ghost" type="button" onclick="authSetPassword()">🆕 পাসওয়ার্ড সেট/বদলাও (OTP দিয়ে)</button>
-<button class="ghost" type="button" onclick="authLogout()">🚪 লগআউট</button>
-<button class="ghost" type="button" onclick="botCmd('/login')">🤖 বটে /login</button>
-<span id="loginStatus" class="spin"></span></p>
-<p><small>🎟️ সাইন আপের পর তোমার নিজের রেফার কোড পাবে — বন্ধু ওই কোড দিয়ে সাইন আপ করলে তোমার রেফারেল বাড়বে, আর বন্ধু একবার ১,০০০ টোকেন ফ্রি পাবে (মজার টোকেন/পয়েন্ট, টাকা বা ক্রিপ্টো নয়, তোলা যাবে না)। পাসওয়ার্ড এই পেজে সংরক্ষণ করা হয় না, শুধু সার্ভারে যায়।</small></p>
+
+<style>
+/* Modern 2-step login (28 Dec 2026): step 1 email+password+refer,
+   step 2 Gmail OTP code. Glass card, step dots, 6 OTP boxes. */
+#loginPanel .auth-card{position:relative;overflow:hidden;border-radius:28px;padding:22px 18px 18px;color:#f8fafc;
+ background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(124,58,237,.16));
+ border:1px solid rgba(255,255,255,.28);box-shadow:0 26px 60px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(14px)}
+#loginPanel .auth-card::before{content:"";position:absolute;inset:-40% -20% auto;height:220px;pointer-events:none;
+ background:radial-gradient(320px 160px at 85% 0%,rgba(251,191,36,.45),transparent 65%),radial-gradient(300px 180px at 0% 0%,rgba(56,189,248,.45),transparent 65%)}
+#loginPanel .auth-card>*{position:relative}
+#loginPanel .auth-title{margin:0;text-align:center;font-family:'Galada','Baloo Da 2',cursive;font-weight:400;font-size:29px;line-height:1.3}
+#loginPanel .auth-sub{margin:6px 0 14px;text-align:center;color:#dbeafe;line-height:1.65;font-size:14.5px}
+#loginPanel .auth-steps{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 0 16px;font-weight:800;font-size:13.5px}
+#loginPanel .auth-steps .dot{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+ background:rgba(2,6,23,.35);border:1px solid rgba(255,255,255,.28);color:#cbd5e1;transition:.25s}
+#loginPanel .auth-steps .dot.on{background:linear-gradient(135deg,#38bdf8,#7c3aed);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(124,58,237,.45)}
+#loginPanel .auth-steps .bar{width:26px;height:3px;border-radius:99px;background:rgba(255,255,255,.3)}
+#loginPanel .auth-tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(2,6,23,.38);border:1px solid rgba(255,255,255,.22);margin:0 0 14px}
+#loginPanel .auth-tabs button{flex:1;border:0;cursor:pointer;padding:12px;border-radius:12px;font-family:inherit;font-weight:900;font-size:15px;background:transparent;color:#cbd5e1;transition:.2s}
+#loginPanel .auth-tabs button.act{background:linear-gradient(135deg,#0ea5e9,#7c3aed 60%,#db2777);color:#fff;box-shadow:0 12px 26px rgba(124,58,237,.45)}
+#loginPanel .auth-field{margin:0 0 12px}
+#loginPanel .auth-field label{display:block;font-weight:800;font-size:14px;margin:0 0 6px;color:#e0e7ff}
+#loginPanel .auth-field .wrap{position:relative}
+#loginPanel .auth-field input{width:100%;box-sizing:border-box;padding:15px 46px 15px 15px;border-radius:16px;font-size:16px;font-family:inherit;
+ border:1.5px solid rgba(255,255,255,.30);background:rgba(2,6,23,.42);color:#fff;outline:none;transition:.2s}
+#loginPanel .auth-field input::placeholder{color:#94a3b8}
+#loginPanel .auth-field input:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.25);background:rgba(2,6,23,.55)}
+#loginPanel .auth-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;cursor:pointer;background:rgba(255,255,255,.14);
+ color:#fff;width:36px;height:36px;border-radius:11px;font-size:16px}
+#loginPanel .auth-main{width:100%;border:0;cursor:pointer;padding:16px;border-radius:17px;font-family:inherit;font-weight:900;font-size:17px;color:#fff;
+ background:linear-gradient(135deg,#0ea5e9,#7c3aed 55%,#db2777);box-shadow:0 18px 38px rgba(124,58,237,.5);transition:.18s;margin-top:4px}
+#loginPanel .auth-main:active{transform:scale(.98)}
+#loginPanel .auth-main:disabled{opacity:.55;cursor:wait}
+#loginPanel .auth-ghost{border:1px solid rgba(255,255,255,.32);cursor:pointer;padding:11px 14px;border-radius:13px;font-family:inherit;
+ font-weight:800;background:rgba(255,255,255,.10);color:#e0e7ff;transition:.18s}
+#loginPanel .auth-ghost:active{transform:scale(.96)}
+#loginPanel .auth-ghost:disabled{opacity:.5;cursor:wait}
+#loginPanel .otp-boxes{display:flex;gap:8px;justify-content:center;margin:16px 0 6px}
+#loginPanel .otp-boxes input{width:46px;height:58px;text-align:center;font-size:26px;font-weight:900;font-family:inherit;border-radius:15px;
+ border:1.5px solid rgba(255,255,255,.32);background:rgba(2,6,23,.5);color:#fff;outline:none;transition:.18s;padding:0}
+#loginPanel .otp-boxes input:focus{border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.28);transform:translateY(-2px)}
+#loginPanel .otp-mail{text-align:center;font-size:44px;line-height:1;animation:floaty 3s ease-in-out infinite}
+#loginPanel .auth-status{display:block;text-align:center;margin-top:13px;line-height:1.65;font-weight:700;color:#fde68a;min-height:24px}
+#loginPanel .auth-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+#loginPanel .auth-note{color:#cbd5e1;font-size:13px;line-height:1.65;text-align:center;margin:12px 0 0}
+@media(max-width:380px){#loginPanel .otp-boxes input{width:41px;height:52px;font-size:23px}#loginPanel .auth-title{font-size:25px}}
+</style>
+
+<div class="auth-card">
+<h3 class="auth-title">🔐 লগইন / 🆕 সাইন আপ</h3>
+<p class="auth-sub">শুধু <b>Gmail + পাসওয়ার্ড + রেফার কোড</b> দাও —<br>ঢুকতে চাইলে তোমার <b>Gmail-এ ৬ ডিজিটের কোড</b> যাবে। 📧</p>
+<div class="auth-steps" aria-label="লগইনের ধাপ">
+<span class="dot on" id="authDot1">১️⃣ তথ্য দাও</span><span class="bar"></span><span class="dot" id="authDot2">২️⃣ Gmail কোড</span></div>
+<p id="loginState" style="text-align:center"></p>
+<div class="auth-tabs" role="tablist">
+<button type="button" id="authTabLogin" class="act" onclick="authModeSet('login')">🔐 লগইন</button>
+<button type="button" id="authTabSignup" onclick="authModeSet('signup')">🆕 সাইন আপ</button></div>
+
+<div id="authStep1">
+<p class="auth-field"><label for="loginEmail">📧 Gmail / ইমেইল</label>
+<span class="wrap"><input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="tomar@gmail.com"></span></p>
+<p class="auth-field"><label for="loginPassword">🔑 পাসওয়ার্ড</label>
+<span class="wrap"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+<button class="auth-eye" type="button" aria-label="পাসওয়ার্ড দেখাও/লুকাও" onclick="authEye('loginPassword',this)">👁️</button></span></p>
+<p class="auth-field" id="confirmRow" style="display:none"><label for="loginPassword2">🔑 পাসওয়ার্ড আবার</label>
+<span class="wrap"><input id="loginPassword2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড আবার লেখো">
+<button class="auth-eye" type="button" aria-label="পাসওয়ার্ড দেখাও/লুকাও" onclick="authEye('loginPassword2',this)">👁️</button></span></p>
+<p class="auth-field" id="referRow"><label for="loginRefer">🎟️ রেফার কোড <small>(ঐচ্ছিক — সঠিক কোডে সাইন আপে ১,০০০ টোকেন ফ্রি)</small></label>
+<span class="wrap"><input id="loginRefer" autocomplete="off" placeholder="বন্ধুর রেফার কোড — যেমন ref_123456 / MAI-ABC123"></span></p>
+<p class="refer-bonus-note" style="margin:0 0 13px;padding:11px 13px;border-radius:14px;border:1px dashed #f59e0b;background:rgba(245,158,11,.14);line-height:1.6;font-size:13.5px"><b>📌 বিশেষ দ্রষ্টব্য:</b> সাইন আপের সময় বন্ধুর সঠিক রেফার কোড দিলে একবার <b>১,০০০ টোকেন ফ্রি</b>। 🪙 মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
+<button class="auth-main" type="button" id="authSubmit" onclick="authSubmit()">📧 Gmail-এ কোড পাঠাও →</button>
+<p class="auth-note"><span id="otpChannelNote">কোড তোমার Gmail-এর Inbox-এ যাবে (Spam-ও দেখো)।</span><br>
+⚠️ পাসওয়ার্ড কখনো Telegram চ্যাটে পাঠাবে না — শুধু এই ফর্মে। পাসওয়ার্ড হ্যাশ করে রাখা হয়, আসল পাসওয়ার্ড থাকে না।</p>
 </div>
+
+<div id="authStep2" style="display:none">
+<div class="otp-mail" aria-hidden="true">📬</div>
+<p class="auth-sub" style="margin-bottom:2px"><b id="otpSentTo">তোমার Gmail-এ কোড পাঠানো হয়েছে</b><br>
+Inbox খুলে ৬ ডিজিটের কোডটা এখানে বসাও। কোড ১০ মিনিট চলবে, কাউকে দেবে না।</p>
+<div class="otp-boxes" id="otpBoxes">
+<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="কোডের ১ম ডিজিট">
+<input inputmode="numeric" maxlength="1" aria-label="কোডের ২য় ডিজিট">
+<input inputmode="numeric" maxlength="1" aria-label="কোডের ৩য় ডিজিট">
+<input inputmode="numeric" maxlength="1" aria-label="কোডের ৪র্থ ডিজিট">
+<input inputmode="numeric" maxlength="1" aria-label="কোডের ৫ম ডিজিট">
+<input inputmode="numeric" maxlength="1" aria-label="কোডের ৬ষ্ঠ ডিজিট">
+</div>
+<input id="loginOtp" type="hidden">
+<button class="auth-main" type="button" id="authVerify" onclick="authVerify()">✅ কোড যাচাই করে ঢোকো</button>
+<div class="auth-foot">
+<button class="auth-ghost" type="button" id="authResend" onclick="authResend()">🔁 আবার কোড পাঠাও</button>
+<button class="auth-ghost" type="button" onclick="authBack()">⬅️ তথ্য বদলাও</button>
+<button class="auth-ghost" type="button" id="authSkipOtp" style="display:none" onclick="authSkip()">OTP ছাড়া চালিয়ে যাও</button>
+</div>
+</div>
+
+<span id="loginStatus" class="auth-status" role="status"></span>
+<div class="auth-foot">
+<button class="auth-ghost" type="button" onclick="botCmd('/login')">🤖 বটে /login</button>
+<button class="auth-ghost" type="button" onclick="authLogout()">🚪 লগআউট</button>
+<button class="auth-ghost" type="button" onclick="openPrivacy()">🛡️ Privacy Policy</button>
+</div>
+<p class="auth-note">🎟️ সাইন আপের পর তোমার নিজের রেফার কোড পাবে — বন্ধু ওই কোডে সাইন আপ করলে সে একবার ১,০০০ টোকেন ফ্রি পাবে। একবার লগইন করলে মনে থাকবে, বারবার চাইবে না।<br>সাইন আপ / লগইন করলে তুমি আমাদের <a href="#" onclick="openPrivacy();return false" style="color:#38bdf8;font-weight:800">🛡️ Privacy Policy</a> মেনে নিচ্ছ।</p>
+</div>
+</div>
+
 <div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার • 🎟️ ১ ক্রেডিট</h3>
 <p style="color:var(--mut);margin-top:0">ছবি, ভিডিও বা যেকোনো লিংকের QR বানাও। গ্যালারি থেকে ছবি/ভিডিও বেছে নিলে সেটা QR-এর মাঝখানে বসবে।</p>
 <input id="qrLink" placeholder="লিংক বা লেখা — যেমন: https://youtube.com/@... " style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit">
@@ -906,22 +994,39 @@ async function tempMailInbox(){const st=tempState();const s=document.getElementB
  }catch(e){s.textContent='⚠️ Inbox দেখা গেল না, আবার চেষ্টা করো অথবা বটে /inbox দাও।';}}
 renderTemp();
 
-// Login / signup form (email+password+refer code; OTP via Gmail if
-// SMTP configured on server, else Telegram). Password only to server.
-let authMode='login';
+// Modern 2-step login/signup (28 Dec 2026):
+// step 1 = only Gmail + password + refer code; pressing enter sends a
+// 6-digit OTP to that Gmail (server SMTP), step 2 = type the code.
+// If Gmail OTP delivery is not configured on the server, the form says
+// so honestly and offers Telegram/bot OTP or continuing without OTP;
+// when SMTP IS configured the server itself requires the OTP, so the
+// skip path cannot bypass it. Password only ever goes to the server.
+let authMode='login',authStep=1,otpDeliveryEmail=null,resendTimer=null;
 const AUTH_API=(location.hostname.endsWith('github.io')?'https://mahadi-ai-app.onrender.com':'');
 function loginMsg(t){document.getElementById('loginStatus').textContent=t;}
+function authEye(id,btn){const i=document.getElementById(id);
+ i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁️':'🙈';i.focus();}
+function otpBoxes(){return [...document.querySelectorAll('#otpBoxes input')];}
+function otpValue(){return otpBoxes().map(i=>i.value).join('');}
+function otpClear(){otpBoxes().forEach(i=>i.value='');
+ document.getElementById('loginOtp').value='';}
+function authShowStep(n){authStep=n;
+ document.getElementById('authStep1').style.display=n===1?'':'none';
+ document.getElementById('authStep2').style.display=n===2?'':'none';
+ document.getElementById('authDot1').className='dot'+(n===1?' on':'');
+ document.getElementById('authDot2').className='dot'+(n===2?' on':'');
+ if(n===2)setTimeout(()=>{const b=otpBoxes()[0];if(b)b.focus();},60);}
+function authBack(){otpClear();authShowStep(1);loginMsg('');}
 function authModeSet(m){authMode=m;const su=m==='signup';
- document.getElementById('referRow').style.display=su?'':'none';
  document.getElementById('confirmRow').style.display=su?'':'none';
- document.getElementById('authTabLogin').className=su?'ghost':'act';
- document.getElementById('authTabSignup').className=su?'act':'ghost';
- document.getElementById('authSubmit').textContent=su?'🆕 সাইন আপ করো':'🔐 লগইন করো';
- document.getElementById('loginPassword').autocomplete=su?'new-password':'current-password';}
+ document.getElementById('authTabLogin').className=su?'':'act';
+ document.getElementById('authTabSignup').className=su?'act':'';
+ document.getElementById('loginPassword').autocomplete=su?'new-password':'current-password';
+ authShowStep(1);}
 function loginFields(){return {email:document.getElementById('loginEmail').value.trim(),
  password:document.getElementById('loginPassword').value,
  refer_code:document.getElementById('loginRefer').value.trim(),
- otp:document.getElementById('loginOtp').value.trim()};}
+ otp:otpValue()};}
 async function authPost(path,body){const r=await fetch(AUTH_API+path,{method:'POST',
  headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'সার্ভার এরর');return d;}
@@ -929,9 +1034,6 @@ function renderLogin(){const e=localStorage.getItem('mai_login_email');
  const rc=localStorage.getItem('mai_refer_code');const tk=localStorage.getItem('mai_tokens');
  document.getElementById('loginState').innerHTML=e?('✅ লগইন করা আছে: <b>'+e.replace(/</g,'&lt;')+'</b>'+(rc?'<br>🎟️ তোমার রেফার কোড: <b>'+rc.replace(/</g,'&lt;')+'</b> — বন্ধুকে দাও, সে সাইন আপ ফর্মে বসাবে।':'')+(tk!==null?'<br>🪙 টোকেন ব্যালেন্স: <b>'+tk.replace(/</g,'&lt;')+'</b> টোকেন (মজার টোকেন — টাকা নয়)':'')):'';}
 function authDone(d,msg){localStorage.setItem('mai_session',d.token);
- // Link this Telegram account so the bot entry gate can verify the
- // form login once and remember it; sendData (keyboard-launched only)
- // tells the bot immediately. Both best-effort, never block the form.
  try{const tg=window.Telegram&&Telegram.WebApp;const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
   if(uid)authPost('/api/auth/link-telegram',{token:d.token,telegram_id:uid}).catch(()=>{});
   if(tg&&tg.sendData)setTimeout(()=>{try{tg.sendData(JSON.stringify({type:'auth_done',email:d.email||'',refer_code:d.refer_code||''}));}catch(e){}},1200);
@@ -942,43 +1044,85 @@ function authDone(d,msg){localStorage.setItem('mai_session',d.token);
  if(d.refer_bonus_awarded>0){try{if(typeof pts!=='undefined'){pts+=d.refer_bonus_awarded;if(typeof addToday==='function')addToday(d.refer_bonus_awarded);if(typeof savePts==='function')savePts();}}catch(e){}msg+=' 🎉 রেফার কোডের জন্য +১,০০০ টোকেন ফ্রি পেয়েছো! (মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।)';}
  document.getElementById('loginPassword').value='';
  document.getElementById('loginPassword2').value='';
- document.getElementById('loginOtp').value='';
+ otpClear();authShowStep(1);
  renderLogin();loginMsg(msg+' বটে ফিরে গিয়ে ✅ ফর্ম শেষ করেছি বাটনে চাপ দাও — লগইন মনে থাকবে, তারপর ফলো গেট।'+(d.refer_code?' 🎟️ তোমার রেফার কোড: '+d.refer_code:''));}
-async function authOtp(){const f=loginFields();if(!f.email)return loginMsg('আগে ইমেইল লেখো।');
- loginMsg('OTP পাঠাচ্ছি...');
- try{const d=await authPost('/api/auth/otp',{email:f.email});loginMsg('🔑 '+d.message);}
- catch(e){loginMsg('⚠️ এই পেজ থেকে OTP পাঠানো যাচ্ছে না — বটে /login দিয়ে OTP নাও।');}}
-async function authSignup(){const f=loginFields();
- if(!f.email)return loginMsg('ইমেইল লেখো।');
- if(f.password.length<8)return loginMsg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দাও।');
- if(f.password!==document.getElementById('loginPassword2').value)
-  return loginMsg('দুই পাসওয়ার্ড মেলেনি — আবার লেখো।');
- loginMsg('সাইন আপ করছি...');
- try{const d=await authPost('/api/auth/signup',f);
-  authDone(d,'✅ সাইন আপ ও লগইন হয়ে গেছে! স্বাগতম।');}
- catch(e){loginMsg('⚠️ '+e.message);}}
-async function authLogin(){const f=loginFields();
- if(!f.email||!f.password)return loginMsg('ইমেইল আর পাসওয়ার্ড লেখো।');
- loginMsg('লগইন করছি...');
- try{const d=await authPost('/api/auth/login',f);
-  authDone(d,'✅ লগইন হয়ে গেছে! স্বাগতম।');}
- catch(e){loginMsg('⚠️ ইমেইল/পাসওয়ার্ড/OTP মেলেনি। OTP লাগলে আগে OTP পাঠাও চাপো।');}}
-function authSubmit(){return authMode==='signup'?authSignup():authLogin();}
-async function authSetPassword(){const f=loginFields();
- if(f.password.length<8)return loginMsg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দাও।');
- loginMsg('পাসওয়ার্ড সেট করছি...');
- try{const d=await authPost('/api/auth/set-password',f);
-  authDone(d,'✅ পাসওয়ার্ড সেট ও লগইন হয়ে গেছে!');}
- catch(e){loginMsg('⚠️ '+e.message+' OTP লাগলে আগে OTP পাঠাও চাপো।');}}
+function authValidate(){const f=loginFields();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)){loginMsg('📧 সঠিক Gmail / ইমেইল লেখো।');return null;}
+ if(f.password.length<8){loginMsg('🔑 পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দাও।');return null;}
+ if(authMode==='signup'&&f.password!==document.getElementById('loginPassword2').value){
+  loginMsg('🔑 দুই পাসওয়ার্ড মেলেনি — আবার লেখো।');return null;}
+ return f;}
+function maskEmail(e){const p=e.split('@');if(p.length!==2)return e;
+ return (p[0].slice(0,2)+'•••@'+p[1]);}
+function startResendCooldown(){let s=60;const b=document.getElementById('authResend');
+ clearInterval(resendTimer);b.disabled=true;b.textContent='🔁 আবার পাঠাও ('+s+'s)';
+ resendTimer=setInterval(()=>{s--;if(s<=0){clearInterval(resendTimer);
+  b.disabled=false;b.textContent='🔁 আবার কোড পাঠাও';}
+  else b.textContent='🔁 আবার পাঠাও ('+s+'s)';},1000);}
+async function authSendCode(){const f=authValidate();if(!f)return false;
+ const btn=document.getElementById('authSubmit');btn.disabled=true;
+ loginMsg('📧 '+maskEmail(f.email)+' — Gmail-এ কোড পাঠাচ্ছি...');
+ let delivered=false,note='';
+ try{const d=await authPost('/api/auth/otp',{email:f.email});
+  if(typeof d.otp_delivery_email==='boolean')otpDeliveryEmail=d.otp_delivery_email;
+  delivered=!!d.otp_delivery_email;note=d.message||'';
+ }catch(e){note='';}
+ btn.disabled=false;
+ document.getElementById('otpSentTo').textContent=delivered
+  ?('📬 '+maskEmail(f.email)+' — এই Gmail-এ কোড পাঠানো হয়েছে')
+  :('⚠️ Gmail-এ কোড পাঠানো এখন চালু নেই');
+ document.getElementById('authSkipOtp').style.display=delivered?'none':'';
+ authShowStep(2);startResendCooldown();
+ loginMsg(delivered
+  ?'✅ কোড Gmail-এ গেছে — Inbox/Spam দেখে ৬ ডিজিট বসাও।'
+  :'⚠️ '+(note||'Gmail OTP এখন সেট করা নেই (সার্ভারে SMTP নেই)।')+' OTP যুক্ত Telegram-এ এলে সেটা বসাও, অথবা নিচে OTP ছাড়া চালিয়ে যাও।');
+ return true;}
+async function authResend(){const f=loginFields();if(!f.email)return authBack();
+ loginMsg('📧 আবার কোড পাঠাচ্ছি...');
+ try{const d=await authPost('/api/auth/otp',{email:f.email});
+  if(typeof d.otp_delivery_email==='boolean')otpDeliveryEmail=d.otp_delivery_email;
+  document.getElementById('authSkipOtp').style.display=d.otp_delivery_email?'none':'';
+  loginMsg(d.otp_delivery_email?'✅ নতুন কোড Gmail-এ গেছে।':'⚠️ '+(d.message||'Gmail OTP সেট নেই।'));
+ }catch(e){loginMsg('⚠️ কোড পাঠানো গেল না — একটু পরে আবার চেষ্টা করো।');}
+ startResendCooldown();}
+async function authFinish(skipOtp){const f=loginFields();
+ if(!skipOtp&&f.otp.length!==6){loginMsg('🔢 Gmail-এর ৬ ডিজিটের কোডটা পুরোটা বসাও।');return;}
+ if(skipOtp)f.otp='';
+ const btn=document.getElementById('authVerify');btn.disabled=true;
+ loginMsg(authMode==='signup'?'🆕 সাইন আপ করছি...':'🔐 লগইন করছি...');
+ try{const d=await authPost(authMode==='signup'?'/api/auth/signup':'/api/auth/login',f);
+  authDone(d,authMode==='signup'?'✅ সাইন আপ ও লগইন হয়ে গেছে! স্বাগতম।':'✅ লগইন হয়ে গেছে! স্বাগতম।');
+ }catch(e){loginMsg('⚠️ ইমেইল/পাসওয়ার্ড/কোড মেলেনি। কোড ভুল হলে আবার কোড পাঠাও, নতুন হলে সাইন আপ ট্যাবে যাও।');}
+ btn.disabled=false;}
+function authVerify(){return authFinish(false);}
+function authSkip(){return authFinish(true);}
+function authSubmit(){return authSendCode();}
 async function authLogout(){const t=localStorage.getItem('mai_session');
  try{if(t)await authPost('/api/auth/logout',{token:t});}catch(e){}
  localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
  localStorage.removeItem('mai_refer_code');localStorage.removeItem('mai_tokens');
- renderLogin();loginMsg('🚪 লগআউট হয়ে গেছে।');}
+ otpClear();authShowStep(1);renderLogin();loginMsg('🚪 লগআউট হয়ে গেছে।');}
+otpBoxes().forEach((box,i,all)=>{
+ box.addEventListener('input',()=>{box.value=box.value.replace(/\D/g,'').slice(-1);
+  document.getElementById('loginOtp').value=otpValue();
+  if(box.value&&i<all.length-1)all[i+1].focus();
+  if(otpValue().length===6)authVerify();});
+ box.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!box.value&&i>0)all[i-1].focus();
+  if(e.key==='Enter')authVerify();});
+ box.addEventListener('paste',e=>{e.preventDefault();
+  const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);
+  t.split('').forEach((c,j)=>{if(all[j])all[j].value=c;});
+  document.getElementById('loginOtp').value=otpValue();
+  if(t.length===6)authVerify();else if(all[t.length])all[t.length].focus();});});
+['loginEmail','loginPassword','loginPassword2','loginRefer'].forEach(id=>{
+ const el=document.getElementById(id);
+ if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')authSubmit();});});
 fetch(AUTH_API+'/api/health').then(r=>r.json()).then(d=>{
+ otpDeliveryEmail=!!d.otp_delivery_email;
  const n=document.getElementById('otpChannelNote');if(!n)return;
- n.textContent=d.otp_delivery_email?'📧 OTP তোমার Gmail/ইমেইলে পাঠানো হবে (Inbox/Spam দেখো)।'
-  :'⚠️ Gmail OTP এখন সেট করা নেই (SMTP নেই) — OTP যুক্ত Telegram-এ আসবে, অথবা বটে /login দিয়ে OTP নাও।';
+ n.textContent=otpDeliveryEmail
+  ?'📧 ঢুকতে চাইলে কোড তোমার Gmail-এর Inbox-এ যাবে (Spam-ও দেখো)।'
+  :'⚠️ Gmail-এ কোড পাঠানো এখন সেট করা নেই (সার্ভারে SMTP নেই) — কোড যুক্ত Telegram-এ আসতে পারে, অথবা OTP ছাড়া চালানো যাবে।';
 }).catch(()=>{});
 authModeSet('login');renderLogin();
 </script>
@@ -1052,5 +1196,72 @@ async function makeVids(){var p=document.getElementById('vidsPrompt').value.trim
  document.getElementById('vidsStatus').textContent='কমান্ড কপি হয়েছে — বটে পেস্ট করলেই সাথে সাথে ভিডিও বানানো শুরু হবে।';
  document.getElementById('vidsOut').innerHTML='<p><code>'+cmd.replace(/</g,'&lt;')+'</code></p><p><a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 বট খোলো</a></p>';}
 showVids();
+</script>
+
+<!-- Privacy Policy (28 Dec 2026) -->
+<style>
+#privacyModal{position:fixed;inset:0;z-index:10000;display:none;overflow-y:auto;padding:18px 14px 44px;
+ background:rgba(2,6,23,.82);backdrop-filter:blur(8px)}
+#privacyModal.open{display:block}
+#privacyModal .pp-card{max-width:640px;margin:0 auto;border-radius:26px;padding:24px 20px;color:#e2e8f0;
+ background:linear-gradient(165deg,#0f172a,#1e1b4b 60%,#111827);border:1px solid rgba(255,255,255,.25);
+ box-shadow:0 30px 70px rgba(0,0,0,.55);line-height:1.75;font-size:15px}
+#privacyModal h2{margin:0 0 4px;text-align:center;font-family:'Galada','Baloo Da 2',cursive;font-weight:400;font-size:29px;color:#fff}
+#privacyModal h3{margin:20px 0 6px;color:#fde68a;font-size:17px}
+#privacyModal p,#privacyModal li{color:#cbd5e1}
+#privacyModal ul{margin:6px 0;padding-left:22px}
+#privacyModal .pp-date{text-align:center;color:#94a3b8;margin:0 0 8px}
+#privacyModal .pp-close{width:100%;border:0;cursor:pointer;padding:15px;border-radius:16px;font-family:inherit;
+ font-weight:900;font-size:16px;color:#fff;margin-top:20px;
+ background:linear-gradient(135deg,#0ea5e9,#7c3aed 55%,#db2777)}
+</style>
+<div id="privacyModal" role="dialog" aria-modal="true" aria-label="Privacy Policy">
+<div class="pp-card">
+<h2>🛡️ Privacy Policy</h2>
+<p class="pp-date">Mahadi Ai বট ও অ্যাপ • শেষ আপডেট: ২৮ ডিসেম্বর ২০২৬</p>
+<p>আসসালামু আলাইকুম। Mahadi Ai (@mahadiai_bot) আর এই অ্যাপ ব্যবহার করলে তোমার কোন তথ্য নেওয়া হয়, কেন নেওয়া হয় আর তুমি কী করতে পারো — সব এখানে সহজ বাংলায় লেখা আছে।</p>
+
+<h3>১) আমরা যা নিই</h3>
+<ul>
+<li><b>অ্যাকাউন্ট:</b> তোমার Gmail/ইমেইল, রেফার কোড (দিলে), আর পাসওয়ার্ডের <b>হ্যাশ</b> — আসল পাসওয়ার্ড কোথাও রাখা হয় না। OTP কোডও হ্যাশ করে রাখা হয়, ১০ মিনিট পর মেয়াদ শেষ।</li>
+<li><b>Telegram তথ্য:</b> তোমার Telegram ID, নাম আর username (বট চেনার জন্য), ফলো/লগইন করা আছে কিনা, রেফারেল, প্রোমো, ক্রেডিট/টোকেন ব্যালেন্স।</li>
+<li><b>তুমি যা পাঠাও:</b> চ্যাটের লেখা, প্রম্পট, ছবি, ভয়েস, ভিডিও বা ফাইল — শুধু তুমি যে ফিচার চালাও সেটার কাজের জন্য।</li>
+<li><b>ডিভাইসে:</b> অ্যাপ তোমার ফোনের localStorage-এ লগইন সেশন, পয়েন্ট আর পছন্দ মনে রাখে, যাতে বারবার লগইন চাইতে না হয়।</li>
+</ul>
+
+<h3>২) যা আমরা কখনো নিই না</h3>
+<ul>
+<li>❌ NID নম্বর, জন্ম নিবন্ধন নম্বর, ব্যাংক/কার্ডের তথ্য — বটে বা অ্যাপে এগুলো দেবে না।</li>
+<li>❌ ছবি থেকে মুখ চিনে কারো অ্যাকাউন্ট খোঁজা হয় না (facial recognition নেই)।</li>
+<li>❌ তোমার তথ্য কারো কাছে <b>বিক্রি করা হয় না</b>।</li>
+</ul>
+
+<h3>৩) তথ্য কোথায় যায়</h3>
+<p>উত্তর/ছবি/ভিডিও বানাতে তোমার প্রম্পট Google-এর <b>Gemini</b> সার্ভিসে যায়। ভয়েস ফিচারে লেখা ভয়েস সার্ভিসে (যেমন ElevenLabs, চালু থাকলে) যেতে পারে। Temp Mail চালালে Guerrilla Mail-এর অস্থায়ী ইমেইল তৈরি হয় (প্রায় ১ ঘণ্টায় মুছে যায়)। অ্যাপটি GitHub Pages / Render-এ হোস্ট করা। এসব সার্ভিসের নিজের Privacy Policy-ও প্রযোজ্য। গোপন বা সংবেদনশীল তথ্য প্রম্পটে দিও না।</p>
+
+<h3>৪) টোকেন / ক্রেডিট</h3>
+<p>টোকেন, পয়েন্ট আর ক্রেডিট শুধু বট/অ্যাপের ভিতরের মজার হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা বা বদলানো যাবে না।</p>
+
+<h3>৫) তোমার নিয়ন্ত্রণ</h3>
+<ul>
+<li>🔄 বটে <b>/reset</b> দিলে চ্যাটের আগের কথা ভুলে যাওয়া হয়।</li>
+<li>🚪 অ্যাপে লগআউট করলে এই ডিভাইসের সেশন মুছে যায়।</li>
+<li>🗑️ অ্যাকাউন্ট/তথ্য মুছতে চাইলে বটে বা আমাদের Telegram চ্যানেলে (https://t.me/mahadiai001) জানাও — যাচাই করে মুছে দেওয়া হবে।</li>
+<li>⚠️ পাসওয়ার্ড আর OTP কাউকে দেবে না, Telegram চ্যাটেও পাঠাবে না — পাসওয়ার্ড শুধু লগইন ফর্মে বসাবে।</li>
+</ul>
+
+<h3>৬) শিশুদের জন্য</h3>
+<p>এই বট/অ্যাপ সাধারণ ব্যবহারের জন্য। কম বয়সী হলে অভিভাবকের অনুমতি নিয়ে ব্যবহার করো, আর নিজের ব্যক্তিগত তথ্য শেয়ার করো না।</p>
+
+<h3>৭) পরিবর্তন ও যোগাযোগ</h3>
+<p>নীতিতে বদল এলে এই পেজেই আপডেট করা হবে। প্রশ্ন থাকলে Telegram চ্যানেলে জানাও: <b>https://t.me/mahadiai001</b> অথবা বটে <b>/privacy</b> লেখো।</p>
+<button class="pp-close" type="button" onclick="closePrivacy()">✅ বুঝেছি, বন্ধ করো</button>
+</div></div>
+<script>
+function openPrivacy(){document.getElementById('privacyModal').classList.add('open');
+ document.getElementById('privacyModal').scrollTop=0;}
+function closePrivacy(){document.getElementById('privacyModal').classList.remove('open');}
+document.getElementById('privacyModal').addEventListener('click',function(e){
+ if(e.target===this)closePrivacy();});
 </script>
 </body></html>
