@@ -1,62 +1,143 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Mahadi Ai</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Mahadi Ai — তোমার AI এজেন্ট</title>
+<meta name="description" content="Mahadi Ai Mini App — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;background:var(--tg-theme-bg-color,#0f172a);color:var(--tg-theme-text-color,#fff)}
-header{padding:16px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899);text-align:center}
-header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
-nav{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:var(--tg-theme-bg-color,#0f172a);z-index:5}
-nav button{flex:1;padding:10px 4px;border:0;border-radius:12px;background:#1e293b;color:#cbd5e1;font-weight:600}
-nav button.on{background:#0ea5e9;color:#fff}
-main{padding:0 12px 90px}.tab{display:none}.tab.on{display:block}
-#chat{height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0}
-.msg{max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.5;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word}
-.me{align-self:flex-end;background:#0ea5e9;color:#fff;border-bottom-right-radius:4px}
-.bot{align-self:flex-start;background:#1e293b;border-bottom-left-radius:4px}
-.row{display:flex;gap:8px}input,textarea,select{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:16px;width:100%}
-button.act{padding:12px 18px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{padding:18px 10px;border-radius:16px;background:#1e293b;text-align:center;border:0;color:#fff;font-size:15px}
-.card span{display:block;font-size:28px;margin-bottom:6px}
-img.out,video.out{width:100%;border-radius:16px;margin-top:12px}
-#gate{position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
-#gate .box{max-width:400px;width:100%;text-align:center}#gate a{display:block;margin:10px 0;padding:13px;border-radius:12px;background:#1e293b;color:#fff;text-decoration:none;font-weight:700}
-#gate button{width:100%;padding:14px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:800;font-size:16px}
-small{opacity:.7}.spin{opacity:.7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070b1d;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--txt:#f4f7ff;--mut:#aab6d8;--a:#38bdf8;--b:#a78bfa;--c:#f472b6;--g:#34d399}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;line-height:1.6;color:var(--txt);background:var(--bg);overflow-x:hidden;min-height:100vh}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:-1;pointer-events:none}
+body::before{width:340px;height:340px;background:#2563eb;top:-120px;left:-100px;animation:drift 11s ease-in-out infinite alternate}
+body::after{width:320px;height:320px;background:#db2777;bottom:-130px;right:-90px;animation:drift 13s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(50px,40px) scale(1.15)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+header{padding:26px 16px 14px;text-align:center;animation:pop .6s ease both}
+.avatar{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,var(--a),var(--b),var(--c),#fbbf24,var(--a));animation:floaty 4s ease-in-out infinite;box-shadow:0 14px 44px rgba(56,189,248,.35)}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid #0b1026}
+h1{font-family:'Baloo Da 2','Hind Siliguri',sans-serif;margin:2px 0 0;font-size:34px;line-height:1.15;background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#f9a8d4,#fde68a,#7dd3fc);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.tag{margin:4px auto 10px;color:var(--mut);font-size:14.5px;max-width:340px}
+.live{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);padding:5px 13px;border-radius:999px;font-size:13px;font-weight:600;backdrop-filter:blur(10px)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--g);animation:pulse 1.8s infinite}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 14px 2px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13.5px;font-weight:600;backdrop-filter:blur(10px);cursor:pointer;transition:.18s}
+.chip:active{transform:scale(.94)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:6px;padding:7px;border-radius:22px;background:rgba(13,18,42,.82);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+nav button{flex:1;padding:11px 2px;border:0;border-radius:16px;background:transparent;color:var(--mut);font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer;transition:.2s}
+nav button.on{background:linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899);color:#fff;box-shadow:0 8px 22px rgba(139,92,246,.45)}
+main{padding:10px 14px 110px;max-width:640px;margin:0 auto}
+.tab{display:none}.tab.on{display:block;animation:pop .4s ease both}
+h3{font-family:'Baloo Da 2','Hind Siliguri',sans-serif;font-size:20px;margin:12px 2px 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+#chat{height:46vh;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px 10px;scrollbar-width:none}
+#chat::-webkit-scrollbar{display:none}
+.msg{max-width:84%;padding:11px 14px;border-radius:19px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word;animation:pop .3s ease both;font-size:15.5px}
+.me{align-self:flex-end;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-bottom-right-radius:6px;box-shadow:0 8px 20px rgba(124,58,237,.35)}
+.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--line);border-bottom-left-radius:6px}
+.row{display:flex;gap:8px}
+input,textarea,select{flex:1;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-size:16px;width:100%;font-family:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+select option{color:#111}
+button.act{padding:13px 20px;border:0;border-radius:16px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6,#ec4899);color:#fff;font-weight:800;font-family:inherit;font-size:15.5px;cursor:pointer;box-shadow:0 10px 26px rgba(139,92,246,.42);transition:.18s}
+button.act:active{transform:scale(.96)}
+button.ghost{padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--txt);font-family:inherit;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{padding:16px 6px 13px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:center;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);transition:.18s}
+.card:active{transform:scale(.94);border-color:var(--a)}
+.card span{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 8px;border-radius:16px;font-size:24px;background:linear-gradient(135deg,rgba(56,189,248,.35),rgba(244,114,182,.35));border:1px solid var(--line)}
+img.out,video.out{width:100%;border-radius:20px;margin-top:12px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+#gate{position:fixed;inset:0;background:rgba(4,7,22,.9);backdrop-filter:blur(14px);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .box{max-width:400px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px 20px;animation:pop .5s ease both}
+#gate h2{font-family:'Baloo Da 2',sans-serif;margin:6px 0 4px;font-size:24px}
+#gate p{color:var(--mut);margin:4px 0 14px}
+#gate a{display:block;margin:10px 0;padding:14px;border-radius:16px;color:#fff;text-decoration:none;font-weight:800;border:1px solid var(--line);transition:.18s}
+#gate a:active{transform:scale(.97)}
+#gate a.yt{background:linear-gradient(135deg,#dc2626,#991b1b)}#gate a.fb{background:linear-gradient(135deg,#2563eb,#1e40af)}
+#gate a.tk{background:linear-gradient(135deg,#111827,#374151)}#gate a.tg{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+#gate button{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#22c55e,#059669);color:#fff;font-weight:800;font-size:16.5px;font-family:inherit;cursor:pointer;box-shadow:0 12px 28px rgba(34,197,94,.4)}
+small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
+.social{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.social a{color:#7dd3fc;text-decoration:none;font-weight:700;font-size:13.5px;background:var(--card);border:1px solid var(--line);padding:7px 13px;border-radius:999px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;font-size:13.5px;color:var(--mut)}
+.feat b{display:block;color:var(--txt);font-size:15px;margin-bottom:2px}
 </style></head><body>
-<div id="gate"><div class="box"><h2>❤️ আগে ফলো / সাবস্ক্রাইব করো</h2>
+<div id="gate"><div class="box">
+<div class="avatar" style="width:78px;height:78px"><img src="profile-photo.jpg" alt="Mahadi Ai"></div>
+<h2>❤️ আগে ফলো / সাবস্ক্রাইব করো</h2>
 <p>চারটিতেই ফলো না করলে Mini App ব্যবহার করা যাবে না।</p>
-<a href="https://www.youtube.com/@islamicvoicebangla03-yt" target="_blank">▶️ YouTube সাবস্ক্রাইব করো</a>
-<a href="https://www.facebook.com/61596804174974" target="_blank">👍 Facebook পেজ ফলো করো</a>
-<a href="https://www.tiktok.com/@froutvlog123" target="_blank">🎵 TikTok ফলো করো</a>
-<a href="https://t.me/mahadiai001" target="_blank">📢 Telegram চ্যানেল জয়েন করো</a>
-<button onclick="followDone()">✅ আমি ফলো করেছি</button></div></div>
-<header><h1>🤖 Mahadi Ai</h1><p>তোমার আধুনিক AI এজেন্ট — চ্যাট, ছবি, ভিডিও সব এক জায়গায়</p></header>
+<a class="yt" href="https://www.youtube.com/@islamicvoicebangla03-yt" target="_blank">▶️ YouTube সাবস্ক্রাইব করো</a>
+<a class="fb" href="https://www.facebook.com/61596804174974" target="_blank">👍 Facebook পেজ ফলো করো</a>
+<a class="tk" href="https://www.tiktok.com/@froutvlog123" target="_blank">🎵 TikTok ফলো করো</a>
+<a class="tg" href="https://t.me/mahadiai001" target="_blank">📢 Telegram চ্যানেল জয়েন করো</a>
+<button onclick="followDone()">✅ আমি ফলো করেছি — অ্যাপ খোলো 🚀</button></div></div>
+
+<header>
+<div class="avatar"><img src="profile-photo.jpg" alt="Mahadi Ai"></div>
+<h1>Mahadi Ai</h1>
+<p class="tag">তোমার আধুনিক AI এজেন্ট — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট সব এক জায়গায় ✨</p>
+<span class="live"><span class="dot"></span> এখন লাইভ আছি — কথা বলো!</span>
+<div class="chips">
+<button class="chip" onclick="ask('আসসালামু আলাইকুম! কেমন আছো?')">👋 সালাম দাও</button>
+<button class="chip" onclick="ask('একটা মজার গল্প বলো')">📖 মজার গল্প</button>
+<button class="chip" onclick="ask('আজকের জন্য একটা সুন্দর উপদেশ দাও')">💡 উপদেশ</button>
+<button class="chip" onclick="tab('imageTab',document.querySelectorAll('nav button')[1])">🖼 ছবি বানাই</button>
+</div>
+</header>
+<main>
+<section id="chatTab" class="tab on"><div class="panel"><div id="chat"></div>
+<div class="row"><input id="chatIn" placeholder="কথা লেখো..." onkeydown="if(event.key==='Enter')sendChat()">
+<button class="act" onclick="sendChat()">পাঠাও ➤</button></div></div>
+<div class="feat">
+<div><b>🖼 AI ছবি</b>লেখা দিলেই সুন্দর ছবি বানিয়ে দেবো</div>
+<div><b>🎬 ভিডিও</b>ছবি থেকে সিনেমাটিক জুম ভিডিও</div>
+<div><b>🎬 স্ক্রিপ্ট-টাইটেল</b>ভিডিওর জন্য তৈরি লেখা এক ক্লিকে</div>
+<div><b>🕌 নামাজ-আবহাওয়া</b>প্রতিদিনের দরকারি তথ্য সাথে সাথে</div>
+</div></section>
+
+<section id="imageTab" class="tab"><h3>🖼 ছবি বানাও</h3><div class="panel">
+<textarea id="imgPrompt" rows="3" placeholder="beautiful village in Bangladesh, sunset, cinematic"></textarea>
+<div class="chips" style="justify-content:flex-start;padding:10px 0">
+<button class="chip" onclick="document.getElementById('imgPrompt').value='cute cat with sunglasses, colorful background'">🐱 বিড়াল</button>
+<button class="chip" onclick="document.getElementById('imgPrompt').value='beautiful mosque at sunset, golden light'">🕌 মসজিদ</button>
+<button class="chip" onclick="document.getElementById('imgPrompt').value='green village of Bangladesh, river, boat, morning fog'">🌿 গ্রাম</button>
+<button class="chip" onclick="document.getElementById('imgPrompt').value='delicious samosa on plate, steam, food photography'">🥟 সামোসা</button>
+</div>
+<p style="margin:0"><button class="act" onclick="makeImage()">✨ ছবি বানাও</button> <span id="imgStatus" class="spin"></span></p>
+<div id="imgOut"></div></div></section>
+
+<section id="videoTab" class="tab"><h3>🎬 ছবি থেকে ভিডিও</h3><div class="panel">
+<p style="color:var(--mut);margin-top:0">ছবি বেছে নাও, ব্রাউজারেই সিনেমাটিক জুম ভিডিও বানিয়ে দেবো।</p>
+<input type="file" id="vidFile" accept="image/*">
+<p><button class="act" onclick="makeVideo()">🎬 ভিডিও বানাও</button> <span id="vidStatus" class="spin"></span></p>
+<div id="vidOut"></div></div></section>
+
+<section id="portalTab" class="tab"><h3>🌐 সব ফিচার — এক ক্লিকেই</h3>
+<div class="grid" id="grid"></div>
+<div class="panel" style="margin-top:14px">
+<p style="margin-top:0"><select id="taskKind"></select></p>
+<textarea id="taskArg" rows="3" placeholder="বিষয় / লেখা এখানে লেখো"></textarea>
+<p><button class="act" onclick="runTask()">🚀 চালাও</button> <button class="ghost" onclick="copyOut()">📋 কপি</button> <span id="taskStatus" class="spin"></span></p>
+<div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
+</div>
+<div class="social">
+<a href="https://t.me/mahadiai001">📢 Telegram চ্যানেল</a>
+<a href="https://www.youtube.com/@islamicvoicebangla03-yt">▶️ YouTube</a>
+<a href="https://www.facebook.com/61596804174974">👍 Facebook</a>
+<a href="https://www.tiktok.com/@froutvlog123">🎵 TikTok</a>
+</div>
+<p style="text-align:center"><small>❤️ Mahadi Ai — তোমাদের ভালোবাসায় তৈরি</small></p>
+</section></main>
 <nav>
 <button class="on" onclick="tab('chatTab',this)">💬 চ্যাট</button>
 <button onclick="tab('imageTab',this)">🖼 ছবি</button>
 <button onclick="tab('videoTab',this)">🎬 ভিডিও</button>
 <button onclick="tab('portalTab',this)">🌐 পোর্টাল</button></nav>
-<main>
-<section id="chatTab" class="tab on"><div id="chat"></div>
-<div class="row"><input id="chatIn" placeholder="কথা লেখো..." onkeydown="if(event.key==='Enter')sendChat()">
-<button class="act" onclick="sendChat()">পাঠাও</button></div></section>
-<section id="imageTab" class="tab"><h3>🖼 ছবি বানাও (1080×1920)</h3>
-<textarea id="imgPrompt" rows="3" placeholder="beautiful village in Bangladesh, sunset, cinematic"></textarea>
-<p><button class="act" onclick="makeImage()">ছবি বানাও</button> <span id="imgStatus" class="spin"></span></p>
-<div id="imgOut"></div></section>
-<section id="videoTab" class="tab"><h3>🎬 ছবি থেকে জুম ভিডিও (ব্রাউজারেই বানায়)</h3>
-<input type="file" id="vidFile" accept="image/*">
-<p><button class="act" onclick="makeVideo()">ভিডিও বানাও</button> <span id="vidStatus" class="spin"></span></p>
-<div id="vidOut"></div></section>
-<section id="portalTab" class="tab"><h3>🌐 সব ফিচার</h3><div class="grid" id="grid"></div>
-<p><select id="taskKind"></select></p>
-<textarea id="taskArg" rows="3" placeholder="বিষয় / লেখা এখানে লেখো"></textarea>
-<p><button class="act" onclick="runTask()">চালাও</button> <span id="taskStatus" class="spin"></span></p>
-<div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
-<p><small>❤️ <a href="https://t.me/mahadiai001" style="color:#38bdf8">Telegram চ্যানেল</a> ·
-<a href="https://www.youtube.com/@islamicvoicebangla03-yt" style="color:#38bdf8">YouTube</a></small></p>
-</section></main>
 <script>
 const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
 if(localStorage.getItem('followed'))document.getElementById('gate').style.display='none';
@@ -165,4 +246,12 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
   s.textContent='';
  }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+
+// --- v2 polish ---
+try{tg&&tg.setHeaderColor&&tg.setHeaderColor('#070b1d');tg&&tg.setBackgroundColor&&tg.setBackgroundColor('#070b1d');}catch(e){}
+function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('button,.card,nav button'))buzz();});
+function ask(t){document.getElementById('chatIn').value=t;sendChat();}
+function copyOut(){const t=document.getElementById('taskOut').innerText;if(t)navigator.clipboard&&navigator.clipboard.writeText(t);}
+
 </script></body></html>
