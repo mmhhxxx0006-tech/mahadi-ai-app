@@ -245,7 +245,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <div class="grid">
 <button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট</button>
 <button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও</button>
-<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>ভিডিও</button>
+<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>Flow Video</button>
 <button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার</button>
 <button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ</button>
 <button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button>
@@ -274,7 +274,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 </div>
 <div class="feat">
 <div><b>🍌 Nano Banana ছবি</b>শুধু Gemini মডেলে ছবি, মুখ বদলাবে না</div>
-<div><b>🎬 ভিডিও</b>ছবি থেকে সিনেমাটিক জুম ভিডিও</div>
+<div><b>🎬 Flow Video</b>Gemini Omni Flash, ৫০ ক্রেডিট/দিন ফ্রি</div>
 <div><b>🎬 স্ক্রিপ্ট-টাইটেল</b>ভিডিওর জন্য তৈরি লেখা এক ক্লিকে</div>
 <div><b>🕌 নামাজ-আবহাওয়া</b>প্রতিদিনের দরকারি তথ্য সাথে সাথে</div>
 </div></section>
@@ -287,10 +287,21 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p><small>🔐 এই ওয়েবসাইট/Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো। তাই বাটনে চাপ দিলে কমান্ডটা কপি হয়ে বট খুলবে; বটে পেস্ট করে পাঠালেই Gemini Nano Banana দিয়ে ছবি তৈরি হবে। Gemini-র ফ্রি লিমিট শেষ থাকলে বট অন্য মডেলে যাবে না, সৎভাবে বলবে পরে আবার চেষ্টা করতে।</small></p>
 <div id="imgOut"></div></div></section>
 
-<section id="videoTab" class="tab"><h3>🎬 ছবি থেকে ভিডিও</h3><div class="panel">
-<p style="color:var(--mut);margin-top:0">ছবি বেছে নাও, ব্রাউজারেই সিনেমাটিক জুম ভিডিও বানিয়ে দেবো।</p>
+<section id="videoTab" class="tab"><h3>🎬 Flow Video Studio — Gemini Omni Flash</h3><div class="panel">
+<p style="color:var(--mut);margin-top:0">পুরোনো ভিডিও ফিচার সরিয়ে দেওয়া হয়েছে — এখন শুধু <b>Flow Video</b>: Text / Image / Frames / Ingredients-to-Video, Edit, Extend। আসল মডেল <b>Gemini Omni 1.2 Flash</b> (শব্দসহ), বট থেকে চলে।</p>
+<p><b>🎟️ Flow Credits: <span id="flowCredits">50</span></b> <small>(৫০ ক্রেডিট/দিন ফ্রি • 720p সেকেন্ডে ৩ • 360p সেকেন্ডে ১)</small>
+<button class="ghost" onclick="claimFlow()">🎁 আজকের ৫০ নাও</button></p>
+<p><select id="flowMode"><option value="text">✍️ Text-to-Video</option><option value="image">🖼 Image-to-Video</option><option value="frames">🎞 Frames (প্রথম+শেষ)</option><option value="ingredients">🧩 Ingredients (রেফারেন্স)</option><option value="edit">✏️ Video Edit</option><option value="extend">➕ Extend</option></select>
+<select id="flowDur"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option></select>
+<select id="flowAspect"><option value="9:16" selected>9:16</option><option value="16:9">16:9</option></select>
+<select id="flowRes"><option value="360p">360p (1/সে)</option><option value="720p" selected>720p (3/সে)</option><option value="1080p">1080p (6/সে)</option></select></p>
+<textarea id="flowPrompt" rows="3" placeholder="বৃষ্টিতে গ্রামের রাস্তা, cinematic, বাংলায় সংলাপ"></textarea>
+<p style="margin:0"><button class="act" onclick="makeFlowVideo()">🎬 Flow Video বানাও (বটে)</button> <span id="flowStatus" class="spin"></span></p>
+<p><small>🔐 এই static পেজে Gemini key রাখা যায় না, তাই কমান্ড কপি হয়ে বট খুলবে — বটেই আসল ক্রেডিট কাটবে (এখানকার সংখ্যাটা শুধু এই ডিভাইসের হিসাব)। Omni API paid tier-এর: লিমিট শেষ থাকলে বট বিকল্প ভিডিও দিয়ে ক্যাপশনে সৎভাবে লিখবে, ভিডিও না হলে ক্রেডিট ফেরত।</small></p>
+<div id="flowOut"></div>
+<hr><p style="color:var(--mut)">🖼 ছবি থেকে ব্রাউজারেই Flow-স্টাইল ভিডিও (ক্রেডিট এই ডিভাইস থেকে কাটবে):</p>
 <input type="file" id="vidFile" accept="image/*">
-<p><button class="act" onclick="makeVideo()">🎬 ভিডিও বানাও</button> <span id="vidStatus" class="spin"></span></p>
+<p><button class="act" onclick="makeVideo()">🎬 ছবি থেকে ভিডিও</button> <span id="vidStatus" class="spin"></span></p>
 <div id="vidOut"></div></div></section>
 
 <section id="portalTab" class="tab"><h3>🌐 সব ফিচার — এক ক্লিকেই</h3>
@@ -464,7 +475,33 @@ async function makeImage(){const p=document.getElementById('imgPrompt').value.tr
  note.innerHTML='<small>👤 মানুষের মুখ বদলাবে না। নিজের ছবি এডিট করতে বটে ছবিটা পাঠিয়ে ক্যাপশনে লেখো কী বদলাবে — মুখ একই থাকবে। Gemini লিমিট শেষ থাকলে বট অন্য মডেলে যাবে না।</small>';
  out.appendChild(note);
  toast('🍌 শুধু Nano Banana (Gemini) — বটে কমান্ডটা পাঠাও');}
+
+// Flow Video credits (50/day free, like Google Flow; bot balance is authoritative)
+let flowCr=localStorage.getItem('mai_flow_credits');
+flowCr=flowCr===null?50:+flowCr;
+function saveFlow(){localStorage.setItem('mai_flow_credits',flowCr);
+ const e=document.getElementById('flowCredits');if(e)e.textContent=flowCr;}
+function flowCost(){const d=+document.getElementById('flowDur').value;
+ const r=document.getElementById('flowRes').value;
+ return d*({'360p':1,'720p':3,'1080p':6}[r]||3);}
+function claimFlow(){const k='mai_flow_claim_'+new Date().toDateString();
+ if(localStorage.getItem(k)){toast('⏳ আজকের ৫০ ক্রেডিট আগেই নিয়েছো');return;}
+ localStorage.setItem(k,'1');flowCr+=50;saveFlow();toast('🎉 +50 Flow Credits! ব্যালেন্স '+flowCr);}
+async function makeFlowVideo(){const p=document.getElementById('flowPrompt').value.trim();
+ if(!p)return alert('বর্ণনা লেখো');
+ const cost=flowCost(),s=document.getElementById('flowStatus'),out=document.getElementById('flowOut');
+ const cmd='/flowvideo '+p;
+ let copied=false;try{await navigator.clipboard.writeText(cmd);copied=true;}catch(e){}
+ s.textContent=(copied?'🎬 কমান্ড কপি হয়েছে — ':'🎬 কমান্ডটা কপি করে ')+'বটে পেস্ট করো। এই সেটিংসে '+cost+' ক্রেডিট লাগবে (বটের ব্যালেন্স থেকে কাটবে)। মোড/সময় বদলাতে বটের Flow মেনুতে বাটন আছে।';
+ out.innerHTML='';const par=document.createElement('p');const code=document.createElement('code');
+ code.textContent=cmd;code.style.wordBreak='break-word';par.appendChild(code);out.appendChild(par);
+ const btn=document.createElement('button');btn.className='act';
+ btn.textContent='🤖 বট খোলো — Flow Video বানাও';
+ btn.onclick=()=>window.open('https://t.me/mahadiai_bot','_blank');out.appendChild(btn);
+ toast('🎬 Flow Video — Gemini Omni Flash');}
+saveFlow();
 async function makeVideo(){const f=document.getElementById('vidFile').files[0];if(!f)return alert('ছবি বেছে নাও');
+ const _cost=flowCost();if(flowCr<_cost){alert('🎟️ ক্রেডিট কম! আছে '+flowCr+', লাগবে '+_cost+'. আজকের ৫০ ক্রেডিট নাও।');return;}
  const s=document.getElementById('vidStatus');
  if(!window.MediaRecorder){s.textContent='এই ব্রাউজারে ভিডিও বানানো যাবে না — বটে ছবি পাঠাও।';return;}
  s.textContent='ভিডিও বানাচ্ছি...';
@@ -486,7 +523,7 @@ async function makeVideo(){const f=document.getElementById('vidFile').files[0];i
  const type=rec.mimeType||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
  const url=URL.createObjectURL(new Blob(chunks,{type}));
  document.getElementById('vidOut').innerHTML=`<video class="out" src="${url}" controls autoplay loop playsinline></video><p><a href="${url}" download="mahadi-ai.${ext}" style="color:#38bdf8">📥 ডাউনলোড করো (.${ext})</a></p>`;
- s.textContent='হয়ে গেছে! এটা ছবির ওপর ক্যামেরা-জুম ভিডিও, আসল Veo motion নয়।';}
+ flowCr-=_cost;saveFlow();s.textContent='হয়ে গেছে! -'+_cost+' ক্রেডিট, বাকি '+flowCr+'। এটা ব্রাউজারের ক্যামেরা-মুভমেন্ট ভিডিও; আসল Omni motion বটের Flow Video-তে।';}
 const TASKS=[['script','🎬','ভিডিও স্ক্রিপ্ট'],['title','🏷','টাইটেল'],['hashtag','🔖','হ্যাশট্যাগ'],
 ['caption','✍️','ক্যাপশন'],['story','📖','গল্প'],['study','📚','পড়াশোনা'],['quiz','❓','কুইজ'],
 ['prompt','✨','Prompt Maker'],['keyword','🔑','Keyword'],['code','💻','Code'],['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
