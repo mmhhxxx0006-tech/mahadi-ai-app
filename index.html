@@ -251,7 +251,9 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button>
 <button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও</button>
 <button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets</button>
-<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options</button></div>
+<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options</button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'}) ,80)"><span>🪪</span>NID গাইড</button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'}),80)"><span>📧</span>Temp Mail</button></div>
 </section>
 <section id="chatTab" class="tab">
 <div class="suggest">
@@ -338,12 +340,45 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p><button class="ghost" onclick="ytClipHelp()">▶️ ক্লিপের উপায় দেখাও</button></p><div id="clipYtOut"></div>
 <p><small>⚠️ শুধু নিজের ভিডিও বা মালিকের অনুমতি / Creative Commons থাকলেই ক্লিপ করো। অন্যের কপিরাইট ভিডিও ক্লিপ করে ছাড়লে ক্লেইম/স্ট্রাইক আসতে পারে। আগে থেকে থাকা ওয়াটারমার্ক/ক্রেডিট মোছা হয় না। ব্রাউজারে ক্লিপ রিয়েল-টাইমে তৈরি হয় (১৫ সেকেন্ডের ক্লিপে ~১৫ সেকেন্ড লাগবে)।</small></p>
 </div>
+<div class="panel" style="margin-top:14px" id="nidPanel"><h3 style="margin-top:0">🪪 অফিসিয়াল NID গাইড</h3>
+<p style="color:var(--mut);margin-top:0">🌐 অফিসিয়াল ওয়েবসাইট: <a href="https://services.nidw.gov.bd/nid-pub" target="_blank" rel="noopener" style="color:var(--a);font-weight:700">services.nidw.gov.bd/nid-pub</a> — ঠিকানা নিজে যাচাই করো, ভুয়া সাইটে তথ্য দিও না।</p>
+<p><b>✅ যা যা লাগবে</b> (শুধু অফিসিয়াল ওয়েবসাইটে নিজে দেবে):</p>
+<ul style="color:var(--mut);line-height:1.7;margin-top:0">
+<li>নিজের NID নম্বর, অথবা কার্ড না পেয়ে থাকলে ভোটার রেজিস্ট্রেশন স্লিপের ফরম নম্বর</li>
+<li>জন্ম তারিখ (অফিসিয়াল পোর্টালে)</li>
+<li>বর্তমান ও স্থায়ী ঠিকানার তথ্য</li>
+<li>নিজের মোবাইল নম্বর (SMS কোড আসবে — কোড কাউকে দেবে না)</li>
+<li>NID Wallet অ্যাপ (ফেস ভেরিফিকেশনের জন্য)</li></ul>
+<p><b>📋 ধাপে ধাপে:</b></p>
+<ol style="color:var(--mut);line-height:1.7;margin-top:0">
+<li>অফিসিয়াল ওয়েবসাইটে যাও → ‘রেজিস্টার করুন’ / Register বেছে নাও।</li>
+<li>নিজের NID/ফরম নম্বর ও জন্ম তারিখ অফিসিয়াল পেজেই দাও, ক্যাপচা পূরণ করো।</li>
+<li>বর্তমান ও স্থায়ী ঠিকানা দাও, মোবাইলে আসা SMS কোড বসাও।</li>
+<li>NID Wallet অ্যাপে QR কোড স্ক্যান করে ফেস ভেরিফিকেশন করো।</li>
+<li>ইউজারনেম/পাসওয়ার্ড সেট করে লগইন → প্রোফাইলে ‘ডাউনলোড’ চাপলেই নিজের NID PDF নামবে।</li></ol>
+<p><a href="https://services.nidw.gov.bd/nid-pub" target="_blank" rel="noopener"><button class="act" type="button">🌐 অফিসিয়াল NID ওয়েবসাইট খোলো</button></a>
+<button class="ghost" type="button" onclick="botCmd('/nid')">🤖 বটে গাইড দেখো (/nid)</button></p>
+<p><small>⚠️ এই অ্যাপ/বটে জন্ম নিবন্ধন নম্বর, জন্ম তারিখ, NID নম্বর, OTP বা পাসওয়ার্ড দেবে না — এখানে কোনো নম্বর নেওয়া হয় না, NID PDF-ও তুলে দেওয়া হয় না। নিজের তথ্য শুধু অফিসিয়াল ওয়েবসাইটেই দেবে। অনলাইন কপি ডাউনলোড অফিসিয়াল পোর্টালে ফ্রি; সমস্যা হলে হেল্পলাইন 105।</small></p>
+</div>
+<div class="panel" style="margin-top:14px" id="tempmailPanel"><h3 style="margin-top:0">📧 Temp Mail — অস্থায়ী ইমেইল</h3>
+<p style="color:var(--mut);margin-top:0">এক ক্লিকে অস্থায়ী ইমেইল বানাও, মেইল/OTP এখানেই দেখো। মেইল প্রায় ১ ঘণ্টা পর মুছে যাবে; কিছু সাইট disposable ইমেইল ব্লক করতে পারে।</p>
+<p><input id="tempEmail" readonly placeholder="এখনো ইমেইল বানানো হয়নি" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit;font-weight:700"></p>
+<p><button class="act" type="button" onclick="tempMailNew()">📧 নতুন Temp Mail বানাও</button>
+<button class="ghost" type="button" onclick="copyTempEmail()">📋 Copy Email</button>
+<button class="ghost" type="button" onclick="tempMailInbox()">📥 Inbox / Refresh</button>
+<button class="ghost" type="button" onclick="botCmd('/tempmail')">🤖 বটে Temp Mail</button>
+<span id="tempStatus" class="spin"></span></p>
+<div id="tempOut"></div>
+<p><small>⚠️ OTP/কোড কাউকে শেয়ার করো না। গুরুত্বপূর্ণ অ্যাকাউন্টের জন্য নিজের আসল ইমেইল ব্যবহার করো।</small></p>
+</div>
 <div class="panel" style="margin-top:14px" id="assetsPanel"><h3 style="margin-top:0">💎 Assets · ✅ Task options · 🎵 গান · 🖼️ Binance NFT</h3>
 <div class="grid">
 <button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও<br><small>/music — Gemini Lyria, লিমিটে লোকাল সুর</small></button>
 <button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets<br><small>/assets — পয়েন্ট, রেফারেল, NFT</small></button>
 <button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options<br><small>/tasks — কাজ বেছে নাও</small></button>
 <button class="card" onclick="botCmd('/nft')"><span>🖼️</span>Binance NFT<br><small>/nft — mint প্যাকেজ + গাইড</small></button>
+<button class="card" onclick="document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'})"><span>🪪</span>NID গাইড<br><small>/nid — অফিসিয়াল লিংক + ধাপ</small></button>
+<button class="card" onclick="document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'})"><span>📧</span>Temp Mail<br><small>অস্থায়ী ইমেইল + OTP inbox</small></button>
 </div>
 <p><small>🔐 এই Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো।
 তাই Gemini চ্যাট/ছবি/গান বটের সার্ভার থেকে চলে। কার্ডে চাপ দিলে বট খুলবে, সেখানে কমান্ডটা লিখলেই কাজ হবে।
@@ -735,4 +770,33 @@ document.getElementById('refLink').value=refUrl();
 function copyRef(){navigator.clipboard&&navigator.clipboard.writeText(refUrl());toast('📋 রেফারেল লিংক কপি হয়েছে');}
 function shareRef(){window.open('https://t.me/share/url?url='+encodeURIComponent(refUrl())+'&text='+encodeURIComponent('Mahadi Ai বটে জয়েন করো 🤖'),' _blank'.trim());}
 renderPortal();
-</script></body></html>
+</script>
+<script>
+// Temp Mail (Guerrilla Mail, browser-direct; sid stored only on this device)
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function tempState(){try{return JSON.parse(localStorage.getItem('mai_tempmail')||'null');}catch(e){return null;}}
+function renderTemp(){const st=tempState();const i=document.getElementById('tempEmail');if(i&&st)i.value=st.email||'';}
+async function tempMailNew(){const s=document.getElementById('tempStatus');s.textContent='বানাচ্ছি...';
+ try{const r=await fetch('https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en');const d=await r.json();
+  localStorage.setItem('mai_tempmail',JSON.stringify({email:d.email_addr,sid:d.sid_token}));
+  renderTemp();s.textContent='✅ তৈরি!';
+  document.getElementById('tempOut').innerHTML='<p>📧 <b>'+escHtml(d.email_addr)+'</b><br><small>ইমেইলটা যেখানে দরকার সেখানে দাও, তারপর 📥 Inbox / Refresh চাপো। মেইল প্রায় ১ ঘণ্টা থাকবে।</small></p>';
+ }catch(e){s.textContent='⚠️ Temp Mail বানানো গেল না, আবার চেষ্টা করো অথবা বটে /tempmail দাও।';}}
+function copyTempEmail(){const st=tempState();if(!st){alert('আগে Temp Mail বানাও');return;}
+ if(navigator.clipboard)navigator.clipboard.writeText(st.email);alert('📋 কপি হয়েছে: '+st.email);}
+function copyTempCode(code){if(navigator.clipboard)navigator.clipboard.writeText(code);alert('🔑 OTP কপি হয়েছে: '+code);}
+async function tempMailInbox(){const st=tempState();const s=document.getElementById('tempStatus');const out=document.getElementById('tempOut');
+ if(!st){s.textContent='আগে Temp Mail বানাও।';return;} s.textContent='Inbox দেখছি...';
+ try{const r=await fetch('https://api.guerrillamail.com/ajax.php?f=check_email&seq=0&sid_token='+encodeURIComponent(st.sid));const d=await r.json();
+  const msgs=(d.list||[]).filter(m=>m.mail_from!=='no-reply@guerrillamail.com');
+  if(!msgs.length){s.textContent='📥 Inbox খালি';out.innerHTML='<p>এখনো কোনো মেইল আসেনি। একটু পরে আবার Refresh চাপো।</p>';return;}
+  s.textContent='📥 '+msgs.length+'টা মেইল';
+  out.innerHTML=msgs.slice(0,5).map(m=>{const body=String(m.mail_body||m.mail_excerpt||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+   const codes=[...new Set(((m.mail_subject||'')+' '+body).match(/\b\d{4,8}\b/g)||[])].slice(0,3);
+   return '<div style="border-top:1px solid var(--line,#334);padding:10px 0"><p style="margin:0">✉️ From: '+escHtml(m.mail_from)+'<br>📌 '+escHtml(m.mail_subject)+'</p>'
+   +(codes.length?'<p>🔑 OTP/Code: '+codes.map(c=>'<button class="ghost" type="button" onclick="copyTempCode(\''+c+'\')">'+c+' 📋</button>').join(' ')+'</p>':'')
+   +'<p style="color:var(--mut)">'+escHtml(body.slice(0,600))+'</p></div>';}).join('');
+ }catch(e){s.textContent='⚠️ Inbox দেখা গেল না, আবার চেষ্টা করো অথবা বটে /inbox দাও।';}}
+renderTemp();
+</script>
+</body></html>
