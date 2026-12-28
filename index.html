@@ -211,6 +211,10 @@ input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 <p id="mineStatus">⛏️ ডেইলি পয়েন্ট নিতে নিচের বাটনে চাপ দাও</p>
 <button class="act" id="mineBtn" onclick="startMining()">⛏️ পয়েন্ট সংগ্রহ শুরু করো</button></div>
 <div class="stats"><div><b id="stToday">0</b><small>আজকের পয়েন্ট</small></div><div><b id="stTasks">0/4</b><small>টাস্ক শেষ</small></div><div><b id="stLevel">1</b><small>লেভেল</small></div></div>
+<h3>🎟️ প্রোমো কোড</h3><div class="panel">
+<p style="margin-top:0;color:var(--mut)">প্রোমো কোড থাকলে এখানে দাও — সঠিক কোডে <b>৫,০০০ পয়েন্ট</b> ফ্রি পাবে (একবারই)। এটা শুধু অ্যাপের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
+<div class="refbox"><input id="promoIn" placeholder="প্রোমো কোড লেখো" autocomplete="off" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')redeemPromo()"><button class="act" onclick="redeemPromo()">🎟️ নাও</button></div>
+<p id="promoStatus" style="margin-bottom:0"></p></div>
 <h3>🎁 রিওয়ার্ড টাস্ক</h3><div id="taskList"></div>
 <h3>👥 বন্ধুকে ইনভাইট করো</h3><div class="panel">
 <p style="margin-top:0;color:var(--mut)">তোমার রেফারেল লিংক বন্ধুকে পাঠাও — বন্ধু বটে জয়েন করলে বটে রেফারেল গণনা হবে।</p>
@@ -280,6 +284,22 @@ input[type=file],textarea,select{box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
 <p><button class="act" onclick="makeQR()">🔳 QR বানাও</button> <span id="qrStatus" class="spin"></span></p>
 <div id="qrOut"></div>
 <p><small>⚠️ QR-এর ভিতরে বড় ছবি/ভিডিও রাখা যায় না — স্ক্যান করলে লিংকটা খোলে, ছবিটা মাঝখানে সাজ হিসেবে থাকে। নিজের ছবি/ভিডিও দেখাতে চাইলে তার লিংকটা উপরে দাও।</small></p>
+</div>
+<div class="panel" style="margin-top:14px" id="clipPanel"><h3 style="margin-top:0">✂️ ভিডিও এডিট / ক্লিপ</h3>
+<p style="color:var(--mut);margin-top:0">নিজের ভিডিও গ্যালারি থেকে বেছে কাটো — কোনো ক্রেডিট/ওয়াটারমার্ক যোগ হবে না।</p>
+<input type="file" id="clipFile" accept="video/*">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<label>শুরু (সেকেন্ড)<br><input id="clipStart" type="number" min="0" step="0.5" value="0" style="width:110px;padding:10px;border-radius:10px"></label>
+<label>শেষ (সেকেন্ড)<br><input id="clipEnd" type="number" min="1" step="0.5" value="15" style="width:110px;padding:10px;border-radius:10px"></label>
+<label>স্পিড<br><select id="clipSpeed" style="padding:10px;border-radius:10px"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label></div>
+<p><label><input type="checkbox" id="clipVertical"> 📱 9:16 Shorts সাইজ</label> &nbsp; <label><input type="checkbox" id="clipMute"> 🔇 শব্দ বন্ধ</label></p>
+<div id="clipPreview"></div>
+<p><button class="act" onclick="makeClip()">✂️ ক্লিপ বানাও</button> <span id="clipStatus" class="spin"></span></p>
+<div id="clipOut"></div>
+<hr style="opacity:.2"><p style="margin-bottom:6px"><b>▶️ YouTube লিংক ক্লিপ</b></p>
+<input id="clipYt" placeholder="নিজের/অনুমতি থাকা YouTube লিংক" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit">
+<p><button class="ghost" onclick="ytClipHelp()">▶️ ক্লিপের উপায় দেখাও</button></p><div id="clipYtOut"></div>
+<p><small>⚠️ শুধু নিজের ভিডিও বা মালিকের অনুমতি / Creative Commons থাকলেই ক্লিপ করো। অন্যের কপিরাইট ভিডিও ক্লিপ করে ছাড়লে ক্লেইম/স্ট্রাইক আসতে পারে। আগে থেকে থাকা ওয়াটারমার্ক/ক্রেডিট মোছা হয় না। ব্রাউজারে ক্লিপ রিয়েল-টাইমে তৈরি হয় (১৫ সেকেন্ডের ক্লিপে ~১৫ সেকেন্ড লাগবে)।</small></p>
 </div>
 <div class="social">
 <a href="https://t.me/mahadiai001">📢 Telegram চ্যানেল</a>
@@ -423,7 +443,7 @@ async function makeVideo(){const f=document.getElementById('vidFile').files[0];i
 const TASKS=[['script','🎬','ভিডিও স্ক্রিপ্ট'],['title','🏷','টাইটেল'],['hashtag','🔖','হ্যাশট্যাগ'],
 ['caption','✍️','ক্যাপশন'],['story','📖','গল্প'],['study','📚','পড়াশোনা'],['quiz','❓','কুইজ'],
 ['prompt','✨','Prompt Maker'],['keyword','🔑','Keyword'],['code','💻','Code'],['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
-['deepsearch','🔎','Deep Search'],['socialsearch','👤','নাম/Username সার্চ'],['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড']];
+['deepsearch','🔎','Deep Search'],['socialsearch','👤','নাম/Username সার্চ'],['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড'],['clip','✂️','ভিডিও এডিট/ক্লিপ']];
 const PROMPTS={script:'বিষয়: {A}\n৬০ সেকেন্ডের বাংলা ভিডিওর ভয়েসওভার স্ক্রিপ্ট লেখো (১৩০-১৫০ শব্দ): [০-৫স হুক] [৫-২৫স শুরু ও সমস্যা] [২৫-৪৫স মোড়, সংলাপসহ] [৪৫-৬০স পাঞ্চলাইন + ফলো আহ্বান]।',
 title:'বিষয়: {A}\nYouTube-এর জন্য ঠিক ৫টা আকর্ষণীয় বাংলা টাইটেল দাও নম্বর দিয়ে, ৫ রকম স্টাইলে (প্রশ্ন/চমক/সংখ্যা/আবেগ/রহস্য), শেষে ইমোজি।',
 hashtag:'বিষয়: {A}\nঠিক ১৫টা বাংলা+ইংরেজি হ্যাশট্যাগ দাও এক লাইনে, শুধু হ্যাশট্যাগ।',
@@ -455,6 +475,7 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    '<a href="https://x.com/search?q='+q+'&f=user" target="_blank" style="color:#38bdf8">𝕏 X</a> · '+
    '<a href="https://www.google.com/search?q='+q+'+facebook+instagram+tiktok" target="_blank" style="color:#38bdf8">🔎 Google</a>'+
    '<br><br>⚠️ ছবি/মুখ দেখে মানুষ চেনা হয় না। একই নামের প্রোফাইল মানেই সেই মানুষের অ্যাকাউন্ট নয় — নিজে যাচাই করো।';}
+  else if(kind==='clip'){document.getElementById('clipPanel').scrollIntoView({behavior:'smooth'});out.innerHTML='✂️ নিচের ভিডিও এডিট/ক্লিপ প্যানেলে নিজের ভিডিও বেছে সময় দিয়ে ক্লিপ বানাও — ক্রেডিট/ওয়াটারমার্ক ছাড়া।';}
   else if(kind==='qr'){document.getElementById('qrLink').value=arg;document.getElementById('qrPanel').scrollIntoView({behavior:'smooth'});await makeQR(arg);out.innerHTML='🔳 নিচের QR মেকারে তৈরি হয়েছে — গ্যালারির ছবি/ভিডিওও বসাতে পারবে।';}
   else if(kind==='calc'){out.textContent=calc(arg);}
   else if(kind==='weather'){const city=arg||'Dhaka';
@@ -507,6 +528,62 @@ async function makeQR(linkArg){
   out.innerHTML='<img class="out" src="'+url+'" alt="QR কোড"><p>📎 স্ক্যান করলে খুলবে: '+link.replace(/</g,'&lt;')+'</p><p><a href="'+url+'" download="mahadi-ai-qr.png" style="color:#38bdf8">📥 QR ডাউনলোড করো</a></p>';
   st.textContent='হয়ে গেছে! 🎉';toast('🔳 QR তৈরি!');
  }catch(e){st.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+
+// Video editor / clipper: own video in browser, no credit/watermark added
+function ytClipHelp(){
+ const link=document.getElementById('clipYt').value.trim();
+ const st=+document.getElementById('clipStart').value||0;
+ const out=document.getElementById('clipYtOut');
+ if(!/youtube\.com|youtu\.be/.test(link)){out.innerHTML='<p>আগে নিজের/অনুমতি থাকা YouTube লিংকটা দাও।</p>';return;}
+ const sep=link.includes('?')?'&':'?';
+ out.innerHTML='<p>⚠️ ব্রাউজার থেকে সরাসরি YouTube ভিডিও নামিয়ে ক্লিপ করা যায় না (YouTube-এর নিয়ম/CORS)। দুটো উপায়:</p>'+
+ '<p>১) <a href="'+link+sep+'t='+Math.floor(st)+'s" target="_blank" style="color:#38bdf8">▶️ ওই সময় থেকে ভিডিও খোলো</a> — YouTube-এ ✂️ Clip বাটন থাকলে সেখান থেকে ক্লিপ শেয়ার করো।</p>'+
+ '<p>২) বটে পাঠাও: <b>/clip '+link.replace(/</g,'&lt;')+' '+st+'-'+(document.getElementById('clipEnd').value||15)+'</b> — নিজের/অনুমতি আছে নিশ্চিত করলে বট ক্লিপ বানিয়ে দেবে, ক্রেডিট/ওয়াটারমার্ক ছাড়া।</p>';}
+async function makeClip(){
+ const f=document.getElementById('clipFile').files[0];
+ const stEl=document.getElementById('clipStatus'),out=document.getElementById('clipOut');
+ if(!f){stEl.textContent='আগে গ্যালারি থেকে নিজের ভিডিও বেছে নাও।';return;}
+ const start=Math.max(0,+document.getElementById('clipStart').value||0);
+ let end=+document.getElementById('clipEnd').value||0;
+ const vertical=document.getElementById('clipVertical').checked;
+ const mute=document.getElementById('clipMute').checked;
+ const speed=+document.getElementById('clipSpeed').value||1;
+ const v=document.createElement('video');v.playsInline=true;v.muted=mute;
+ v.src=URL.createObjectURL(f);
+ try{
+  await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej;});
+  if(!end||end<=start)end=Math.min(v.duration,start+15);
+  end=Math.min(end,v.duration,start+180);
+  document.getElementById('clipPreview').innerHTML='';
+  const cv=document.createElement('canvas');
+  if(vertical){cv.width=720;cv.height=1280;}
+  else{const sc=Math.min(1,1280/(v.videoWidth||1280));cv.width=Math.round((v.videoWidth||1280)*sc/2)*2;cv.height=Math.round((v.videoHeight||720)*sc/2)*2;}
+  const ctx=cv.getContext('2d');
+  const stream=cv.captureStream(30);
+  if(!mute&&v.captureStream){
+   try{const vs=v.captureStream();vs.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){}}
+  const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const done=new Promise(res=>rec.onstop=res);
+  v.currentTime=start;v.playbackRate=speed;
+  await new Promise(res=>{v.onseeked=res;setTimeout(res,1500);});
+  stEl.textContent='✂️ ক্লিপ তৈরি হচ্ছে... ('+Math.round((end-start)/speed)+' সেকেন্ড লাগবে)';
+  rec.start(250);await v.play();
+  const draw=()=>{
+   if(v.currentTime>=end||v.ended){v.pause();if(rec.state!=='inactive')rec.stop();return;}
+   const iw=v.videoWidth,ih=v.videoHeight,sc=Math.max(cv.width/iw,cv.height/ih);
+   const w=iw*sc,h=ih*sc;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+   ctx.drawImage(v,(cv.width-w)/2,(cv.height-h)/2,w,h);
+   stEl.textContent='✂️ ক্লিপ হচ্ছে... '+Math.max(0,Math.round((end-v.currentTime)/speed))+' সেকেন্ড বাকি';
+   requestAnimationFrame(draw);};
+  draw();await done;
+  const type=rec.mimeType||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+  const url=URL.createObjectURL(new Blob(chunks,{type}));
+  out.innerHTML='<video class="out" src="'+url+'" controls playsinline style="max-width:100%"></video><p><a href="'+url+'" download="mahadi-ai-clip.'+ext+'" style="color:#38bdf8">📥 ক্লিপ ডাউনলোড করো (.'+ext+', ক্রেডিট/ওয়াটারমার্ক ছাড়া)</a></p>';
+  stEl.textContent='হয়ে গেছে! 🎉';toast('✂️ ক্লিপ তৈরি!');
+ }catch(e){stEl.textContent='সমস্যা হলো — অন্য ভিডিও/ব্রাউজারে চেষ্টা করো, অথবা বটে ভিডিও পাঠিয়ে /clip দাও।';}}
+
 function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav button')[4]);sel.value=kind;document.getElementById('taskArg').value=arg;runTask();}
 function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button,.card,nav button'))buzz();});
@@ -547,6 +624,16 @@ function renderPortal(){document.getElementById('points').textContent=pts;
   const b=document.createElement('button');b.className=done?'ghost':'act';b.textContent=done?'✅ শেষ':'যাও';
   b.disabled=done;b.onclick=()=>{window.open(url,'_blank');setTimeout(()=>{if(!doneTasks.includes(id)){doneTasks.push(id);localStorage.setItem('mai_tasks',JSON.stringify(doneTasks));pts+=reward;addToday(reward);savePts();toast('🎉 +'+reward+' পয়েন্ট!');}},1500);};
   d.appendChild(b);tl.appendChild(d);});}
+const PROMO_CODES={'MAHADI5000':5000};
+function redeemPromo(){const inp=document.getElementById('promoIn');const st=document.getElementById('promoStatus');
+ const code=(inp.value||'').trim().toUpperCase().replace(/[\s-]/g,'');
+ if(!code){st.textContent='🎟️ আগে প্রোমো কোডটা লেখো।';return;}
+ const amt=PROMO_CODES[code];
+ if(!amt){st.textContent='❌ এই কোডটা ঠিক নয়। আবার দেখে লেখো।';toast('❌ ভুল কোড');return;}
+ if(localStorage.getItem('mai_promo_'+code)){st.textContent='⚠️ এই কোডটা তুমি আগেই ব্যবহার করেছো — প্রোমো কোড একবারই পাওয়া যায়। তোমার ব্যালেন্স: '+pts+' পয়েন্ট।';toast('⚠️ আগেই নেওয়া হয়েছে');return;}
+ localStorage.setItem('mai_promo_'+code,'1');pts+=amt;addToday(amt);savePts();inp.value='';
+ st.textContent='🎉 অভিনন্দন! +'+amt+' পয়েন্ট পেয়েছো। এখন তোমার ব্যালেন্স: '+pts+' পয়েন্ট।';
+ toast('🎉 +'+amt+' পয়েন্ট!');}
 function addToday(n){const k='mai_today_'+new Date().toDateString();localStorage.setItem(k,(+localStorage.getItem(k)||0)+n);}
 let mineTimer=null;
 function startMining(){const last=+localStorage.getItem('mai_mine')||0;const now=Date.now();
