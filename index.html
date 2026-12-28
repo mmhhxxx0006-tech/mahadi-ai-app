@@ -257,7 +257,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="act" id="mineBtn" onclick="startMining()">⛏️ পয়েন্ট সংগ্রহ শুরু করো</button></div>
 <div class="stats"><div><b id="stToday">0</b><small>আজকের পয়েন্ট</small></div><div><b id="stTasks">0/4</b><small>টাস্ক শেষ</small></div><div><b id="stLevel">1</b><small>লেভেল</small></div></div>
 <h3>🎟️ প্রোমো কোড</h3><div class="panel">
-<p style="margin-top:0;color:var(--mut)">প্রোমো কোড থাকলে এখানে দাও — সঠিক কোডে <b>৫,০০০ পয়েন্ট</b> ফ্রি পাবে (একবারই)। এটা শুধু অ্যাপের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
+<p style="margin-top:0;color:var(--mut)"><b>📢 প্রোমো কোড পেতে প্রথমে আমাদের <a href="https://t.me/mahadiai001" target="_blank" rel="noopener">Telegram চ্যানেলে</a> যাও, চ্যানেলটি ফলো/জয়েন করে সেখান থেকে কোডটা কপি করে এনে নিচের প্রোমো কোড অপশনে বসাও।</b><br>প্রোমো কোড থাকলে এখানে দাও — সঠিক কোডে <b>৫,০০০ পয়েন্ট</b> ফ্রি পাবে (একবারই)। এটা শুধু অ্যাপের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
 <div class="refbox"><input id="promoIn" placeholder="প্রোমো কোড লেখো" autocomplete="off" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')redeemPromo()"><button class="act" onclick="redeemPromo()">🎟️ নাও</button></div>
 <p id="promoStatus" style="margin-bottom:0"></p></div>
 
@@ -273,6 +273,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <div><b>🏷 টাইটেল / 🌐 অনুবাদ / 📧 Temp Mail / 👤 নাম সার্চ</b>🎟️ ২ ক্রেডিট</div>
 <div><b>💬 চ্যাট / #️⃣ হ্যাশট্যাগ / 🔳 QR / 🌦 আবহাওয়া / 🕌 নামাজ / ⏰ রিমাইন্ডার / 🧮 ক্যালকুলেটর</b>🎟️ ১ ক্রেডিট</div>
 <div><b>📥 Inbox / 🧩 Skills তালিকা / 💎 Assets / ✅ Task / 🪪 NID গাইড / 👥 রেফার / 🎟️ প্রোমো</b>🎟️ ফ্রি</div>
+<div><b>🎞 Vids ভিডিও</b>১২ ক্রেডিট • দিনে সর্বোচ্চ ২০ • Omni আগে, বিকল্প সিন ভিডিও</div>
 <div><b>🎬 Flow Video</b>সেকেন্ডে ১-৬ ক্রেডিট (আলাদা ব্যালেন্স, প্রতিদিন ৫০ ফ্রি)</div>
 </div>
 <p><small>⭐ ক্রেডিট শুধু বট/অ্যাপের ভিতরের হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না। অ্যাপের ব্যালেন্স এই ডিভাইসের; বটে চালালে বটের ব্যালেন্স থেকে কাটবে।</small></p></div>
@@ -286,6 +287,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট<br><small>🎟️ ১ ক্রেডিট</small></button>
 <button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও<br><small>🎟️ ১০ ক্রেডিট</small></button>
 <button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>Flow Video<br><small>🎟️ সেকেন্ডে ১-৬</small></button>
+<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3]);setTimeout(()=>document.getElementById('vidsPanel').scrollIntoView({behavior:'smooth'}),80)"><span>🎞</span>Vids ভিডিও<br><small>🎟️ ১২ • দিনে ২০</small></button>
 <button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার<br><small>🎟️ দাম কার্ডে</small></button>
 <button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ<br><small>🎟️ ১ ক্রেডিট</small></button>
 <button class="card" onclick="shareApp()"><span>↗</span>শেয়ার<br><small>🎟️ ফ্রি</small></button>
@@ -345,7 +347,18 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <hr><p style="color:var(--mut)">🖼 ছবি থেকে ব্রাউজারেই Flow-স্টাইল ভিডিও (ক্রেডিট এই ডিভাইস থেকে কাটবে):</p>
 <input type="file" id="vidFile" accept="image/*">
 <p><button class="act" onclick="makeVideo()">🎬 ছবি থেকে ভিডিও</button> <span id="vidStatus" class="spin"></span></p>
-<div id="vidOut"></div></div></section>
+<div id="vidOut"></div></div><div class="panel" style="margin-top:14px" id="vidsPanel"><h3 style="margin-top:0">🎞 Vids ভিডিও — Google Vids-স্টাইল • 🎟️ ১২ ক্রেডিট • দিনে সর্বোচ্চ ২০</h3>
+<p style="color:var(--mut)">প্রম্পট/বিষয় লিখলেই বটে সাথে সাথে ভিডিও বানানো শুরু হবে: প্রথমে Veo-স্টাইল <b>Gemini Omni</b> দিয়ে আসল মোশন, Omni লিমিট/ব্যালেন্সে থাকলে সিন কার্ড + বাংলা ভয়েসওভারের বিকল্প ভিডিও (ক্যাপশনে সৎভাবে লেখা থাকবে)।</p>
+<p><b>📅 আজ এই ডিভাইসে বানানো: <span id="vidsUsed">0</span>/২০</b> <small>(এটা শুধু এই ডিভাইসের হিসাব — আসল দিনে-২০ লিমিট বট গোনে)</small></p>
+<p><label>🎬 সিন <select id="vidsScenes"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+<label><input type="checkbox" id="vidsVoice" checked> 🔊 ভয়েস</label>
+<label><input type="checkbox" id="vidsMusic" checked> 🎵 মিউজিক</label>
+<label><input type="checkbox" id="vidsText" checked> ✍️ টেক্সট</label></p>
+<textarea id="vidsPrompt" rows="3" placeholder="বৃষ্টিতে গ্রামের রাস্তায় ছেলেটা দৌড়াচ্ছে, cinematic, বাংলায় সংলাপ — অথবা বিষয়: বাংলাদেশের নদী"></textarea>
+<p style="margin:0"><button class="act" onclick="makeVids()">🎞 Vids ভিডিও বানাও (বটে)</button> <span id="vidsStatus"></span></p>
+<p><small>⚠️ সৎ কথা: এটা Google Vids-এর ভিতর থেকে আসে না (অ্যাপ/বটের Google অ্যাকাউন্ট নেই) — বট নিজে Vids-স্টাইলে বানায়। দিনে ২০টা বটের নিজের লিমিট, Google-এর কোটা নয়। static পেজে key রাখা যায় না বলে কমান্ড কপি হয়ে বট খুলবে, আসল ক্রেডিট বট থেকে কাটবে।</small></p>
+<div id="vidsOut"></div></div>
+</section>
 
 <section id="portalTab" class="tab"><h3>🌐 সব ফিচার — এক ক্লিকেই</h3>
 <div class="grid" id="grid"></div>
@@ -365,13 +378,12 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <div><h4>Mahadi Ai — তোমার AI এজেন্ট ✨</h4>
 <p class="ad-sub">বাংলায় চ্যাট, ছবি, ভিডিও, গল্প আর ভয়েস — সব এক বটেই, এক অ্যাপেই!</p></div></div>
 <ul class="ad-chips"><li>💬 বাংলা চ্যাট</li><li>🖼 Nano Banana ছবি</li><li>🎬 Flow ভিডিও</li><li>📖 গল্প ও স্ক্রিপ্ট</li><li>🔊 বাংলা ভয়েস</li><li>🎨 2D কার্টুন</li></ul>
-<div class="ad-offer"><div><b>🎟️ প্রোমো কোডে ৫,০০০ পয়েন্ট ফ্রি!</b><br><small>একবারই পাওয়া যাবে • নতুনদের আরও ৫০০ ফিচার ক্রেডিট ফ্রি • সঠিক রেফার কোডে সাইন আপে ১,০০০ টোকেন ফ্রি</small></div>
-<button class="ad-code" type="button" onclick="copyLoginPromo(this)" title="কোড কপি করো">MAHADI5000 📋</button></div>
+<div class="ad-offer"><div><b>🎟️ প্রোমো কোড পেতে আমাদের Telegram চ্যানেলে যাও!</b><br><small>চ্যানেলটি ফলো/জয়েন করো — প্রোমো কোড সেখানেই দেওয়া আছে। সেখান থেকে কোডটা কপি করে এনে বট/অ্যাপের প্রোমো কোড অপশনে বসাও। • নতুনদের ৫০০ ফিচার ক্রেডিট ফ্রি • সঠিক রেফার কোডে সাইন আপে ১,০০০ টোকেন ফ্রি</small></div>
+<a class="ad-code" href="https://t.me/mahadiai001" target="_blank" rel="noopener" title="Telegram চ্যানেল খোলো" style="text-decoration:none">📢 চ্যানেল থেকে কোড নাও</a></div>
 <div class="ad-cta"><a class="ad-bot" href="https://t.me/mahadiai_bot" target="_blank" rel="noopener">🤖 বট খোলো — @mahadiai_bot</a>
 <a class="ad-chan" href="https://t.me/mahadiai001" target="_blank" rel="noopener">📢 চ্যানেলে জয়েন করো</a></div>
 <p class="ad-note">⭐ পয়েন্ট/ক্রেডিট শুধু বট ও অ্যাপের ভিতরের মজার হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না। লগইন/সাইন আপ সম্পূর্ণ ফ্রি।</p>
 </aside>
-<script>function copyLoginPromo(btn){var code='MAHADI5000';function done(){var old=btn.textContent;btn.textContent='✅ কপি হয়েছে!';setTimeout(function(){btn.textContent=old;},1800);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(function(){btn.textContent=code;});}else{var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}}</script>
 <h3 style="margin-top:0">🔐 লগইন / 🆕 সাইন আপ ফর্ম • 🎟️ ফ্রি</h3>
 <p style="color:var(--mut,#cbd5e1);margin-top:0">ইমেইল + পাসওয়ার্ড দিয়ে লগইন করো, অথবা ইমেইল + পাসওয়ার্ড + রেফার কোড (ঐচ্ছিক) দিয়ে সাইন আপ করো। পাসওয়ার্ড হ্যাশ করে রাখা হয় (আসল পাসওয়ার্ড থাকে না)। ⚠️ পাসওয়ার্ড কখনো Telegram চ্যাটে পাঠাবে না — শুধু এই ফর্মে বসাও। <span id="otpChannelNote">OTP Gmail-এ যাবে শুধু সার্ভারে SMTP সেট থাকলে; না থাকলে OTP যুক্ত Telegram-এ আসবে, অথবা বটে <b>/login</b> দিয়ে OTP নাও।</span></p>
 <p id="loginState"></p>
@@ -483,7 +495,7 @@ function botCmd(cmd){toast('🤖 বটে গিয়ে লেখো: '+cmd);
 // Feature credits: good/powerful features cost more, weak/simple less/free.
 // Same price list as the bot. App balance is this device only; the bot
 // balance is authoritative when a feature runs in the bot.
-const FEATURE_COSTS={chat:1,image:10,image_edit:10,cartoon:20,music:15,voice:5,clone_text:15,deepsearch:8,code:8,story:6,script:6,study:4,quiz:3,caption:3,title:2,hashtag:1,keyword:3,prompt:4,translate:2,poster:3,clip:8,frames:8,qr:1,tempmail:2,socialsearch:2,weather:1,prayer:1,remind:1,calc:1,skilluse:4,nft:5,inbox:0,skills:0,assets:0,tasks:0,nidguide:0,ref:0,promo:0,points:0};
+const FEATURE_COSTS={chat:1,image:10,image_edit:10,cartoon:20,vids:12,music:15,voice:5,clone_text:15,deepsearch:8,code:8,story:6,script:6,study:4,quiz:3,caption:3,title:2,hashtag:1,keyword:3,prompt:4,translate:2,poster:3,clip:8,frames:8,qr:1,tempmail:2,socialsearch:2,weather:1,prayer:1,remind:1,calc:1,skilluse:4,nft:5,inbox:0,skills:0,assets:0,tasks:0,nidguide:0,ref:0,promo:0,points:0};
 let featCr=localStorage.getItem('mai_feature_credits');featCr=featCr===null?500:+featCr;
 function saveFeat(){localStorage.setItem('mai_feature_credits',featCr);document.querySelectorAll('.featCredits').forEach(e=>e.textContent=featCr);}
 function chargeFeat(key,cost){cost=cost===undefined?(FEATURE_COSTS[key]||0):cost;
@@ -1029,5 +1041,16 @@ body.auth-locked{overflow:hidden}
  window.authGateUpdate=update;
  update();
 })();
+
+function vidsKey(){return 'mai_vids_'+new Date().toDateString();}
+function showVids(){var el=document.getElementById('vidsUsed');if(el)el.textContent=+(localStorage.getItem(vidsKey())||0);}
+async function makeVids(){var p=document.getElementById('vidsPrompt').value.trim();if(!p)return alert('প্রম্পট/বিষয় লেখো');
+ var used=+(localStorage.getItem(vidsKey())||0);
+ if(used>=20){document.getElementById('vidsStatus').textContent='📅 আজকের ২০টা শেষ (এই ডিভাইসের হিসাব) — বটে আসল লিমিট দেখবে।';}
+ else{localStorage.setItem(vidsKey(),used+1);showVids();}
+ var cmd='/vids scenes='+document.getElementById('vidsScenes').value+' voice='+(document.getElementById('vidsVoice').checked?'on':'off')+' music='+(document.getElementById('vidsMusic').checked?'on':'off')+' text='+(document.getElementById('vidsText').checked?'on':'off')+' '+p;try{await navigator.clipboard.writeText(cmd);}catch(e){}
+ document.getElementById('vidsStatus').textContent='কমান্ড কপি হয়েছে — বটে পেস্ট করলেই সাথে সাথে ভিডিও বানানো শুরু হবে।';
+ document.getElementById('vidsOut').innerHTML='<p><code>'+cmd.replace(/</g,'&lt;')+'</code></p><p><a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 বট খোলো</a></p>';}
+showVids();
 </script>
 </body></html>
