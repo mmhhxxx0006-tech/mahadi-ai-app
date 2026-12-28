@@ -236,6 +236,22 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p style="margin-top:0;color:var(--mut)">প্রোমো কোড থাকলে এখানে দাও — সঠিক কোডে <b>৫,০০০ পয়েন্ট</b> ফ্রি পাবে (একবারই)। এটা শুধু অ্যাপের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</p>
 <div class="refbox"><input id="promoIn" placeholder="প্রোমো কোড লেখো" autocomplete="off" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')redeemPromo()"><button class="act" onclick="redeemPromo()">🎟️ নাও</button></div>
 <p id="promoStatus" style="margin-bottom:0"></p></div>
+
+<h3>🎟️ ফিচার ক্রেডিট ও দাম</h3><div class="panel" id="creditPanel">
+<p style="margin-top:0"><b>🧩 ফিচার ক্রেডিট: <span class="featCredits">500</span></b> <small>(নতুনদের ৫০০ ফ্রি • প্রতিদিন +২০০ ফ্রি)</small>
+<button class="ghost" onclick="claimFeat()">🎁 আজকের ২০০ নাও</button></p>
+<p style="color:var(--mut)">ভালো/শক্তিশালী ফিচারে বেশি ক্রেডিট, সাধারণ ফিচারে কম বা ফ্রি:</p>
+<div class="feat">
+<div><b>🎨 2D কার্টুন</b>🎟️ ২০ ক্রেডিট</div><div><b>🎵 গান / 🎙 ক্লোন</b>🎟️ ১৫ ক্রেডিট</div>
+<div><b>🖼 ছবি / এডিট</b>🎟️ ১০ ক্রেডিট</div><div><b>🔎 Deep Search / 💻 Code / ✂️ ক্লিপ / 🎞 স্লাইডশো</b>🎟️ ৮ ক্রেডিট</div>
+<div><b>📖 গল্প / 🎬 স্ক্রিপ্ট</b>🎟️ ৬ ক্রেডিট</div><div><b>🔊 ভয়েস / 🖼️ NFT প্যাকেজ</b>🎟️ ৫ ক্রেডিট</div>
+<div><b>📚 পড়াশোনা / ✨ Prompt / 🧩 Skill কাজ</b>🎟️ ৪ ক্রেডিট</div><div><b>✍️ ক্যাপশন / ❓ কুইজ / 🔑 Keyword / 🖼 পোস্টার</b>🎟️ ৩ ক্রেডিট</div>
+<div><b>🏷 টাইটেল / 🌐 অনুবাদ / 📧 Temp Mail / 👤 নাম সার্চ</b>🎟️ ২ ক্রেডিট</div>
+<div><b>💬 চ্যাট / #️⃣ হ্যাশট্যাগ / 🔳 QR / 🌦 আবহাওয়া / 🕌 নামাজ / ⏰ রিমাইন্ডার / 🧮 ক্যালকুলেটর</b>🎟️ ১ ক্রেডিট</div>
+<div><b>📥 Inbox / 🧩 Skills তালিকা / 💎 Assets / ✅ Task / 🪪 NID গাইড / 👥 রেফার / 🎟️ প্রোমো</b>🎟️ ফ্রি</div>
+<div><b>🎬 Flow Video</b>সেকেন্ডে ১-৬ ক্রেডিট (আলাদা ব্যালেন্স, প্রতিদিন ৫০ ফ্রি)</div>
+</div>
+<p><small>⭐ ক্রেডিট শুধু বট/অ্যাপের ভিতরের হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না। অ্যাপের ব্যালেন্স এই ডিভাইসের; বটে চালালে বটের ব্যালেন্স থেকে কাটবে।</small></p></div>
 <h3>🎁 রিওয়ার্ড টাস্ক</h3><div id="taskList"></div>
 <h3>👥 বন্ধুকে ইনভাইট করো</h3><div class="panel">
 <p style="margin-top:0;color:var(--mut)">তোমার রেফারেল লিংক বন্ধুকে পাঠাও — বন্ধু বটে জয়েন করলে বটে রেফারেল গণনা হবে।</p>
@@ -243,17 +259,18 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p><button class="ghost" onclick="shareRef()">↗ বন্ধুকে শেয়ার করো</button></p></div>
 <h3>🚀 দ্রুত ফিচার</h3>
 <div class="grid">
-<button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট</button>
-<button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও</button>
-<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>Flow Video</button>
-<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার</button>
-<button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ</button>
-<button class="card" onclick="shareApp()"><span>↗</span>শেয়ার</button>
-<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও</button>
-<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets</button>
-<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options</button>
-<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'}) ,80)"><span>🪪</span>NID গাইড</button>
-<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'}),80)"><span>📧</span>Temp Mail</button></div>
+<button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট<br><small>🎟️ ১ ক্রেডিট</small></button>
+<button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও<br><small>🎟️ ১০ ক্রেডিট</small></button>
+<button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>Flow Video<br><small>🎟️ সেকেন্ডে ১-৬</small></button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার<br><small>🎟️ দাম কার্ডে</small></button>
+<button class="card" onclick="quickTask('prayer','Dhaka')"><span>🕌</span>নামাজ<br><small>🎟️ ১ ক্রেডিট</small></button>
+<button class="card" onclick="shareApp()"><span>↗</span>শেয়ার<br><small>🎟️ ফ্রি</small></button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('loginPanel').scrollIntoView({behavior:'smooth'}),80)"><span>🔐</span>লগইন<br><small>🎟️ ফ্রি • Email+OTP</small></button>
+<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও<br><small>🎟️ ১৫ ক্রেডিট</small></button>
+<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets<br><small>🎟️ ফ্রি</small></button>
+<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options<br><small>🎟️ ফ্রি</small></button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'}) ,80)"><span>🪪</span>NID গাইড<br><small>🎟️ ফ্রি</small></button>
+<button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4]);setTimeout(()=>document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'}),80)"><span>📧</span>Temp Mail<br><small>🎟️ ২ ক্রেডিট</small></button></div>
 </section>
 <section id="chatTab" class="tab">
 <div class="suggest">
@@ -281,11 +298,11 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <div><b>🕌 নামাজ-আবহাওয়া</b>প্রতিদিনের দরকারি তথ্য সাথে সাথে</div>
 </div></section>
 
-<section id="imageTab" class="tab"><h3>🍌 ছবি বানাও — শুধু Nano Banana (Gemini)</h3><div class="panel">
+<section id="imageTab" class="tab"><h3>🍌 ছবি বানাও — শুধু Nano Banana (Gemini) • 🎟️ ১০ ক্রেডিট</h3><div class="panel">
 <p style="color:var(--mut);margin-top:0">ছবির মডেল শুধু একটাই: <b>🍌 Nano Banana — Gemini API মডেল</b>। অন্য কোনো ছবির মডেল এখানে নেই। মানুষের মুখ বদলাবে না — নিজের ছবি এডিট করতে বটে ছবি পাঠিয়ে ক্যাপশনে লেখো কী বদলাবে।</p>
 <textarea id="imgPrompt" rows="3" placeholder="beautiful village in Bangladesh, sunset, cinematic"></textarea>
 <div class="gallery" id="gallery"></div>
-<p style="margin:0"><button class="act" onclick="makeImage()">🍌 Nano Banana দিয়ে বানাও</button> <span id="imgStatus" class="spin"></span></p>
+<p style="margin:0"><button class="act" onclick="makeImage()">🍌 Nano Banana দিয়ে বানাও (🎟️ ১০)</button> <span id="imgStatus" class="spin"></span></p>
 <p><small>🔐 এই ওয়েবসাইট/Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো। তাই বাটনে চাপ দিলে কমান্ডটা কপি হয়ে বট খুলবে; বটে পেস্ট করে পাঠালেই Gemini Nano Banana দিয়ে ছবি তৈরি হবে। Gemini-র ফ্রি লিমিট শেষ থাকলে বট অন্য মডেলে যাবে না, সৎভাবে বলবে পরে আবার চেষ্টা করতে।</small></p>
 <div id="imgOut"></div></div></section>
 
@@ -315,17 +332,32 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p><small>📖 গল্প, #️⃣ হ্যাশট্যাগ, ✨ প্রম্পট, 🔑 Keyword, 💻 Code — যেটাই বানাও, 📋 কপি বাটনে পুরোটা কপি হবে, 📥 .txt ডাউনলোডে ফাইল হিসেবে নামবে।</small></p>
 <div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
 </div>
-<div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার</h3>
+
+<div class="panel" style="margin-top:14px" id="loginPanel"><h3 style="margin-top:0">🔐 লগইন — Email + Password + OTP • 🎟️ ফ্রি</h3>
+<p style="color:var(--mut,#cbd5e1);margin-top:0">নিরাপদ লগইন: পাসওয়ার্ড হ্যাশ করে রাখা হয় (আসল পাসওয়ার্ড থাকে না), OTP আসে তোমার যুক্ত Telegram অ্যাকাউন্টে (১০ মিনিট চলবে)। ⚠️ পাসওয়ার্ড/OTP কখনো Telegram চ্যাটে পাঠাবে না। প্রথমে বটে <b>/login</b> দিয়ে ইমেইল যুক্ত করে OTP নাও, তারপর এখানে পাসওয়ার্ড সেট করো। ইমেইল অ্যাকাউন্টের নাম; ইমেইলের মালিকানা যাচাই হয় না।</p>
+<p id="loginState"></p>
+<p><input id="loginEmail" type="email" autocomplete="email" placeholder="ইমেইল — name@example.com" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></p>
+<p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></p>
+<p><input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP কোড (Telegram-এ আসবে)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></p>
+<p><button class="act" type="button" onclick="authOtp()">🔑 OTP পাঠাও (Telegram-এ)</button>
+<button class="act" type="button" onclick="authLogin()">🔐 লগইন</button>
+<button class="ghost" type="button" onclick="authSetPassword()">🆕 পাসওয়ার্ড সেট/বদলাও (OTP দিয়ে)</button>
+<button class="ghost" type="button" onclick="authLogout()">🚪 লগআউট</button>
+<button class="ghost" type="button" onclick="botCmd('/login')">🤖 বটে /login</button>
+<span id="loginStatus" class="spin"></span></p>
+<p><small>🔐 লগইন সার্ভার থেকে হয়। এই static পেজে পাসওয়ার্ড সংরক্ষণ করা হয় না; সার্ভার না থাকলে বটে /login দিয়ে OTP নাও।</small></p>
+</div>
+<div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার • 🎟️ ১ ক্রেডিট</h3>
 <p style="color:var(--mut);margin-top:0">ছবি, ভিডিও বা যেকোনো লিংকের QR বানাও। গ্যালারি থেকে ছবি/ভিডিও বেছে নিলে সেটা QR-এর মাঝখানে বসবে।</p>
 <input id="qrLink" placeholder="লিংক বা লেখা — যেমন: https://youtube.com/@... " style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit">
 <p style="margin:10px 0 4px">🖼 গ্যালারি থেকে ছবি/ভিডিও (ঐচ্ছিক):</p>
 <input type="file" id="qrFile" accept="image/*,video/*">
-<p><button class="act" onclick="makeQR()">🔳 QR বানাও</button> <span id="qrStatus" class="spin"></span></p>
+<p><button class="act" onclick="makeQR()">🔳 QR বানাও (🎟️ ১)</button> <span id="qrStatus" class="spin"></span></p>
 <div id="qrOut"></div>
 <p><small>⚠️ QR-এর ভিতরে বড় ছবি/ভিডিও রাখা যায় না — স্ক্যান করলে লিংকটা খোলে, ছবিটা মাঝখানে সাজ হিসেবে থাকে। নিজের ছবি/ভিডিও দেখাতে চাইলে তার লিংকটা উপরে দাও।</small></p>
 </div>
-<div class="panel" style="margin-top:14px" id="clipPanel"><h3 style="margin-top:0">✂️ ভিডিও এডিট / ক্লিপ</h3>
-<p style="color:var(--mut);margin-top:0">নিজের ভিডিও গ্যালারি থেকে বেছে কাটো — কোনো ক্রেডিট/ওয়াটারমার্ক যোগ হবে না।</p>
+<div class="panel" style="margin-top:14px" id="clipPanel"><h3 style="margin-top:0">✂️ ভিডিও এডিট / ক্লিপ • 🎟️ ৮ ক্রেডিট</h3>
+<p style="color:var(--mut);margin-top:0">নিজের ভিডিও গ্যালারি থেকে বেছে কাটো — 🎟️ ৮ ক্রেডিট লাগবে, কোনো ওয়াটারমার্ক যোগ হবে না।</p>
 <input type="file" id="clipFile" accept="video/*">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
 <label>শুরু (সেকেন্ড)<br><input id="clipStart" type="number" min="0" step="0.5" value="0" style="width:110px;padding:10px;border-radius:10px"></label>
@@ -333,14 +365,14 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <label>স্পিড<br><select id="clipSpeed" style="padding:10px;border-radius:10px"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label></div>
 <p><label><input type="checkbox" id="clipVertical"> 📱 9:16 Shorts সাইজ</label> &nbsp; <label><input type="checkbox" id="clipMute"> 🔇 শব্দ বন্ধ</label></p>
 <div id="clipPreview"></div>
-<p><button class="act" onclick="makeClip()">✂️ ক্লিপ বানাও</button> <span id="clipStatus" class="spin"></span></p>
+<p><button class="act" onclick="makeClip()">✂️ ক্লিপ বানাও (🎟️ ৮)</button> <span id="clipStatus" class="spin"></span></p>
 <div id="clipOut"></div>
 <hr style="opacity:.2"><p style="margin-bottom:6px"><b>▶️ YouTube লিংক ক্লিপ</b></p>
 <input id="clipYt" placeholder="নিজের/অনুমতি থাকা YouTube লিংক" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit">
 <p><button class="ghost" onclick="ytClipHelp()">▶️ ক্লিপের উপায় দেখাও</button></p><div id="clipYtOut"></div>
 <p><small>⚠️ শুধু নিজের ভিডিও বা মালিকের অনুমতি / Creative Commons থাকলেই ক্লিপ করো। অন্যের কপিরাইট ভিডিও ক্লিপ করে ছাড়লে ক্লেইম/স্ট্রাইক আসতে পারে। আগে থেকে থাকা ওয়াটারমার্ক/ক্রেডিট মোছা হয় না। ব্রাউজারে ক্লিপ রিয়েল-টাইমে তৈরি হয় (১৫ সেকেন্ডের ক্লিপে ~১৫ সেকেন্ড লাগবে)।</small></p>
 </div>
-<div class="panel" style="margin-top:14px" id="nidPanel"><h3 style="margin-top:0">🪪 অফিসিয়াল NID গাইড</h3>
+<div class="panel" style="margin-top:14px" id="nidPanel"><h3 style="margin-top:0">🪪 অফিসিয়াল NID গাইড • 🎟️ ফ্রি</h3>
 <p style="color:var(--mut);margin-top:0">🌐 অফিসিয়াল ওয়েবসাইট: <a href="https://services.nidw.gov.bd/nid-pub" target="_blank" rel="noopener" style="color:var(--a);font-weight:700">services.nidw.gov.bd/nid-pub</a> — ঠিকানা নিজে যাচাই করো, ভুয়া সাইটে তথ্য দিও না।</p>
 <p><b>✅ যা যা লাগবে</b> (শুধু অফিসিয়াল ওয়েবসাইটে নিজে দেবে):</p>
 <ul style="color:var(--mut);line-height:1.7;margin-top:0">
@@ -360,7 +392,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="ghost" type="button" onclick="botCmd('/nid')">🤖 বটে গাইড দেখো (/nid)</button></p>
 <p><small>⚠️ এই অ্যাপ/বটে জন্ম নিবন্ধন নম্বর, জন্ম তারিখ, NID নম্বর, OTP বা পাসওয়ার্ড দেবে না — এখানে কোনো নম্বর নেওয়া হয় না, NID PDF-ও তুলে দেওয়া হয় না। নিজের তথ্য শুধু অফিসিয়াল ওয়েবসাইটেই দেবে। অনলাইন কপি ডাউনলোড অফিসিয়াল পোর্টালে ফ্রি; সমস্যা হলে হেল্পলাইন 105।</small></p>
 </div>
-<div class="panel" style="margin-top:14px" id="tempmailPanel"><h3 style="margin-top:0">📧 Temp Mail — অস্থায়ী ইমেইল</h3>
+<div class="panel" style="margin-top:14px" id="tempmailPanel"><h3 style="margin-top:0">📧 Temp Mail — অস্থায়ী ইমেইল • 🎟️ ২ ক্রেডিট</h3>
 <p style="color:var(--mut);margin-top:0">এক ক্লিকে অস্থায়ী ইমেইল বানাও, মেইল/OTP এখানেই দেখো। মেইল প্রায় ১ ঘণ্টা পর মুছে যাবে; কিছু সাইট disposable ইমেইল ব্লক করতে পারে।</p>
 <p><input id="tempEmail" readonly placeholder="এখনো ইমেইল বানানো হয়নি" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit;font-weight:700"></p>
 <p><button class="act" type="button" onclick="tempMailNew()">📧 নতুন Temp Mail বানাও</button>
@@ -373,12 +405,12 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 </div>
 <div class="panel" style="margin-top:14px" id="assetsPanel"><h3 style="margin-top:0">💎 Assets · ✅ Task options · 🎵 গান · 🖼️ Binance NFT</h3>
 <div class="grid">
-<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও<br><small>/music — Gemini Lyria, লিমিটে লোকাল সুর</small></button>
-<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets<br><small>/assets — পয়েন্ট, রেফারেল, NFT</small></button>
-<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options<br><small>/tasks — কাজ বেছে নাও</small></button>
-<button class="card" onclick="botCmd('/nft')"><span>🖼️</span>Binance NFT<br><small>/nft — mint প্যাকেজ + গাইড</small></button>
-<button class="card" onclick="document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'})"><span>🪪</span>NID গাইড<br><small>/nid — অফিসিয়াল লিংক + ধাপ</small></button>
-<button class="card" onclick="document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'})"><span>📧</span>Temp Mail<br><small>অস্থায়ী ইমেইল + OTP inbox</small></button>
+<button class="card" onclick="botCmd('/music')"><span>🎵</span>গান বানাও<br><small>🎟️ ১৫ ক্রেডিট • /music — Gemini Lyria</small></button>
+<button class="card" onclick="botCmd('/assets')"><span>💎</span>Assets<br><small>🎟️ ফ্রি • /assets</small></button>
+<button class="card" onclick="botCmd('/tasks')"><span>✅</span>Task options<br><small>🎟️ ফ্রি • /tasks</small></button>
+<button class="card" onclick="botCmd('/nft')"><span>🖼️</span>Binance NFT<br><small>🎟️ ৫ ক্রেডিট • /nft</small></button>
+<button class="card" onclick="document.getElementById('nidPanel').scrollIntoView({behavior:'smooth'})"><span>🪪</span>NID গাইড<br><small>🎟️ ফ্রি • /nid</small></button>
+<button class="card" onclick="document.getElementById('tempmailPanel').scrollIntoView({behavior:'smooth'})"><span>📧</span>Temp Mail<br><small>🎟️ ২ ক্রেডিট • OTP inbox</small></button>
 </div>
 <p><small>🔐 এই Mini App একটা static পেজ — এখানে Gemini API key রাখা যায় না, রাখলে যে কেউ key চুরি করতে পারতো।
 তাই Gemini চ্যাট/ছবি/গান বটের সার্ভার থেকে চলে। কার্ডে চাপ দিলে বট খুলবে, সেখানে কমান্ডটা লিখলেই কাজ হবে।
@@ -404,6 +436,23 @@ const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
 if(localStorage.getItem('followed'))document.getElementById('gate').style.display='none';
 function followDone(){localStorage.setItem('followed','1');document.getElementById('gate').style.display='none';}
 function botCmd(cmd){toast('🤖 বটে গিয়ে লেখো: '+cmd);window.open('https://t.me/mahadiai_bot','_blank');}
+
+// Feature credits: good/powerful features cost more, weak/simple less/free.
+// Same price list as the bot. App balance is this device only; the bot
+// balance is authoritative when a feature runs in the bot.
+const FEATURE_COSTS={chat:1,image:10,image_edit:10,cartoon:20,music:15,voice:5,clone_text:15,deepsearch:8,code:8,story:6,script:6,study:4,quiz:3,caption:3,title:2,hashtag:1,keyword:3,prompt:4,translate:2,poster:3,clip:8,frames:8,qr:1,tempmail:2,socialsearch:2,weather:1,prayer:1,remind:1,calc:1,skilluse:4,nft:5,inbox:0,skills:0,assets:0,tasks:0,nidguide:0,ref:0,promo:0,points:0};
+let featCr=localStorage.getItem('mai_feature_credits');featCr=featCr===null?500:+featCr;
+function saveFeat(){localStorage.setItem('mai_feature_credits',featCr);document.querySelectorAll('.featCredits').forEach(e=>e.textContent=featCr);}
+function chargeFeat(key,cost){cost=cost===undefined?(FEATURE_COSTS[key]||0):cost;
+ if(cost<=0)return true;
+ if(featCr<cost){alert('🎟️ ক্রেডিট কম! লাগবে '+cost+', আছে '+featCr+'. আজকের ফ্রি ২০০ ক্রেডিট নাও।');return false;}
+ featCr-=cost;saveFeat();return true;}
+function refundFeat(key,cost){cost=cost===undefined?(FEATURE_COSTS[key]||0):cost;if(cost>0){featCr+=cost;saveFeat();}}
+function claimFeat(){const k='mai_feature_claim_'+new Date().toDateString();
+ if(localStorage.getItem(k)){alert('⏳ আজকের ফ্রি ২০০ ফিচার ক্রেডিট আগেই নিয়েছো। ব্যালেন্স '+featCr);return;}
+ localStorage.setItem(k,'1');featCr+=200;saveFeat();alert('🎉 +200 ফিচার ক্রেডিট! ব্যালেন্স '+featCr);}
+function costLabel(key){const c=FEATURE_COSTS[key]||0;return c?('🎟️ '+c+' ক্রেডিট'):'🎟️ ফ্রি';}
+
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600);}
 function tab(id,btn){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));
 document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(e=>e.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});}
@@ -471,7 +520,7 @@ async function aiText(prompt,msgs){
   if(r.ok&&t.length>1&&!/free limit|payment required|rate limit/i.test(t))return t;
  }catch(e){}
  return null;}
-async function sendChat(){const i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;i.value='';
+async function sendChat(){const i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;if(!chargeFeat('chat'))return;i.value='';
  bubble(t,'me');const wait=bubble('','bot');wait.querySelector('span').innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
  const fixed=/তোমার নাম|তুমি কে|your name|who are you|নাম কী|নাম কি|আসসালামু/.test(t.toLowerCase())&&t.length<=40;
  let reply=fixed?localReply(t):await aiText(t,[{role:'system',content:SYSTEM},...history.slice(-10),{role:'user',content:t}]);
@@ -500,7 +549,7 @@ async function makeImage(){const p=document.getElementById('imgPrompt').value.tr
  const s=document.getElementById('imgStatus'),out=document.getElementById('imgOut');
  let copied=false;
  try{await navigator.clipboard.writeText(cmd);copied=true;}catch(e){}
- s.textContent=copied?'🍌 কমান্ড কপি হয়েছে — বটে পেস্ট করে পাঠাও, Nano Banana দিয়ে ছবি হবে।':'🍌 নিচের কমান্ডটা কপি করে বটে পাঠাও।';
+ s.textContent=copied?'🍌 কমান্ড কপি হয়েছে — বটে পেস্ট করে পাঠাও, Nano Banana দিয়ে ছবি হবে (🎟️ ১০ ক্রেডিট বট থেকে কাটবে)।':'🍌 নিচের কমান্ডটা কপি করে বটে পাঠাও।';
  out.innerHTML='';
  const par=document.createElement('p');
  const code=document.createElement('code');code.textContent=cmd;code.style.wordBreak='break-word';par.appendChild(code);out.appendChild(par);
@@ -576,14 +625,15 @@ code:'চাহিদা: {A}\nতুমি expert programmer। সম্পূ
 deepsearch:'বিষয়: {A}\nগভীর অনুসন্ধানের মতো বাংলায় বিস্তারিত গোছানো উত্তর: ১) সারাংশ ২) মূল তথ্য ধাপে ধাপে ৩) গুরুত্বপূর্ণ পয়েন্ট বুলেটে ৪) ভুল ধারণা থাকলে ঠিক করো ৫) আরও জানতে কী খুঁজবে। নিশ্চিত না হলে বানিয়ে বলো না।',
 translate:'Translate this to Bengali if English, or to English if Bengali. Only translation: {A}'};
 const grid=document.getElementById('grid'),sel=document.getElementById('taskKind');
-TASKS.forEach(([k,icon,name])=>{sel.innerHTML+=`<option value="${k}">${icon} ${name}</option>`;
-grid.innerHTML+=`<button class="card" onclick="sel.value='${k}';document.getElementById('taskArg').focus()"><span>${icon}</span>${name}</button>`;});
+TASKS.forEach(([k,icon,name])=>{sel.innerHTML+=`<option value="${k}">${icon} ${name} — ${costLabel(k)}</option>`;
+grid.innerHTML+=`<button class="card" onclick="sel.value='${k}';document.getElementById('taskArg').focus()"><span>${icon}</span>${name}<br><small>${costLabel(k)}</small></button>`;});
 function calc(expr){const e=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**').replace(/,/g,'');
  if(!/^[0-9+\-*/().% ]+$/.test(e))throw new Error('bad');
  const v=Function('"use strict";return('+e+')')();
  return '🧮 '+expr+' = '+v;}
 async function runTask(){const kind=sel.value,arg=document.getElementById('taskArg').value.trim();
- const s=document.getElementById('taskStatus'),out=document.getElementById('taskOut');s.textContent='কাজ চলছে...';out.style.display='block';out.textContent='';
+ if(!chargeFeat(kind))return;
+ const s=document.getElementById('taskStatus'),out=document.getElementById('taskOut');s.textContent='কাজ চলছে... ('+costLabel(kind)+' কাটা হয়েছে, বাকি '+featCr+')';out.style.display='block';out.textContent='';
  try{
   if(kind==='socialsearch'){const name=arg.replace(/^@/,'').trim(),q=encodeURIComponent(name),u=encodeURIComponent(name.replace(/\s+/g,''));
    out.innerHTML='👤 <b>নাম/Username সার্চ: '+name.replace(/</g,'&lt;')+'</b><br><br>'+
@@ -594,7 +644,7 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    '<a href="https://x.com/search?q='+q+'&f=user" target="_blank" style="color:#38bdf8">𝕏 X</a> · '+
    '<a href="https://www.google.com/search?q='+q+'+facebook+instagram+tiktok" target="_blank" style="color:#38bdf8">🔎 Google</a>'+
    '<br><br>⚠️ ছবি/মুখ দেখে মানুষ চেনা হয় না। একই নামের প্রোফাইল মানেই সেই মানুষের অ্যাকাউন্ট নয় — নিজে যাচাই করো।';}
-  else if(kind==='clip'){document.getElementById('clipPanel').scrollIntoView({behavior:'smooth'});out.innerHTML='✂️ নিচের ভিডিও এডিট/ক্লিপ প্যানেলে নিজের ভিডিও বেছে সময় দিয়ে ক্লিপ বানাও — ক্রেডিট/ওয়াটারমার্ক ছাড়া।';}
+  else if(kind==='clip'){document.getElementById('clipPanel').scrollIntoView({behavior:'smooth'});out.innerHTML='✂️ নিচের ভিডিও এডিট/ক্লিপ প্যানেলে নিজের ভিডিও বেছে সময় দিয়ে ক্লিপ বানাও — ওয়াটারমার্ক ছাড়া।';}
   else if(kind==='qr'){document.getElementById('qrLink').value=arg;document.getElementById('qrPanel').scrollIntoView({behavior:'smooth'});await makeQR(arg);out.innerHTML='🔳 নিচের QR মেকারে তৈরি হয়েছে — গ্যালারির ছবি/ভিডিওও বসাতে পারবে।';}
   else if(kind==='calc'){out.textContent=calc(arg);}
   else if(kind==='weather'){const city=arg||'Dhaka';
@@ -610,7 +660,7 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    if(kind==='deepsearch'){const q=encodeURIComponent(arg);out.innerHTML+='<br><br>🔎 <b>আসল সোর্স দেখো:</b> <a href="https://www.google.com/search?q='+q+'" target="_blank" style="color:#38bdf8">Google</a> · <a href="https://bn.wikipedia.org/w/index.php?search='+q+'" target="_blank" style="color:#38bdf8">Wikipedia</a> · <a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" style="color:#38bdf8">YouTube</a><br><small>AI সারাংশে ভুল থাকতে পারে, গুরুত্বপূর্ণ তথ্য সোর্সে যাচাই করো।</small>';}}
   lastTask={kind:kind,text:out.innerText};
   s.textContent='';
- }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+ }catch(e){refundFeat(kind);s.textContent='সমস্যা হলো, ক্রেডিট ফেরত দেওয়া হয়েছে। আবার চেষ্টা করো।';}}
 
 // QR maker: link/text + optional gallery picture/video frame in centre
 async function qrCenterImage(f){
@@ -625,6 +675,7 @@ async function qrCenterImage(f){
   return v;}
  return null;}
 async function makeQR(linkArg){
+ if(!linkArg&&!chargeFeat('qr'))return;
  const st=document.getElementById('qrStatus'),out=document.getElementById('qrOut');
  const link=(linkArg||document.getElementById('qrLink').value||'').trim()||'https://t.me/mahadiai_bot';
  const f=document.getElementById('qrFile').files[0];
@@ -646,7 +697,7 @@ async function makeQR(linkArg){
   const url=cv.toDataURL('image/png');
   out.innerHTML='<img class="out" src="'+url+'" alt="QR কোড"><p>📎 স্ক্যান করলে খুলবে: '+link.replace(/</g,'&lt;')+'</p><p><a href="'+url+'" download="mahadi-ai-qr.png" style="color:#38bdf8">📥 QR ডাউনলোড করো</a></p>';
   st.textContent='হয়ে গেছে! 🎉';toast('🔳 QR তৈরি!');
- }catch(e){st.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+ }catch(e){if(!linkArg)refundFeat('qr');st.textContent='সমস্যা হলো, ক্রেডিট ফেরত। আবার চেষ্টা করো।';}}
 
 // Video editor / clipper: own video in browser, no credit/watermark added
 function ytClipHelp(){
@@ -657,11 +708,12 @@ function ytClipHelp(){
  const sep=link.includes('?')?'&':'?';
  out.innerHTML='<p>⚠️ ব্রাউজার থেকে সরাসরি YouTube ভিডিও নামিয়ে ক্লিপ করা যায় না (YouTube-এর নিয়ম/CORS)। দুটো উপায়:</p>'+
  '<p>১) <a href="'+link+sep+'t='+Math.floor(st)+'s" target="_blank" style="color:#38bdf8">▶️ ওই সময় থেকে ভিডিও খোলো</a> — YouTube-এ ✂️ Clip বাটন থাকলে সেখান থেকে ক্লিপ শেয়ার করো।</p>'+
- '<p>২) বটে পাঠাও: <b>/clip '+link.replace(/</g,'&lt;')+' '+st+'-'+(document.getElementById('clipEnd').value||15)+'</b> — নিজের/অনুমতি আছে নিশ্চিত করলে বট ক্লিপ বানিয়ে দেবে, ক্রেডিট/ওয়াটারমার্ক ছাড়া।</p>';}
+ '<p>২) বটে পাঠাও: <b>/clip '+link.replace(/</g,'&lt;')+' '+st+'-'+(document.getElementById('clipEnd').value||15)+'</b> — নিজের/অনুমতি আছে নিশ্চিত করলে বট ক্লিপ বানিয়ে দেবে, ওয়াটারমার্ক ছাড়া।</p>';}
 async function makeClip(){
+ if(!chargeFeat('clip'))return;
  const f=document.getElementById('clipFile').files[0];
  const stEl=document.getElementById('clipStatus'),out=document.getElementById('clipOut');
- if(!f){stEl.textContent='আগে গ্যালারি থেকে নিজের ভিডিও বেছে নাও।';return;}
+ if(!f){refundFeat('clip');stEl.textContent='আগে গ্যালারি থেকে নিজের ভিডিও বেছে নাও।';return;}
  const start=Math.max(0,+document.getElementById('clipStart').value||0);
  let end=+document.getElementById('clipEnd').value||0;
  const vertical=document.getElementById('clipVertical').checked;
@@ -701,7 +753,7 @@ async function makeClip(){
   const url=URL.createObjectURL(new Blob(chunks,{type}));
   out.innerHTML='<video class="out" src="'+url+'" controls playsinline style="max-width:100%"></video><p><a href="'+url+'" download="mahadi-ai-clip.'+ext+'" style="color:#38bdf8">📥 ক্লিপ ডাউনলোড করো (.'+ext+', ক্রেডিট/ওয়াটারমার্ক ছাড়া)</a></p>';
   stEl.textContent='হয়ে গেছে! 🎉';toast('✂️ ক্লিপ তৈরি!');
- }catch(e){stEl.textContent='সমস্যা হলো — অন্য ভিডিও/ব্রাউজারে চেষ্টা করো, অথবা বটে ভিডিও পাঠিয়ে /clip দাও।';}}
+ }catch(e){refundFeat('clip');stEl.textContent='সমস্যা হলো, ক্রেডিট ফেরত — অন্য ভিডিও/ব্রাউজারে চেষ্টা করো, অথবা বটে ভিডিও পাঠিয়ে /clip দাও।';}}
 
 function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav button')[4]);sel.value=kind;document.getElementById('taskArg').value=arg;runTask();}
 function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
@@ -769,19 +821,19 @@ function refUrl(){const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.in
 document.getElementById('refLink').value=refUrl();
 function copyRef(){navigator.clipboard&&navigator.clipboard.writeText(refUrl());toast('📋 রেফারেল লিংক কপি হয়েছে');}
 function shareRef(){window.open('https://t.me/share/url?url='+encodeURIComponent(refUrl())+'&text='+encodeURIComponent('Mahadi Ai বটে জয়েন করো 🤖'),' _blank'.trim());}
-renderPortal();
+renderPortal();saveFeat();
 </script>
 <script>
 // Temp Mail (Guerrilla Mail, browser-direct; sid stored only on this device)
 function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function tempState(){try{return JSON.parse(localStorage.getItem('mai_tempmail')||'null');}catch(e){return null;}}
 function renderTemp(){const st=tempState();const i=document.getElementById('tempEmail');if(i&&st)i.value=st.email||'';}
-async function tempMailNew(){const s=document.getElementById('tempStatus');s.textContent='বানাচ্ছি...';
+async function tempMailNew(){if(!chargeFeat('tempmail'))return;const s=document.getElementById('tempStatus');s.textContent='বানাচ্ছি... (🎟️ ২ ক্রেডিট)';
  try{const r=await fetch('https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en');const d=await r.json();
   localStorage.setItem('mai_tempmail',JSON.stringify({email:d.email_addr,sid:d.sid_token}));
   renderTemp();s.textContent='✅ তৈরি!';
   document.getElementById('tempOut').innerHTML='<p>📧 <b>'+escHtml(d.email_addr)+'</b><br><small>ইমেইলটা যেখানে দরকার সেখানে দাও, তারপর 📥 Inbox / Refresh চাপো। মেইল প্রায় ১ ঘণ্টা থাকবে।</small></p>';
- }catch(e){s.textContent='⚠️ Temp Mail বানানো গেল না, আবার চেষ্টা করো অথবা বটে /tempmail দাও।';}}
+ }catch(e){refundFeat('tempmail');s.textContent='⚠️ Temp Mail বানানো গেল না, ক্রেডিট ফেরত। আবার চেষ্টা করো অথবা বটে /tempmail দাও।';}}
 function copyTempEmail(){const st=tempState();if(!st){alert('আগে Temp Mail বানাও');return;}
  if(navigator.clipboard)navigator.clipboard.writeText(st.email);alert('📋 কপি হয়েছে: '+st.email);}
 function copyTempCode(code){if(navigator.clipboard)navigator.clipboard.writeText(code);alert('🔑 OTP কপি হয়েছে: '+code);}
@@ -798,5 +850,43 @@ async function tempMailInbox(){const st=tempState();const s=document.getElementB
    +'<p style="color:var(--mut)">'+escHtml(body.slice(0,600))+'</p></div>';}).join('');
  }catch(e){s.textContent='⚠️ Inbox দেখা গেল না, আবার চেষ্টা করো অথবা বটে /inbox দাও।';}}
 renderTemp();
+
+// Safe login (email+password+OTP): password sent only to auth server
+// over the Mini App backend, never stored in this page; session token
+// only in localStorage. Static page without backend -> use bot /login.
+function loginMsg(t){document.getElementById('loginStatus').textContent=t;}
+function loginFields(){return {email:document.getElementById('loginEmail').value.trim(),
+ password:document.getElementById('loginPassword').value,
+ otp:document.getElementById('loginOtp').value.trim()};}
+async function authPost(path,body){const r=await fetch(path,{method:'POST',
+ headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let d={};try{d=await r.json();}catch(e){}
+ if(!r.ok||d.ok===false)throw new Error(d.error||'server');return d;}
+function renderLogin(){const e=localStorage.getItem('mai_login_email');
+ document.getElementById('loginState').innerHTML=e?('✅ লগইন করা আছে: <b>'+e.replace(/</g,'&lt;')+'</b>'):'';}
+async function authOtp(){const f=loginFields();if(!f.email)return loginMsg('আগে ইমেইল লেখো।');
+ loginMsg('OTP পাঠাচ্ছি...');
+ try{const d=await authPost('/api/auth/otp',{email:f.email});loginMsg('🔑 '+d.message);}
+ catch(e){loginMsg('⚠️ এই পেজ থেকে OTP পাঠানো যাচ্ছে না — বটে /login দিয়ে ইমেইল যুক্ত করে OTP নাও।');}}
+async function authSetPassword(){const f=loginFields();
+ if(f.password.length<8)return loginMsg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দাও।');
+ if(!f.otp)return loginMsg('আগে OTP নাও (বটে /login অথবা OTP বাটন)।');
+ loginMsg('পাসওয়ার্ড সেট করছি...');
+ try{const d=await authPost('/api/auth/set-password',f);
+  localStorage.setItem('mai_session',d.token);localStorage.setItem('mai_login_email',d.email);
+  document.getElementById('loginPassword').value='';document.getElementById('loginOtp').value='';
+  renderLogin();loginMsg('✅ পাসওয়ার্ড সেট ও লগইন হয়ে গেছে!');}
+ catch(e){loginMsg('⚠️ '+e.message+' সার্ভার না থাকলে বটে /login দিয়ে OTP নাও।');}}
+async function authLogin(){const f=loginFields();loginMsg('লগইন করছি...');
+ try{const d=await authPost('/api/auth/login',f);
+  localStorage.setItem('mai_session',d.token);localStorage.setItem('mai_login_email',d.email);
+  document.getElementById('loginPassword').value='';document.getElementById('loginOtp').value='';
+  renderLogin();loginMsg('✅ লগইন হয়ে গেছে! স্বাগতম।');}
+ catch(e){loginMsg('⚠️ ইমেইল/পাসওয়ার্ড/OTP মেলেনি, অথবা এই static পেজে সার্ভার নেই — বটে /login দেখো।');}}
+async function authLogout(){const t=localStorage.getItem('mai_session');
+ try{if(t)await authPost('/api/auth/logout',{token:t});}catch(e){}
+ localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
+ renderLogin();loginMsg('🚪 লগআউট হয়ে গেছে।');}
+renderLogin();
 </script>
 </body></html>
