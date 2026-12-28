@@ -306,7 +306,9 @@ class AuthStore:
         return self.set_password(email, otp_code, password, refer_code)
 
     def login(self, email, password, otp_code=""):
-        """Password login; OTP also required once Telegram is linked."""
+        """Gmail+password login; OTP checked only when provided
+        (linking Telegram must not lock the form login out when no
+        SMTP/bot-token OTP delivery is configured)."""
         email = norm_email(email)
         with self.lock:
             if email and self._rate_limited(self._login_fails, email, 10, 900):
@@ -315,7 +317,7 @@ class AuthStore:
             rec = d.get(email) if email else None
             ok = bool(rec and rec.get("pw_hash")) and hmac.compare_digest(
                 hash_secret(password or "", rec["pw_salt"]), rec["pw_hash"])
-            if ok and rec.get("telegram_id"):
+            if ok and otp_code:
                 ok = self._check_otp(rec, otp_code)
                 self._save(d)  # persist OTP try count / consumption
             if not ok:
@@ -366,6 +368,22 @@ class AuthStore:
             d[email]["telegram_id"] = telegram_id
             self._save(d)
             return True
+
+
+    def telegram_status(self, telegram_id):
+        """Bot entry check: has this Telegram account completed the
+        Gmail+password signup/login form? Returns email or ''."""
+        try:
+            telegram_id = int(telegram_id)
+        except Exception:
+            return ""
+        if telegram_id <= 0:
+            return ""
+        with self.lock:
+            for email, rec in self._load().items():
+                if rec.get("telegram_id") == telegram_id and rec.get("pw_hash"):
+                    return email
+        return ""
 
 
 STORE = AuthStore()
@@ -573,6 +591,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/auth/logout":
             STORE.logout(token)
             self.send_json({"ok": True})
+        elif path == "/api/auth/telegram-status":
+            found = STORE.telegram_status(body.get("telegram_id"))
+            self.send_json({"ok": bool(found), "email": found})
         elif path == "/api/auth/link-telegram":
             ok = STORE.link_telegram(token, body.get("telegram_id"))
             self.send_json({"ok": ok}, 200 if ok else 400)

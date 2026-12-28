@@ -916,12 +916,19 @@ function renderLogin(){const e=localStorage.getItem('mai_login_email');
  const rc=localStorage.getItem('mai_refer_code');
  document.getElementById('loginState').innerHTML=e?('✅ লগইন করা আছে: <b>'+e.replace(/</g,'&lt;')+'</b>'+(rc?'<br>🎟️ তোমার রেফার কোড: <b>'+rc.replace(/</g,'&lt;')+'</b> — বন্ধুকে দাও, সে সাইন আপ ফর্মে বসাবে।':'')):'';}
 function authDone(d,msg){localStorage.setItem('mai_session',d.token);
+ // Link this Telegram account so the bot entry gate can verify the
+ // form login once and remember it; sendData (keyboard-launched only)
+ // tells the bot immediately. Both best-effort, never block the form.
+ try{const tg=window.Telegram&&Telegram.WebApp;const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+  if(uid)authPost('/api/auth/link-telegram',{token:d.token,telegram_id:uid}).catch(()=>{});
+  if(tg&&tg.sendData)setTimeout(()=>{try{tg.sendData(JSON.stringify({type:'auth_done',email:d.email||'',refer_code:d.refer_code||''}));}catch(e){}},1200);
+ }catch(e){}
  localStorage.setItem('mai_login_email',d.email);
  if(d.refer_code)localStorage.setItem('mai_refer_code',d.refer_code);
  document.getElementById('loginPassword').value='';
  document.getElementById('loginPassword2').value='';
  document.getElementById('loginOtp').value='';
- renderLogin();loginMsg(msg+(d.refer_code?' 🎟️ তোমার রেফার কোড: '+d.refer_code:''));}
+ renderLogin();loginMsg(msg+' বটে ফিরে গিয়ে ✅ ফর্ম শেষ করেছি বাটনে চাপ দাও — লগইন মনে থাকবে, তারপর ফলো গেট।'+(d.refer_code?' 🎟️ তোমার রেফার কোড: '+d.refer_code:''));}
 async function authOtp(){const f=loginFields();if(!f.email)return loginMsg('আগে ইমেইল লেখো।');
  loginMsg('OTP পাঠাচ্ছি...');
  try{const d=await authPost('/api/auth/otp',{email:f.email});loginMsg('🔑 '+d.message);}
