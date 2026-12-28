@@ -224,6 +224,15 @@ small{color:var(--mut)}.spin{color:var(--mut);font-size:14px}
 <p><button class="act" onclick="runTask()">🚀 চালাও</button> <button class="ghost" onclick="copyOut()">📋 কপি</button> <button class="ghost" onclick="shareApp()">↗ শেয়ার</button> <span id="taskStatus" class="spin"></span></p>
 <div id="taskOut" class="msg bot" style="max-width:100%;display:none"></div>
 </div>
+<div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার</h3>
+<p style="color:var(--mut);margin-top:0">ছবি, ভিডিও বা যেকোনো লিংকের QR বানাও। গ্যালারি থেকে ছবি/ভিডিও বেছে নিলে সেটা QR-এর মাঝখানে বসবে।</p>
+<input id="qrLink" placeholder="লিংক বা লেখা — যেমন: https://youtube.com/@... " style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#334);background:transparent;color:inherit">
+<p style="margin:10px 0 4px">🖼 গ্যালারি থেকে ছবি/ভিডিও (ঐচ্ছিক):</p>
+<input type="file" id="qrFile" accept="image/*,video/*">
+<p><button class="act" onclick="makeQR()">🔳 QR বানাও</button> <span id="qrStatus" class="spin"></span></p>
+<div id="qrOut"></div>
+<p><small>⚠️ QR-এর ভিতরে বড় ছবি/ভিডিও রাখা যায় না — স্ক্যান করলে লিংকটা খোলে, ছবিটা মাঝখানে সাজ হিসেবে থাকে। নিজের ছবি/ভিডিও দেখাতে চাইলে তার লিংকটা উপরে দাও।</small></p>
+</div>
 <div class="social">
 <a href="https://t.me/mahadiai001">📢 Telegram চ্যানেল</a>
 <a href="https://www.youtube.com/@islamicvoicebangla03-yt">▶️ YouTube</a>
@@ -385,7 +394,7 @@ function calc(expr){const e=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/
 async function runTask(){const kind=sel.value,arg=document.getElementById('taskArg').value.trim();
  const s=document.getElementById('taskStatus'),out=document.getElementById('taskOut');s.textContent='কাজ চলছে...';out.style.display='block';out.textContent='';
  try{
-  if(kind==='qr'){out.innerHTML=`<img class="out" src="https://api.qrserver.com/v1/create-qr-code/?size=900x900&margin=20&data=${encodeURIComponent(arg||'https://t.me/mahadiai_bot')}">`;}
+  if(kind==='qr'){document.getElementById('qrLink').value=arg;document.getElementById('qrPanel').scrollIntoView({behavior:'smooth'});await makeQR(arg);out.innerHTML='🔳 নিচের QR মেকারে তৈরি হয়েছে — গ্যালারির ছবি/ভিডিওও বসাতে পারবে।';}
   else if(kind==='calc'){out.textContent=calc(arg);}
   else if(kind==='weather'){const city=arg||'Dhaka';
    const d=await (await fetch('https://wttr.in/'+encodeURIComponent(city)+'?format=j1')).json();
@@ -399,6 +408,42 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
   s.textContent='';
  }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
+
+// QR maker: link/text + optional gallery picture/video frame in centre
+async function qrCenterImage(f){
+ if(!f)return null;
+ if(f.type.startsWith('image/'))return await createImageBitmap(f);
+ if(f.type.startsWith('video/')){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;
+  v.src=URL.createObjectURL(f);
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;});
+  v.currentTime=Math.min(1,(v.duration||2)/2);
+  await new Promise(res=>{v.onseeked=res;setTimeout(res,1500);});
+  return v;}
+ return null;}
+async function makeQR(linkArg){
+ const st=document.getElementById('qrStatus'),out=document.getElementById('qrOut');
+ const link=(linkArg||document.getElementById('qrLink').value||'').trim()||'https://t.me/mahadiai_bot';
+ const f=document.getElementById('qrFile').files[0];
+ st.textContent='QR বানাচ্ছি...';
+ try{
+  const qr=new Image();qr.crossOrigin='anonymous';
+  await new Promise((res,rej)=>{qr.onload=res;qr.onerror=rej;
+   qr.src='https://api.qrserver.com/v1/create-qr-code/?size=900x900&margin=20&ecc=H&data='+encodeURIComponent(link);});
+  const cv=document.createElement('canvas');cv.width=cv.height=900;
+  const ctx=cv.getContext('2d');ctx.drawImage(qr,0,0,900,900);
+  const center=await qrCenterImage(f);
+  if(center){
+   const side=198,x=(900-side)/2,y=x,pad=14,r=40;
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-pad,y-pad,side+2*pad,side+2*pad,r+pad);ctx.fill();
+   ctx.save();ctx.beginPath();ctx.roundRect(x,y,side,side,r);ctx.clip();
+   const iw=center.width||center.videoWidth,ih=center.height||center.videoHeight;
+   const sc=Math.max(side/iw,side/ih),w=iw*sc,h=ih*sc;
+   ctx.drawImage(center,x+(side-w)/2,y+(side-h)/2,w,h);ctx.restore();}
+  const url=cv.toDataURL('image/png');
+  out.innerHTML='<img class="out" src="'+url+'" alt="QR কোড"><p>📎 স্ক্যান করলে খুলবে: '+link.replace(/</g,'&lt;')+'</p><p><a href="'+url+'" download="mahadi-ai-qr.png" style="color:#38bdf8">📥 QR ডাউনলোড করো</a></p>';
+  st.textContent='হয়ে গেছে! 🎉';toast('🔳 QR তৈরি!');
+ }catch(e){st.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
 function quickTask(kind,arg){tab('portalTab',document.querySelectorAll('nav button')[4]);sel.value=kind;document.getElementById('taskArg').value=arg;runTask();}
 function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button,.card,nav button'))buzz();});
