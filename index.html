@@ -295,7 +295,7 @@ function bubble(t,cls){const d=document.createElement('div');d.className='msg '+
   b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(s.textContent);toast('📋 কপি হয়েছে');};d.appendChild(b);}
  const c=document.getElementById('chat');c.appendChild(d);c.scrollTop=c.scrollHeight;return d;}
 bubble('আসসালামু আলাইকুম! 👋 আমি Mahadi Ai। কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো।','bot');
-const SYSTEM="Your name is Mahadi Ai. If anyone asks your name, answer: 'আমার নাম Mahadi Ai'. Greet with আসসালামু আলাইকুম / ওয়ালাইকুম আসসালাম, NEVER Namaste/নমস্তে. Reply in natural Bengali script unless user writes another language. Short, friendly, human-like. Never say দোস্ত, never say you are busy. Do not address the user as Mahadi.";
+const SYSTEM="Your name is Mahadi Ai. If anyone asks your name, answer: 'আমার নাম Mahadi Ai'. You are an expert friendly AI assistant. Greet with আসসালামু আলাইকুম / ওয়ালাইকুম আসসালাম, NEVER Namaste/নমস্তে. Reply in beautiful correct Bengali script (শুদ্ধ প্রাঞ্জল বাংলা) unless user writes another language. Casual chat: short and warm. Real question: clear structured answer with steps/bullets, example, summary. Story/writing: strong hook, dialogue, emotion, twist, satisfying ending with moral. Study: step-by-step with examples and key points. Never invent facts; admit uncertainty. Never say দোস্ত, never say you are busy. Do not address the user as Mahadi.";
 let history=[];
 function clean(t){return (t||'').replace(/নমস্তে|নমস্কার|namaste/gi,'আসসালামু আলাইকুম').replace(/দোস্ত/g,'বন্ধু').trim();}
 function localReply(t){const s=t.toLowerCase();
@@ -374,16 +374,17 @@ async function makeVideo(){const f=document.getElementById('vidFile').files[0];i
  s.textContent='হয়ে গেছে! এটা ছবির ওপর ক্যামেরা-জুম ভিডিও, আসল Veo motion নয়।';}
 const TASKS=[['script','🎬','ভিডিও স্ক্রিপ্ট'],['title','🏷','টাইটেল'],['hashtag','🔖','হ্যাশট্যাগ'],
 ['caption','✍️','ক্যাপশন'],['story','📖','গল্প'],['study','📚','পড়াশোনা'],['quiz','❓','কুইজ'],
-['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
+['prompt','✨','Prompt Maker'],['translate','🌐','অনুবাদ'],['weather','🌦','আবহাওয়া'],['prayer','🕌','নামাজের সময়'],
 ['calc','🧮','ক্যালকুলেটর'],['qr','🔳','QR কোড']];
-const PROMPTS={script:'এই বিষয়ে ৬০ সেকেন্ডের বাংলা ভিডিওর ভয়েসওভার স্ক্রিপ্ট লেখো, মজার ও আকর্ষণীয় করে: ',
-title:'এই বিষয়ে YouTube-এর জন্য ৫টা আকর্ষণীয় বাংলা টাইটেল দাও, নম্বর দিয়ে: ',
-hashtag:'এই বিষয়ের ভিডিওর জন্য ১৫টা বাংলা+ইংরেজি হ্যাশট্যাগ দাও, এক লাইনে: ',
-caption:'এই বিষয়ে YouTube-এর জন্য ৩টা আকর্ষণীয় বাংলা টাইটেল আর হ্যাশট্যাগ দাও: ',
-story:'এই বিষয়ে ছোট সুন্দর বাংলা গল্প লেখো (২০০ শব্দের মধ্যে): ',
-study:'আলিম ছাত্রের জন্য সহজ বাংলায় বুঝিয়ে দাও, উদাহরণসহ: ',
-quiz:'এই বিষয়ে বাংলায় ৩টা MCQ কুইজ বানাও, অপশন ক খ গ ঘ, শেষে উত্তর আলাদা করে দাও: ',
-translate:'Translate this to Bengali if English, or to English if Bengali. Only translation: '};
+const PROMPTS={script:'বিষয়: {A}\n৬০ সেকেন্ডের বাংলা ভিডিওর ভয়েসওভার স্ক্রিপ্ট লেখো (১৩০-১৫০ শব্দ): [০-৫স হুক] [৫-২৫স শুরু ও সমস্যা] [২৫-৪৫স মোড়, সংলাপসহ] [৪৫-৬০স পাঞ্চলাইন + ফলো আহ্বান]।',
+title:'বিষয়: {A}\nYouTube-এর জন্য ঠিক ৫টা আকর্ষণীয় বাংলা টাইটেল দাও নম্বর দিয়ে, ৫ রকম স্টাইলে (প্রশ্ন/চমক/সংখ্যা/আবেগ/রহস্য), শেষে ইমোজি।',
+hashtag:'বিষয়: {A}\nঠিক ১৫টা বাংলা+ইংরেজি হ্যাশট্যাগ দাও এক লাইনে, শুধু হ্যাশট্যাগ।',
+caption:'বিষয়: {A}\nঠিক ৩টা আকর্ষণীয় বাংলা ক্যাপশন নম্বর দিয়ে, শেষে ৮-১০টা হ্যাশট্যাগ।',
+story:'বিষয়: {A}\nসুন্দর সম্পূর্ণ বাংলা গল্প লেখো (৩৫০-৫০০ শব্দ): 📖 শিরোনাম, আকর্ষণীয় শুরু, সমস্যা ও আবেগ, সংলাপ, ছোট মোড়, তৃপ্তিদায়ক শেষ, শেষে শিক্ষা: এক বাক্যে।',
+study:'বিষয়: {A}\nআলিম ছাত্রের জন্য সহজ বাংলায়: ১) মূল ধারণা ২) ধাপে ধাপে ব্যাখ্যা উদাহরণসহ ৩) মনে রাখো — পরীক্ষার পয়েন্ট বুলেটে ৪) যাচাইয়ের ২টা প্রশ্ন।',
+quiz:'বিষয়: {A}\nবাংলায় ঠিক ৫টা MCQ, অপশন ক) খ) গ) ঘ), শেষে ✅ উত্তর আলাদা করে।',
+prompt:'তুমি expert prompt engineer। চাহিদা: {A}\nভাষা বলা থাকলে সেই ভাষায়, না থাকলে 🇧🇩 বাংলা ও 🇬🇧 English দুটো prompt দাও। ছবি হলে আলো/ক্যামেরা/স্টাইল/ratio, ভিডিও হলে দৃশ্য/নড়াচড়া/ক্যামেরা/সংলাপ/৮ সেকেন্ড, লেখা হলে role/টোন/দৈর্ঘ্য/কাঠামো নির্দিষ্ট করো। কপি করে ব্যবহারের মতো করে দাও, শেষে ২টা variation আইডিয়া।',
+translate:'Translate this to Bengali if English, or to English if Bengali. Only translation: {A}'};
 const grid=document.getElementById('grid'),sel=document.getElementById('taskKind');
 TASKS.forEach(([k,icon,name])=>{sel.innerHTML+=`<option value="${k}">${icon} ${name}</option>`;
 grid.innerHTML+=`<button class="card" onclick="sel.value='${k}';document.getElementById('taskArg').focus()"><span>${icon}</span>${name}</button>`;});
@@ -404,7 +405,7 @@ async function runTask(){const kind=sel.value,arg=document.getElementById('taskA
    const d=(await (await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Bangladesh&method=1')).json()).data.timings;
    const names={Fajr:'ফজর',Sunrise:'সূর্যোদয়',Dhuhr:'যোহর',Asr:'আসর',Maghrib:'মাগরিব',Isha:'এশা'};
    out.textContent='🕌 আজকের নামাজের সময় ('+city+')\n'+Object.entries(names).map(([k,v])=>v+': '+d[k]).join('\n');}
-  else{const r=await aiText(PROMPTS[kind]+(arg||'বাংলাদেশ'));
+  else{const r=await aiText(PROMPTS[kind].replace('{A}',arg||'বাংলাদেশ'));
    out.textContent=r||'ফ্রি AI লিমিট শেষ — একটু পর আবার চেষ্টা করো, অথবা বটে পাঠাও।';}
   s.textContent='';
  }catch(e){s.textContent='সমস্যা হলো, আবার চেষ্টা করো।';}}
