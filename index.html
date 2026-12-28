@@ -365,7 +365,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <div><h4>Mahadi Ai — তোমার AI এজেন্ট ✨</h4>
 <p class="ad-sub">বাংলায় চ্যাট, ছবি, ভিডিও, গল্প আর ভয়েস — সব এক বটেই, এক অ্যাপেই!</p></div></div>
 <ul class="ad-chips"><li>💬 বাংলা চ্যাট</li><li>🖼 Nano Banana ছবি</li><li>🎬 Flow ভিডিও</li><li>📖 গল্প ও স্ক্রিপ্ট</li><li>🔊 বাংলা ভয়েস</li><li>🎨 2D কার্টুন</li></ul>
-<div class="ad-offer"><div><b>🎟️ প্রোমো কোডে ৫,০০০ পয়েন্ট ফ্রি!</b><br><small>একবারই পাওয়া যাবে • নতুনদের আরও ৫০০ ফিচার ক্রেডিট ফ্রি</small></div>
+<div class="ad-offer"><div><b>🎟️ প্রোমো কোডে ৫,০০০ পয়েন্ট ফ্রি!</b><br><small>একবারই পাওয়া যাবে • নতুনদের আরও ৫০০ ফিচার ক্রেডিট ফ্রি • সঠিক রেফার কোডে সাইন আপে ১,০০০ টোকেন ফ্রি</small></div>
 <button class="ad-code" type="button" onclick="copyLoginPromo(this)" title="কোড কপি করো">MAHADI5000 📋</button></div>
 <div class="ad-cta"><a class="ad-bot" href="https://t.me/mahadiai_bot" target="_blank" rel="noopener">🤖 বট খোলো — @mahadiai_bot</a>
 <a class="ad-chan" href="https://t.me/mahadiai001" target="_blank" rel="noopener">📢 চ্যানেলে জয়েন করো</a></div>
@@ -375,11 +375,12 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <h3 style="margin-top:0">🔐 লগইন / 🆕 সাইন আপ ফর্ম • 🎟️ ফ্রি</h3>
 <p style="color:var(--mut,#cbd5e1);margin-top:0">ইমেইল + পাসওয়ার্ড দিয়ে লগইন করো, অথবা ইমেইল + পাসওয়ার্ড + রেফার কোড (ঐচ্ছিক) দিয়ে সাইন আপ করো। পাসওয়ার্ড হ্যাশ করে রাখা হয় (আসল পাসওয়ার্ড থাকে না)। ⚠️ পাসওয়ার্ড কখনো Telegram চ্যাটে পাঠাবে না — শুধু এই ফর্মে বসাও। <span id="otpChannelNote">OTP Gmail-এ যাবে শুধু সার্ভারে SMTP সেট থাকলে; না থাকলে OTP যুক্ত Telegram-এ আসবে, অথবা বটে <b>/login</b> দিয়ে OTP নাও।</span></p>
 <p id="loginState"></p>
+<p class="refer-bonus-note" style="margin:12px 0;padding:12px 14px;border-radius:14px;border:1px dashed #f59e0b;background:rgba(245,158,11,.14);line-height:1.6"><b>📌 বিশেষ দ্রষ্টব্য:</b> সাইন আপের সময় বন্ধুর সঠিক রেফার কোড দিলে তুমি <b>একবার ১,০০০ টোকেন ফ্রি</b> পাবে। 🪙 এগুলো শুধু বট/অ্যাপের ভিতরের মজার টোকেন/পয়েন্ট — <b>টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</b></p>
 <p style="display:flex;gap:8px"><button class="act" type="button" id="authTabLogin" onclick="authModeSet('login')" style="flex:1">🔐 লগইন</button><button class="ghost" type="button" id="authTabSignup" onclick="authModeSet('signup')" style="flex:1">🆕 সাইন আপ</button></p>
 <p><label>📧 ইমেইল<br><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
 <p><label>🔑 পাসওয়ার্ড<br><input id="loginPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
 <p id="confirmRow" style="display:none"><label>🔑 পাসওয়ার্ড আবার<br><input id="loginPassword2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড আবার লেখো" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
-<p id="referRow" style="display:none"><label>🎟️ রেফার কোড (ঐচ্ছিক)<br><input id="loginRefer" autocomplete="off" placeholder="বন্ধুর রেফার কোড — যেমন ref_123456 / MAI-ABC123" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
+<p id="referRow" style="display:none"><label>🎟️ রেফার কোড (ঐচ্ছিক) — সঠিক কোড দিলে ১,০০০ টোকেন ফ্রি<br><input id="loginRefer" autocomplete="off" placeholder="বন্ধুর রেফার কোড — যেমন ref_123456 / MAI-ABC123" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
 <p><label>🔢 OTP কোড<br><input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP কোড (Gmail/Telegram-এ আসবে)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px"></label></p>
 <p><button class="act" type="button" id="authSubmit" onclick="authSubmit()">🔐 লগইন করো</button>
 <button class="ghost" type="button" onclick="authOtp()">🔑 OTP পাঠাও</button>
@@ -387,7 +388,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <button class="ghost" type="button" onclick="authLogout()">🚪 লগআউট</button>
 <button class="ghost" type="button" onclick="botCmd('/login')">🤖 বটে /login</button>
 <span id="loginStatus" class="spin"></span></p>
-<p><small>🎟️ সাইন আপের পর তোমার নিজের রেফার কোড পাবে — বন্ধু ওই কোড দিয়ে সাইন আপ করলে তোমার রেফারেল বাড়বে (মজার পয়েন্ট, টাকা নয়)। পাসওয়ার্ড এই পেজে সংরক্ষণ করা হয় না, শুধু সার্ভারে যায়।</small></p>
+<p><small>🎟️ সাইন আপের পর তোমার নিজের রেফার কোড পাবে — বন্ধু ওই কোড দিয়ে সাইন আপ করলে তোমার রেফারেল বাড়বে, আর বন্ধু একবার ১,০০০ টোকেন ফ্রি পাবে (মজার টোকেন/পয়েন্ট, টাকা বা ক্রিপ্টো নয়, তোলা যাবে না)। পাসওয়ার্ড এই পেজে সংরক্ষণ করা হয় না, শুধু সার্ভারে যায়।</small></p>
 </div>
 <div class="panel" style="margin-top:14px" id="qrPanel"><h3 style="margin-top:0">🔳 QR কোড মেকার • 🎟️ ১ ক্রেডিট</h3>
 <p style="color:var(--mut);margin-top:0">ছবি, ভিডিও বা যেকোনো লিংকের QR বানাও। গ্যালারি থেকে ছবি/ভিডিও বেছে নিলে সেটা QR-এর মাঝখানে বসবে।</p>
@@ -913,8 +914,8 @@ async function authPost(path,body){const r=await fetch(AUTH_API+path,{method:'PO
  headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'সার্ভার এরর');return d;}
 function renderLogin(){const e=localStorage.getItem('mai_login_email');
- const rc=localStorage.getItem('mai_refer_code');
- document.getElementById('loginState').innerHTML=e?('✅ লগইন করা আছে: <b>'+e.replace(/</g,'&lt;')+'</b>'+(rc?'<br>🎟️ তোমার রেফার কোড: <b>'+rc.replace(/</g,'&lt;')+'</b> — বন্ধুকে দাও, সে সাইন আপ ফর্মে বসাবে।':'')):'';}
+ const rc=localStorage.getItem('mai_refer_code');const tk=localStorage.getItem('mai_tokens');
+ document.getElementById('loginState').innerHTML=e?('✅ লগইন করা আছে: <b>'+e.replace(/</g,'&lt;')+'</b>'+(rc?'<br>🎟️ তোমার রেফার কোড: <b>'+rc.replace(/</g,'&lt;')+'</b> — বন্ধুকে দাও, সে সাইন আপ ফর্মে বসাবে।':'')+(tk!==null?'<br>🪙 টোকেন ব্যালেন্স: <b>'+tk.replace(/</g,'&lt;')+'</b> টোকেন (মজার টোকেন — টাকা নয়)':'')):'';}
 function authDone(d,msg){localStorage.setItem('mai_session',d.token);
  // Link this Telegram account so the bot entry gate can verify the
  // form login once and remember it; sendData (keyboard-launched only)
@@ -925,6 +926,8 @@ function authDone(d,msg){localStorage.setItem('mai_session',d.token);
  }catch(e){}
  localStorage.setItem('mai_login_email',d.email);
  if(d.refer_code)localStorage.setItem('mai_refer_code',d.refer_code);
+ if(d.tokens!==undefined&&d.tokens!==null)localStorage.setItem('mai_tokens',d.tokens);
+ if(d.refer_bonus_awarded>0){try{if(typeof pts!=='undefined'){pts+=d.refer_bonus_awarded;if(typeof addToday==='function')addToday(d.refer_bonus_awarded);if(typeof savePts==='function')savePts();}}catch(e){}msg+=' 🎉 রেফার কোডের জন্য +১,০০০ টোকেন ফ্রি পেয়েছো! (মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।)';}
  document.getElementById('loginPassword').value='';
  document.getElementById('loginPassword2').value='';
  document.getElementById('loginOtp').value='';
@@ -958,7 +961,7 @@ async function authSetPassword(){const f=loginFields();
 async function authLogout(){const t=localStorage.getItem('mai_session');
  try{if(t)await authPost('/api/auth/logout',{token:t});}catch(e){}
  localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
- localStorage.removeItem('mai_refer_code');
+ localStorage.removeItem('mai_refer_code');localStorage.removeItem('mai_tokens');
  renderLogin();loginMsg('🚪 লগআউট হয়ে গেছে।');}
 fetch(AUTH_API+'/api/health').then(r=>r.json()).then(d=>{
  const n=document.getElementById('otpChannelNote');if(!n)return;

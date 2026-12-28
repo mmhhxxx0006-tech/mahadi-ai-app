@@ -28,7 +28,10 @@ Safety design (same rules as bot.py):
   say so honestly instead of pretending an email was sent.
 - Signup accepts an optional refer code (another account's MAI-XXXXXX
   code, or ref_<telegram_id>); each account gets its own refer code
-  and a referral count. Referral credit is fun points only.
+  and a referral count. A valid refer code at signup gives the NEW
+  user 1,000 free fun tokens, once only (account "tokens" balance).
+  Fun tokens/points inside the bot/app only - never money or crypto,
+  cannot be withdrawn.
 - First registration: set-password on a new email creates the account
   (email ownership is NOT verified - the email is the account name, as
   in the bot). Changing an existing password always requires a valid
@@ -69,6 +72,7 @@ STATIC_FILES = {
     "/profile-photo.jpg": ("profile-photo.jpg", "image/jpeg"),
 }
 EMAIL_RE = re.compile(r"[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}")
+REFER_BONUS_TOKENS = 1000  # fun tokens only, not money/crypto
 
 
 def norm_email(email):
@@ -173,7 +177,19 @@ class AuthStore:
             rec["refer_code"] = code
         rec.setdefault("referral_count", 0)
         rec.setdefault("referred_by", "")
+        rec.setdefault("tokens", 0)
+        rec.setdefault("refer_bonus_claimed", False)
         return rec["refer_code"]
+
+    @staticmethod
+    def _claim_refer_bonus(rec):
+        """1000 fun tokens once when a valid refer code was applied."""
+        if not rec.get("referred_by") or rec.get("refer_bonus_claimed"):
+            return 0
+        rec["refer_bonus_claimed"] = True
+        rec["tokens"] = int(rec.get("tokens", 0) or 0) + REFER_BONUS_TOKENS
+        rec["refer_bonus_notice"] = REFER_BONUS_TOKENS
+        return REFER_BONUS_TOKENS
 
     def _apply_refer(self, d, email, rec, refer_code):
         """Apply optional refer code once, at signup. Returns
@@ -193,11 +209,13 @@ class AuthStore:
                       code in (str(other["telegram_id"]),
                                "REF_" + str(other["telegram_id"]))))
             if match:
-                if not rec.get("referred_by"):
+                newly = not rec.get("referred_by")
+                if newly:
                     rec["referred_by"] = other["refer_code"]
                     other["referral_count"] = int(
                         other.get("referral_count", 0) or 0) + 1
-                return True, True
+                    self._claim_refer_bonus(rec)
+                return True, newly
         # A bare ref_<telegram_id> from the bot counts even before that
         # person made a web account; count is kept on a stub record.
         m = re.fullmatch(r"(?:REF_)?(\d{3,20})", code)
@@ -207,11 +225,13 @@ class AuthStore:
                 "email": "", "telegram_id": int(m.group(1)),
                 "pw_salt": "", "pw_hash": "", "sessions": {}})
             self._ensure_refer(stub, d)
-            if not rec.get("referred_by"):
+            newly = not rec.get("referred_by")
+            if newly:
                 rec["referred_by"] = "REF_" + m.group(1)
                 stub["referral_count"] = int(
                     stub.get("referral_count", 0) or 0) + 1
-            return True, True
+                self._claim_refer_bonus(rec)
+            return True, newly
         return False, False
 
     def account_info(self, email):
@@ -222,10 +242,17 @@ class AuthStore:
             if not rec:
                 return {}
             code = self._ensure_refer(rec, d)
+            self._claim_refer_bonus(rec)
+            awarded = int(rec.pop("refer_bonus_notice", 0) or 0)
             self._save(d)
             return {"email": email, "refer_code": code,
                     "referral_count": int(rec.get("referral_count", 0) or 0),
-                    "referred_by": rec.get("referred_by", "")}
+                    "referred_by": rec.get("referred_by", ""),
+                    "tokens": int(rec.get("tokens", 0) or 0),
+                    "refer_bonus_tokens": REFER_BONUS_TOKENS,
+                    "refer_bonus_claimed": bool(
+                        rec.get("refer_bonus_claimed")),
+                    "refer_bonus_awarded": awarded}
 
     # -- API ----------------------------------------------------------
     def request_otp_delivery(self, email):
@@ -285,6 +312,7 @@ class AuthStore:
                 ok, _applied = self._apply_refer(d, email, rec, refer_code)
                 if not ok:
                     return False, "bad_refer"
+            self._claim_refer_bonus(rec)
             salt = secrets.token_hex(16)
             rec["pw_salt"] = salt
             rec["pw_hash"] = hash_secret(password, salt)
@@ -494,6 +522,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({
                 "ok": True, "app": "Mahadi Ai Mini App",
                 "auth": True, "signup": True,
+                "refer_bonus_tokens": REFER_BONUS_TOKENS,
                 "otp_delivery_email": smtp_configured(),
                 "otp_delivery_telegram": bool(
                     os.environ.get("TELEGRAM_BOT_TOKEN")),
