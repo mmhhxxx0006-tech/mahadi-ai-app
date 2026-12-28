@@ -1099,7 +1099,7 @@ function authSkip(){return authFinish(true);}
 function authSubmit(){return authSendCode();}
 async function authLogout(){const t=localStorage.getItem('mai_session');
  try{if(t)await authPost('/api/auth/logout',{token:t});}catch(e){}
- localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
+ localStorage.removeItem('mai_session');localStorage.removeItem('mai_session_v2');localStorage.removeItem('mai_login_email');
  localStorage.removeItem('mai_refer_code');localStorage.removeItem('mai_tokens');
  otpClear();authShowStep(1);renderLogin();loginMsg('🚪 লগআউট হয়ে গেছে।');}
 otpBoxes().forEach((box,i,all)=>{
@@ -1128,8 +1128,8 @@ authModeSet('login');renderLogin();
 </script>
 
 <!-- Auth-first gate (28 Dec 2026): app opens on signup/login first.
-     Once logged in (mai_session_v2) it is remembered and the gate
-     never shows again until logout. Old mai_session is ignored once
+     Once logged in (mai_session_v3) it is remembered and the gate
+     never shows again until logout. Old mai_session/mai_session_v2 cleared (28 Dec 2026 reset at Mahadi's request) so login page shows fresh once
      so everyone sees the new login-first screen a single time. -->
 <style>
 #authGate{position:fixed;inset:0;z-index:9999;overflow-y:auto;padding:18px 14px 40px;background:radial-gradient(600px 320px at 85% -10%,rgba(124,58,237,.55),transparent 65%),radial-gradient(520px 300px at -10% 110%,rgba(3,105,161,.55),transparent 65%),#070b1a}
@@ -1141,7 +1141,7 @@ body.auth-locked{overflow:hidden}
 </style>
 <script>
 (function(){
- var KEY='mai_session_v2';
+ var KEY='mai_session_v3';
  var panel=document.getElementById('loginPanel');
  if(!panel)return;
  var placeholder=document.createComment('loginPanel-home');
@@ -1156,7 +1156,7 @@ body.auth-locked{overflow:hidden}
   }
   // One-time reset of the old session keys so the login-first
   // screen is actually seen; after this login it is remembered.
-  try{localStorage.removeItem('mai_session');localStorage.removeItem('mai_login_email');
+  try{localStorage.removeItem('mai_session');localStorage.removeItem('mai_session_v2');localStorage.removeItem('mai_login_email');
       localStorage.removeItem('mai_refer_code');localStorage.removeItem('mai_tokens');}catch(e){}
   if(typeof renderLogin==='function')renderLogin();
   if(!gate){
