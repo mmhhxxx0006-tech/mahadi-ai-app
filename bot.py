@@ -265,26 +265,47 @@ MENU = {"inline_keyboard": [
  [{"text": "📥 Inbox • ফ্রি", "callback_data": "inbox"}, {"text": "👥 রেফার • ফ্রি", "callback_data": "ref"}],
  [{"text": "🎟️ প্রোমো কোড • ফ্রি", "callback_data": "promo"}, {"text": "🪙 পয়েন্ট • ফ্রি", "callback_data": "points"}],
  [{"text": "🪪 NID গাইড • ফ্রি", "callback_data": "nidguide"}, {"text": "❤️ ফলো করো • ফ্রি", "callback_data": "follow"}],
- [{"text": "🔐 লগইন / সাইন আপ • ফ্রি", "callback_data": "login"}, {"text": "❓ সাহায্য • ফ্রি", "callback_data": "help"}]]}
+ [{"text": "🛡️ Privacy Policy • ফ্রি", "callback_data": "privacy"}, {"text": "❓ সাহায্য • ফ্রি", "callback_data": "help"}]]}
 
 YOUTUBE_URL="https://www.youtube.com/@islamicvoicebangla03-yt"
 FACEBOOK_URL="https://www.facebook.com/61596804174974"
 TIKTOK_URL="https://www.tiktok.com/@froutvlog123"
 TELEGRAM_URL="https://t.me/mahadiai001"
-FOLLOW_KEYBOARD={"inline_keyboard":[
+# Mahadi (29 Dec 2026): entry is ONLY this start screen — channel
+# links above, one Start button below. No login page, no follow
+# block: pressing Start enters the bot directly.
+START_KEYBOARD={"inline_keyboard":[
  [{"text":"▶️ YouTube সাবস্ক্রাইব করো","url":YOUTUBE_URL}],
  [{"text":"👍 Facebook পেজ ফলো করো","url":FACEBOOK_URL}],
  [{"text":"🎵 TikTok ফলো করো","url":TIKTOK_URL}],
  [{"text":"📢 Telegram চ্যানেল জয়েন করো","url":TELEGRAM_URL}],
- [{"text":"✅ আমি ফলো করেছি","callback_data":"follow_done"}]]}
-FOLLOW_TEXT=("❤️ আমাদের ফলো / সাবস্ক্রাইব করো\n\n"
- "▶️ YouTube: "+YOUTUBE_URL+"\n"
- "👍 Facebook: "+FACEBOOK_URL+"\n"
- "🎵 TikTok: "+TIKTOK_URL+"\n"
- "📢 Telegram: "+TELEGRAM_URL+"\n\n"
- "তোমার সাবস্ক্রাইব আর ফলো আমাদের অনেক উৎসাহ দেবে। ধন্যবাদ! 🙏")
+ [{"text":"▶️ Start / শুরু করো","callback_data":"start_enter"}]]}
+FOLLOW_KEYBOARD=START_KEYBOARD
+START_BONUS_TOKENS=5000
+START_TEXT=("আসসালামু আলাইকুম! 👋 আমি Mahadi Ai।\n\n"
+ "📢 আমাদের Telegram চ্যানেলে জয়েন হলেই ৫,০০০ টোকেন ফ্রি পাবে!\n"
+ "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের ভিতরের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
+ "উপরে আমাদের চ্যানেল/পেজের লিংক রইল।\n"
+ "👇 নিচের Start বাটনে চাপ দিলেই সরাসরি বটে ঢুকবে।")
+FOLLOW_TEXT=START_TEXT
+def send_start_screen(chat, prefix=""):
+    return send_text(chat, prefix+START_TEXT, reply_markup=START_KEYBOARD)
 def send_follow(chat):
-    return api("sendMessage",{"chat_id":chat,"text":FOLLOW_TEXT,"reply_markup":json.dumps(FOLLOW_KEYBOARD)})
+    return send_start_screen(chat)
+def handle_start_enter(chat, prefix=""):
+    # Direct entry (Mahadi 29 Dec 2026): no login, no follow block.
+    # First Start press grants the 5,000-token bonus once only.
+    confirmed_users.add(chat); save_confirmed()
+    awarded,_bal=award_fun_tokens(chat, START_BONUS_TOKENS, "start_channel_5000")
+    bal=feature_balance(chat)
+    bonus=(f"🎉 অভিনন্দন! +৫,০০০ টোকেন ফ্রি পেয়েছো।\n🪙 এখন তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n"
+           "📌 এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
+           if awarded else f"🪙 তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n\n")
+    send_text(chat, prefix+bonus+
+              "আসসালামু আলাইকুম! 👋 আমি Mahadi Ai, তোমার আধুনিক AI এজেন্ট।\n"
+              "কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো। ছবি-ভিডিওও বানাতে পারি।\n"
+              "👥 বন্ধুদের ডাকতে তোমার নিজের রেফারেল লিংক পেতে /ref দাও।", menu=True)
+    send_open_app(chat)
 
 CONFIRMED_FILE=os.path.join(DATA_DIR,"confirmed_users.json")
 def load_confirmed():
@@ -640,7 +661,6 @@ FEATURE_CREDIT_COSTS = {
     "nidguide": ("🪪 NID গাইড", 0), "ref": ("👥 রেফারেল", 0),
     "promo": ("🎟️ প্রোমো কোড", 0), "points": ("🪙 পয়েন্ট দেখা", 0),
     "follow": ("❤️ ফলো", 0), "help": ("❓ সাহায্য", 0), "menu": ("🌐 মেনু", 0),
-    "login": ("🔐 লগইন / সাইন আপ (Email+Password+Refer)", 0),
 }
 FEATURE_WELCOME_CREDITS = 500
 FEATURE_DAILY_CREDITS = 200
@@ -1109,7 +1129,7 @@ def handle_login_email(chat, text, refer_code="", mode="login"):
                  if info.get("refer_bonus_awarded") else "")
               + REFER_BONUS_NOTE + "\n"
               "এবার Mini App-এর সাইন আপ ফর্মে ইমেইল + নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) + রেফার কোড (থাকলে) + এই OTP বসিয়ে সাইন আপ শেষ করো। পাসওয়ার্ড চ্যাটে পাঠাবে না।\n"
-              "ফর্ম শেষ হলে নিচের \"✅ ফর্ম শেষ করেছি — লগইন যাচাই করো\" বাটনে চাপ দাও — লগইন মনে থাকবে। বটে ঢুকতে লগইন বাধ্যতামূলক নয়, শুধু ফলো গেট পার হলেই হবে।",
+              "ফর্ম শেষ হলে নিচের \"✅ ফর্ম শেষ করেছি — লগইন যাচাই করো\" বাটনে চাপ দাও — লগইন মনে থাকবে। বটে ঢুকতে লগইন লাগে না — Start চাপলেই ঢোকা যায়।",
               reply_markup=login_keyboard())
 
 
@@ -1165,27 +1185,14 @@ def _remote_login_status(chat):
     except Exception:
         return ("unavailable", "")
 def send_login_first(chat, prefix=""):
-    # Kept for compatibility: entry no longer asks for login.
-    send_text(chat, prefix +
-        "🔐 আসসালামু আলাইকুম! আমি Mahadi Ai।\n"
-        "✅ বটে ঢুকতে লগইন লাগবে না।\n"
-        "⛔ শুধু নিচের চারটি পেজ/চ্যানেল ফলো বা সাবস্ক্রাইব করো, তারপর \"✅ আমি ফলো করেছি\" বাটনে চাপ দাও 👇")
-    return send_follow(chat)
+    # Entry is only the start screen now (Mahadi 29 Dec 2026).
+    return send_start_screen(chat, prefix)
 def login_gate(chat):
-    # Removed by Mahadi (28 Dec 2026): login is NOT required to
-    # enter the bot. Follow gate (gate()) is the only entry gate.
+    # No login gate, no follow gate: Start press enters directly.
     return False
 def after_login(chat, email=""):
     remember_login(chat, email)
-    if chat in confirmed_users or not feature_on("follow_gate"):
-        send_text(chat, "✅ লগইন হয়ে গেছে — মনে রাখা হলো, বারবার লগইন চাইবে না। 🎉\n"
-                        "এখন বট ব্যবহার করতে পারবে। কথা বলো, প্রশ্ন করো!", menu=True)
-        send_open_app(chat)
-    else:
-        send_text(chat, "✅ লগইন হয়ে গেছে — মনে রাখা হলো, বারবার লগইন চাইবে না। 🎉\n"
-                        "এবার শেষ ধাপ: নিচের চারটি পেজ/চ্যানেল ফলো বা সাবস্ক্রাইব করো, "
-                        "তারপর \"✅ আমি ফলো করেছি\" বাটনে চাপ দাও 👇")
-        send_follow(chat)
+    handle_start_enter(chat)
 def handle_login_verify(chat):
     if is_logged_in(chat):
         after_login(chat, (_logged_in_load().get(str(chat)) or {}).get("email", ""))
@@ -1242,10 +1249,9 @@ def admin_text(chat):
       "➕ নতুন কমান্ড: /addcmd নাম | উত্তর\n⚙️ /features  🧩 /cmds  🔧 /settings\n📢 /broadcast মেসেজ\n"
       "🌐 Web admin page private/password-protected (localhost) — password Bertie দেবে, কাউকে দিও না।")
 def gate(chat):
-    if chat in confirmed_users or not feature_on("follow_gate"): return False
-    send_text(chat,"⛔ বট ব্যবহারের আগে নিচের চারটি পেজ/চ্যানেল ফলো বা সাবস্ক্রাইব করতে হবে।\nফলো করে নিচের \"✅ আমি ফলো করেছি\" বাটনে চাপ দাও, তারপর বটে ঢুকতে পারবে। 👇")
-    send_follow(chat)
-    return True
+    # Mahadi (29 Dec 2026): nothing blocks entry — channel links are
+    # shown on the start screen, pressing Start enters directly.
+    return False
 
 MINIAPP_URL_FILE=os.path.join(BASE,"miniapp_url.txt")
 def miniapp_url():
@@ -4430,12 +4436,11 @@ def _looks_nid_request(text):
 
 PRIVACY_TEXT = (
     "🛡️ Privacy Policy — Mahadi Ai\n"
-    "শেষ আপডেট: ২৮ ডিসেম্বর ২০২৬\n\n"
-    "১) যা নেওয়া হয়: তোমার Gmail/ইমেইল, রেফার কোড (দিলে), পাসওয়ার্ডের হ্যাশ "
-    "(আসল পাসওয়ার্ড রাখা হয় না), OTP-র হ্যাশ (১০ মিনিট মেয়াদ), Telegram ID/নাম/username, "
-    "লগইন/ফলো অবস্থা, রেফারেল, প্রোমো আর ক্রেডিট/টোকেন ব্যালেন্স। তুমি যে লেখা, ছবি, "
-    "ভয়েস বা ফাইল পাঠাও তা শুধু ওই ফিচারের কাজে ব্যবহার হয়। অ্যাপ তোমার ফোনের "
-    "localStorage-এ সেশন আর পয়েন্ট মনে রাখে।\n\n"
+    "শেষ আপডেট: ২৯ ডিসেম্বর ২০২৬\n\n"
+    "১) যা নেওয়া হয়: বটে ঢুকতে লগইন লাগে না — Start চাপলেই ঢোকা যায়। "
+    "Telegram ID/নাম/username, Start অবস্থা, রেফারেল, প্রোমো আর ক্রেডিট/টোকেন ব্যালেন্স। "
+    "তুমি যে লেখা, ছবি, ভয়েস বা ফাইল পাঠাও তা শুধু ওই ফিচারের কাজে ব্যবহার হয়। "
+    "অ্যাপ তোমার ফোনের localStorage-এ Start অবস্থা আর পয়েন্ট মনে রাখে।\n\n"
     "২) যা কখনো নেওয়া হয় না: NID নম্বর, জন্ম নিবন্ধন নম্বর, ব্যাংক/কার্ডের তথ্য — "
     "এগুলো বটে দেবে না। ছবি থেকে মুখ চিনে কারো অ্যাকাউন্ট খোঁজা হয় না। "
     "তোমার তথ্য কারো কাছে বিক্রি করা হয় না।\n\n"
@@ -4444,8 +4449,8 @@ PRIVACY_TEXT = (
     "Temp Mail-এ Guerrilla Mail-এর অস্থায়ী ইমেইল হয় (প্রায় ১ ঘণ্টায় মুছে যায়)। "
     "অ্যাপ GitHub Pages / Render-এ হোস্ট করা। গোপন তথ্য প্রম্পটে দিও না।\n\n"
     "৪) টোকেন/ক্রেডিট শুধু বটের মজার হিসাব — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
-    "৫) তোমার নিয়ন্ত্রণ: /reset দিলে চ্যাটের কথা ভুলে যাওয়া হয়; অ্যাপে লগআউট করলে "
-    "ডিভাইসের সেশন মুছে যায়; অ্যাকাউন্ট মুছতে চাইলে চ্যানেলে জানাও: https://t.me/mahadiai001\n"
+    "৫) তোমার নিয়ন্ত্রণ: /reset দিলে চ্যাটের কথা ভুলে যাওয়া হয়; "
+    "তথ্য মুছতে চাইলে চ্যানেলে জানাও: https://t.me/mahadiai001\n"
     "⚠️ পাসওয়ার্ড আর OTP কাউকে দেবে না, চ্যাটেও পাঠাবে না।\n\n"
     "৬) কম বয়সী হলে অভিভাবকের অনুমতি নিয়ে ব্যবহার করো।\n"
     "৭) নীতিতে বদল এলে অ্যাপের Privacy Policy পেজে আপডেট হবে। "
@@ -4465,7 +4470,7 @@ HELP = ("🤖 আমি Mahadi Ai — তোমার AI এজেন্ট\n�
  "🔎 /deepsearch বিষয় — গভীর অনুসন্ধান (সারাংশ + সোর্স লিংক)\n👤 /social নাম বা username — Facebook/Instagram/TikTok/YouTube-এ নাম দিয়ে সার্চের লিংক (ছবি থেকে মানুষ চেনা হয় না)\n✨ /prompt বিষয় — সুন্দর Prompt বানাও (বাংলা/English/যেকোনো ভাষা, ছবি/ভিডিও/গল্প/যেকোনো কমান্ডের জন্য)\n🔑 /keyword বিষয় — YouTube Keyword (কপি + .txt ডাউনলোড)\n💻 /code কী বানাবে — Gemini দিয়ে Code (কপি + .txt ডাউনলোড)\n📖 /story বিষয় — ছোট গল্প (কপি + .txt ডাউনলোড)\n📚 /study বিষয় — পড়া বুঝিয়ে দেবো\n❓ /quiz বিষয় — কুইজ\n"
  "🌦 /weather শহর — আবহাওয়া\n🕌 /prayer শহর — নামাজের সময়\n⏰ /remind 5 কাজ — রিমাইন্ডার\n"
  "🧮 /calc 25*4+10 — হিসাব\n🔳 /qr লেখা/লিংক — QR কোড (গ্যালারির ছবি/ভিডিও পাঠালেও QR হবে, ক্যাপশনে লিংক দাও)\n📧 /tempmail — অস্থায়ী ইমেইল বানাও\n📥 /inbox — ইমেইল/OTP দেখো\n🎙 ভয়েস মেসেজ পাঠাও — লেখায় বদলে দেবো\n"
- "🔐 /login — লগইন ফর্ম (ঐচ্ছিক, বটে ঢুকতে লাগবে না; Email+Password+OTP, ফ্রি; পাসওয়ার্ড চ্যাটে নয়, Mini App ফর্মে)\n🆕 /signup — সাইন আপ ফর্ম (Email+Password+রেফার কোড; সঠিক রেফার কোডে একবার ১,০০০ টোকেন ফ্রি — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড Telegram চ্যানেলে রয়েছে, বটে দেওয়া হয় না; চ্যানেল ফলো/জয়েন করে ঢুকে (https://t.me/mahadiai001) পোস্ট থেকে কোড কপি করে এখানে বসাও (একবারই, মজার টোকেন — টাকা নয়)\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
+ "▶️ /start — শুরু করো (লগইন লাগবে না; চ্যানেলে জয়েন হলেই ৫,০০০ টোকেন ফ্রি, একবারই — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড Telegram চ্যানেলে রয়েছে, বটে দেওয়া হয় না; চ্যানেল ফলো/জয়েন করে ঢুকে (https://t.me/mahadiai001) পোস্ট থেকে কোড কপি করে এখানে বসাও (একবারই, মজার টোকেন — টাকা নয়)\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
 
 # ---------- Click-feature -> prompt runs it (no command needed again) ----------
 ACTION_INFO = {
@@ -5436,11 +5441,17 @@ def handle(msg):
         if isinstance(_d, dict) and _d.get("type") == "auth_done":
             after_login(chat, _d.get("email", ""))
             return
-    # Entry: NO login gate. Only the follow gate blocks features.
-    _pre_follow_ok = (text.startswith(("/start", "/follow", "/login", "/signup",
-                                       "/register", "/signin", "/otp", "/privacy"))
-                      or chat in pending_login)
-    if not _pre_follow_ok and gate(chat):
+    # Entry (Mahadi 29 Dec 2026): only the start screen — links
+    # above, Start button below, press enters directly. No login
+    # page, no follow block. A brand-new user's first ordinary
+    # message shows the start screen once; /login etc. still work
+    # if typed, but are never shown/promoted.
+    _entered = chat in confirmed_users or is_admin(chat)
+    _pre_start_ok = (text.startswith(("/start", "/follow", "/login", "/signup",
+                                      "/register", "/signin", "/otp", "/privacy"))
+                     or chat in pending_login)
+    if not _entered and not _pre_start_ok:
+        send_start_screen(chat)
         return
     _custom=custom_command(text) if text.startswith("/") else None
     if _custom is not None:
@@ -5459,16 +5470,8 @@ def handle(msg):
                     nm=" ".join(x for x in [u.get("first_name"),u.get("last_name")] if x) or "একজন নতুন বন্ধু"
                     try: send_text(referrer, f"🎉 অভিনন্দন! {nm} তোমার রেফারেল লিংক দিয়ে Mahadi Ai বটে যোগ দিয়েছে।\n👥 তোমার মোট রেফারেল: {ref_count(referrer)} জন\nনিজের লিংক দেখতে /ref দাও।")
                     except Exception: pass
-            if chat in confirmed_users:
-                welcome=("🎉 স্বাগতম! তুমি বন্ধুর আমন্ত্রণে Mahadi Ai-তে এসেছো।\n🎉 রেফার কোডের জন্য +১,০০০ টোকেন ফ্রি পেয়েছো (মজার টোকেন — টাকা নয়)।\n" if referred else "")
-                send_text(chat, welcome+(load_settings().get("welcome_text") or "আসসালামু আলাইকুম! 👋 আমি Mahadi Ai, তোমার আধুনিক AI এজেন্ট।")+"\nকথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো। ছবি-ভিডিওও বানাতে পারি।\n👥 বন্ধুদের ডাকতে তোমার নিজের রেফারেল লিংক পেতে /ref দাও।", menu=True)
-
-
-                send_open_app(chat)
-            else:
-                welcome=("🎉 স্বাগতম! তুমি বন্ধুর আমন্ত্রণে Mahadi Ai-তে এসেছো। অনেক ধন্যবাদ! ❤️\n🎉 রেফার কোডের জন্য +১,০০০ টোকেন ফ্রি পেয়েছো (মজার টোকেন — টাকা নয়)।\n" if referred else "")
-                send_text(chat, welcome+"আসসালামু আলাইকুম! 👋 আমি Mahadi Ai।\n⛔ বটে ঢোকার আগে নিচের চারটি পেজ/চ্যানেল ফলো বা সাবস্ক্রাইব করো, তারপর \"✅ আমি ফলো করেছি\" বাটনে চাপ দাও 👇")
-                send_follow(chat)
+            prefix=("🎉 স্বাগতম! তুমি বন্ধুর আমন্ত্রণে Mahadi Ai-তে এসেছো। অনেক ধন্যবাদ! ❤️\n🎉 রেফার কোডের জন্য +১,০০০ টোকেন ফ্রি পেয়েছো (মজার টোকেন — টাকা নয়)।\n" if referred else "")
+            send_start_screen(chat, prefix)
         elif text.startswith("/follow"):
             send_follow(chat)
         elif text.startswith(("/ref", "/referral", "/invite")) and not feature_on("ref"): send_text(chat,"❌ এই ফিচারটা এখন বন্ধ আছে।")
@@ -5898,14 +5901,15 @@ def handle_callback(cb):
                          if mode == "signup" else
                          "🔐 লগইন: তোমার Gmail/ইমেইলটা লেখো — যেমন: name@gmail.com\n⚠️ পাসওয়ার্ড এই চ্যাটে পাঠাবে না — পাসওয়ার্ড শুধু Mini App ফর্মে বসাবে, OTP এখানে আসবে।"))
         return
-    if data == "follow_done":
-        confirmed_users.add(chat); save_confirmed()
-        send_text(chat, "🎉 ধন্যবাদ! ফলো করার জন্য অনেক ভালোবাসা ❤️\nএখন বট ব্যবহার করতে পারবে। কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো।", menu=True)
-        send_open_app(chat); return
+    if data in ("start_enter", "follow_done"):
+        handle_start_enter(chat); return
     if data == "follow":
-        send_follow(chat); return
-    if gate(chat):
-        return
+        send_start_screen(chat); return
+    if data == "privacy":
+        send_text(chat, PRIVACY_TEXT, menu=True); return
+    if chat not in confirmed_users and not is_admin(chat) and not data.startswith("adm:"):
+        # Old menu buttons before pressing Start: show start screen.
+        send_start_screen(chat); return
     if data.startswith("imgmodel:"):
         set_image_pref(chat, "nanobanana")
         send_text(chat, "✅ ছবির মডেল শুধু 🍌 Nano Banana — অন্য মডেল সরিয়ে দেওয়া হয়েছে।\n"
@@ -6073,7 +6077,7 @@ def setup_bot_profile():
             ("deepsearch", "Deep Search — গভীর অনুসন্ধান"), ("social", "নাম/Username সার্চ (ছবি থেকে নয়)"), ("hashtag", "হ্যাশট্যাগ (কপি+ডাউনলোড)"), ("keyword", "Keyword (কপি+ডাউনলোড)"), ("code", "Code (কপি+ডাউনলোড)"), ("prompt", "Prompt Maker — সুন্দর prompt বানাও"), ("story", "গল্প (কপি+ডাউনলোড)"), ("study", "পড়া বোঝাও"), ("quiz", "কুইজ"),
             ("cartoon", "2D কার্টুন ভিডিও (voice+skill ফাইল)"), ("skills", "আমার custom skills তালিকা"), ("gemini", "Gemini ব্রেইনে উত্তর (সব ভাষা)"), ("music", "গান বানাও (Lyria/লোকাল সুর)"), ("assets", "Assets — পয়েন্ট/রেফারেল/NFT"), ("tasks", "Task options মেনু"), ("nft", "Binance NFT প্যাকেজ+গাইড"),
             ("weather", "আবহাওয়া"), ("prayer", "নামাজের সময়"), ("remind", "রিমাইন্ডার"),
-            ("calc", "ক্যালকুলেটর"), ("qr", "QR কোড"), ("tempmail", "Temp Mail বানাও"), ("inbox", "মেইল/OTP দেখো"), ("ref", "রেফারেল লিংক"), ("promo", "Telegram চ্যানেল ফলো করে প্রোমো কোড কপি করে এখানে বসাও"), ("points", "আমার পয়েন্ট ব্যালেন্স"), ("login", "লগইন ফর্ম (ঐচ্ছিক) Email+Password+OTP (ফ্রি)"), ("signup", "সাইন আপ ফর্ম Email+Password+রেফার কোড"), ("nid", "অফিসিয়াল NID গাইড (লিংক+ধাপ)"), ("follow", "ফলো / সাবস্ক্রাইব"), ("privacy", "Privacy Policy"), ("reset", "কথা ভুলে যাও"), ("help", "সাহায্য")]]
+            ("calc", "ক্যালকুলেটর"), ("qr", "QR কোড"), ("tempmail", "Temp Mail বানাও"), ("inbox", "মেইল/OTP দেখো"), ("ref", "রেফারেল লিংক"), ("promo", "Telegram চ্যানেল ফলো করে প্রোমো কোড কপি করে এখানে বসাও"), ("points", "আমার পয়েন্ট ব্যালেন্স"), ("nid", "অফিসিয়াল NID গাইড (লিংক+ধাপ)"), ("follow", "ফলো / সাবস্ক্রাইব"), ("privacy", "Privacy Policy"), ("reset", "কথা ভুলে যাও"), ("help", "সাহায্য")]]
         api("setMyCommands", {"commands": json.dumps(cmds)})
         u=miniapp_url()
         if u:
