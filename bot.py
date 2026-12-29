@@ -283,6 +283,7 @@ START_KEYBOARD={"inline_keyboard":[
 FOLLOW_KEYBOARD=START_KEYBOARD
 START_TEXT=("আসসালামু আলাইকুম! 👋 আমি Mahadi Ai।\n\n"
  "📢 আমাদের Telegram চ্যানেলে জয়েন করো — চ্যানেলের ভিতরে একটা কোড দেওয়া আছে। সেই কোডটা বটের প্রোমো কোড সেকশনে পেস্ট করলেই ৫,০০০ কয়েন ফ্রি পাবে!\n"
+ "🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000\n"
  "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের ভিতরের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
  "উপরে আমাদের চ্যানেল/পেজের লিংক রইল।\n"
  "👇 নিচের Start বাটনে চাপ দিলেই সরাসরি বটে ঢুকবে।")
@@ -435,24 +436,21 @@ def send_ref(chat):
 # ---------- Promo code + fun points (not money/crypto) ----------
 POINTS_FILE=os.path.join(DATA_DIR,"points.json")
 # sha256(normalised code) -> {amount, expires (Dhaka date, inclusive),
-# limit (max users)}. Codes are stored HASHED only: this file goes to a
-# PUBLIC GitHub repo for Render, and the promo code itself must live
-# only in the Telegram channel post, never in bot/app/source display.
+# limit (max users)}. Redeem checks stay HASHED. Mahadi (29 Dec 2026,
+# reversing the 28 Dec channel-only rule): the posted promo code is
+# also shown inside the bot/app promo section, tap-to-copy.
 # Channel promo = 5,000 free fun coins (Mahadi 29 Dec 2026), valid until 28 Jan 2027,
 # first 100 users only (Mahadi, 28 Dec 2026).
 PROMO_CODE_HASHES={"bb39abf019126dc0c1cb1c166126bd123c8fce0bb9cea33a41e12c36bf9470fa": {"amount": 5000},
              "5c064d88656a9a32190a655645bbf66312eb8cc42886f9a19a425f8cb7bb1efd": {"amount": 5000, "expires": "2027-01-28", "limit": 100}}
-# Mahadi (28 Dec 2026): the promo code itself is ONLY in the Telegram
-# channel post. The bot must never display/copy the code; above the
-# promo option it tells everyone to enter the channel, copy the code
-# from there, then come back and paste it here.
+PROMO_POSTED_CODE="MAHADI5000"
 PROMO_CHANNEL_TEXT=(
- "📢 প্রোমো কোড Telegram চ্যানেলে রয়েছে — বটের ভিতরে দেওয়া হয় না।\n"
- "❤️ প্রথমে আমাদের Telegram চ্যানেল ফলো/জয়েন করো: "+TELEGRAM_URL+"\n"
- "🎟️ চ্যানেলের পোস্ট থেকে প্রোমো কোডটা কপি করো, তারপর এখানে এসে কোডটা বসিয়ে পাঠাও।\n"
- "📌 সঠিক কোড বসালেই ৫,০০০ কয়েন ফ্রি পাবে (একবারই)। এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
+ "🎟️ প্রোমো কোড: <code>MAHADI5000</code> — কোডটা কপি করে এখানেই পেস্ট করে পাঠাও, ৫,০০০ কয়েন ফ্রি পাবে (একবারই)!\n"
+ "📢 আমাদের Telegram চ্যানেলেও একটা কোড দেওয়া আছে — চ্যানেল জয়েন করে সেই কোডটাও এখানে বসাতে পারো: "+TELEGRAM_URL+"\n"
+ "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
 PROMO_CHANNEL_KEYBOARD={"inline_keyboard":[
- [{"text":"📢 Telegram চ্যানেলে যাও — কোড কপি করো","url":TELEGRAM_URL}],
+ [{"text":"📋 প্রোমো কোড কপি করো","copy_text":{"text":PROMO_POSTED_CODE}}],
+ [{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
  [{"text":"💬 AI চ্যাট","callback_data":"chat"},
   {"text":"🌐 সব ফিচার","callback_data":"menu"},
   {"text":"❌ বাতিল","callback_data":"act:cancel"}]]}
@@ -520,8 +518,8 @@ def redeem_promo(chat, code):
     return ("ok",amt,feature_balance(chat))
 def send_points(chat):
     bal=feature_balance(chat)
-    send_text(chat, f"🪙 তোমার টোকেন/ক্রেডিট ব্যালেন্স: {bal}\n\n🧩 এই টোকেন দিয়েই ফিচার চলবে — ছবি ১০, কার্টুন ২০, চ্যাট ১ টোকেন করে কাটবে।\n⭐ এটা শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n🎟️ প্রোমো কোড বটে দেওয়া হয় না — Telegram চ্যানেলে ঢুকে পোস্ট থেকে কোড কপি করে এখানে বসাও: "+TELEGRAM_URL,
-              reply_markup={"inline_keyboard":[[{"text":"📢 Telegram চ্যানেলে যাও — কোড কপি করো","url":TELEGRAM_URL}],[{"text":"🎟️ প্রোমো কোড এখানে বসাও","callback_data":"promo"}],
+    send_text(chat, f"🪙 তোমার টোকেন/ক্রেডিট ব্যালেন্স: {bal}\n\n🧩 এই টোকেন দিয়েই ফিচার চলবে — ছবি ১০, কার্টুন ২০, চ্যাট ১ টোকেন করে কাটবে।\n⭐ এটা শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000 — প্রোমো কোড সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি (একবারই)। চ্যানেলেও কোড আছে: "+TELEGRAM_URL,
+              reply_markup={"inline_keyboard":[[{"text":"📋 প্রোমো কোড কপি করো","copy_text":{"text":PROMO_POSTED_CODE}}],[{"text":"🎟️ প্রোমো কোড এখানে বসাও","callback_data":"promo"}],[{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
                                                 [{"text":"💬 AI চ্যাট","callback_data":"chat"},{"text":"🌐 সব ফিচার","callback_data":"menu"}]]})
 def send_promo_result(chat, code):
     status,amt,bal=redeem_promo(chat,code)
@@ -536,7 +534,7 @@ def send_promo_result(chat, code):
     elif status=="limit":
         send_text(chat, "😔 দুঃখিত! এই প্রোমো কোডের সীমা (প্রথম ১০০ জন) শেষ হয়ে গেছে।\n📢 নতুন কোডের জন্য আমাদের Telegram চ্যানেল ফলো করো: https://t.me/mahadiai001")
     else:
-        send_text(chat, "❌ এই প্রোমো কোডটা ঠিক নয়।\n📢 Telegram চ্যানেলে ঢুকে পোস্ট থেকে কোডটা ঠিকমতো কপি করে এখানে বসাও: "+TELEGRAM_URL, reply_markup=PROMO_CHANNEL_KEYBOARD)
+        send_text(chat, "❌ এই প্রোমো কোডটা ঠিক নয়।\n🎟️ বটের প্রোমো কোড: MAHADI5000 — ঠিকমতো কপি করে এখানে বসাও। চ্যানেলেও কোড আছে: "+TELEGRAM_URL, reply_markup=PROMO_CHANNEL_KEYBOARD)
     return status
 
 # ---------- Flow Video credits (50 free, not money/crypto) ----------
@@ -4467,7 +4465,7 @@ HELP = ("🤖 আমি Mahadi Ai — তোমার AI এজেন্ট\n�
  "🔎 /deepsearch বিষয় — গভীর অনুসন্ধান (সারাংশ + সোর্স লিংক)\n👤 /social নাম বা username — Facebook/Instagram/TikTok/YouTube-এ নাম দিয়ে সার্চের লিংক (ছবি থেকে মানুষ চেনা হয় না)\n✨ /prompt বিষয় — সুন্দর Prompt বানাও (বাংলা/English/যেকোনো ভাষা, ছবি/ভিডিও/গল্প/যেকোনো কমান্ডের জন্য)\n🔑 /keyword বিষয় — YouTube Keyword (কপি + .txt ডাউনলোড)\n💻 /code কী বানাবে — Gemini দিয়ে Code (কপি + .txt ডাউনলোড)\n📖 /story বিষয় — ছোট গল্প (কপি + .txt ডাউনলোড)\n📚 /study বিষয় — পড়া বুঝিয়ে দেবো\n❓ /quiz বিষয় — কুইজ\n"
  "🌦 /weather শহর — আবহাওয়া\n🕌 /prayer শহর — নামাজের সময়\n⏰ /remind 5 কাজ — রিমাইন্ডার\n"
  "🧮 /calc 25*4+10 — হিসাব\n🔳 /qr লেখা/লিংক — QR কোড (গ্যালারির ছবি/ভিডিও পাঠালেও QR হবে, ক্যাপশনে লিংক দাও)\n📧 /tempmail — অস্থায়ী ইমেইল বানাও\n📥 /inbox — ইমেইল/OTP দেখো\n🎙 ভয়েস মেসেজ পাঠাও — লেখায় বদলে দেবো\n"
- "▶️ /start — শুরু করো (লগইন লাগবে না; চ্যানেলের কোড প্রোমো সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি, একবারই — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড Telegram চ্যানেলে রয়েছে, বটে দেওয়া হয় না; চ্যানেল ফলো/জয়েন করে ঢুকে (https://t.me/mahadiai001) পোস্ট থেকে কোড কপি করে এখানে বসাও (একবারই, মজার টোকেন — টাকা নয়)\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
+ "▶️ /start — শুরু করো (লগইন লাগবে না; চ্যানেলের কোড প্রোমো সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি, একবারই — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড বটের ভিতরেই দেওয়া আছে: MAHADI5000, বসালেই ৫,০০০ কয়েন ফ্রি (একবারই, মজার টোকেন — টাকা নয়); চ্যানেলেও (https://t.me/mahadiai001) কোড আছে\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
 
 # ---------- Click-feature -> prompt runs it (no command needed again) ----------
 ACTION_INFO = {
@@ -4496,7 +4494,7 @@ ACTION_INFO = {
  "deepsearch": ("🔎 Deep Search", "যে বিষয়ে গভীরভাবে জানতে চাও লেখো — যেমন: বাংলাদেশের ইতিহাস / AI কীভাবে কাজ করে"),
  "clip": ("✂️ ভিডিও এডিট/ক্লিপ", "নিজের ভিডিও পাঠাও ক্যাপশনে সময়সহ — যেমন: 0:10-0:25 (চাইলে লেখো 9:16, mute, speed 1.5)। অথবা নিজের/অনুমতি থাকা YouTube লিংক + সময় পাঠাও — যেমন: https://youtu.be/xxxx 0:10-0:25। কোনো ওয়াটারমার্ক যোগ হবে না। ⚠️ অন্যের কপিরাইট ভিডিও ক্লিপ করা যাবে না।"),
  "socialsearch": ("👤 নাম/Username সার্চ", "নাম বা username লেখো — যেমন: Mahadi Khan / @username। ⚠️ ছবি থেকে মানুষ চেনা বা কারো অ্যাকাউন্ট বের করা হয় না; শুধু নাম দিয়ে সার্চ করার লিংক দেবো।"),
- "promo": ("🎟️ প্রোমো কোড", PROMO_CHANNEL_TEXT+"\n\n👇 এখন চ্যানেল থেকে কপি করা কোডটা নিচে বসিয়ে পাঠাও:"),
+ "promo": ("🎟️ প্রোমো কোড", PROMO_CHANNEL_TEXT+"\n\n👇 কোডটা কপি করে নিচে পেস্ট করে পাঠাও:"),
  "music": ("🎵 গান বানাও", "গানের বর্ণনা লেখো — যেমন: শান্ত লোফি পিয়ানো / বৃষ্টির দিনের সুর / happy folk tune"),
  "broadcast": ("📢 Broadcast", "সবার কাছে পাঠানোর মেসেজটা লেখো"),
  "cartoon": ("🎨 2D কার্টুন ভিডিও", "১) 🎙 তোমার ভয়েস/অডিও পাঠাও  ২) 🧩 skill ফাইল পাঠাও (.md/.txt/.zip) — দুটো পেলেই আমি নিজে 2D অ্যানিমেশন কার্টুন ভিডিও বানিয়ে দেবো (চরিত্র নড়বে, মুখ ভয়েসের সাথে নড়বে, বাংলা ক্যাপশন থাকবে)।\nশুধু ভয়েস দিলেও হবে — তখন বাটনে চাপ দিলেই ডিফল্ট স্টাইলে বানাবো। স্ক্রিপ্ট/টাইটেল লিখে পাঠালেও নেবো।"),
@@ -4555,10 +4553,9 @@ def set_pending(chat, action, announce=True):
     if announce:
         label, hint = ACTION_INFO[action]
         if action == "promo":
-            # Channel instruction sits ABOVE the promo-code option/input;
-            # the code itself is never shown in the bot.
-            send_text(chat, PROMO_CHANNEL_TEXT+"\n\n🎟️ প্রোমো কোড বসানোর জায়গা 👇\nচ্যানেল থেকে কপি করা কোডটা এখন এখানে বসিয়ে পাঠাও:",
-                      reply_markup=action_keyboard(action))
+            # Posted code shown tap-to-copy (Mahadi 29 Dec 2026).
+            send_text(chat, PROMO_CHANNEL_TEXT+"\n\n🎟️ প্রোমো কোড বসানোর জায়গা 👇\nকোডটা কপি করে এখন এখানে পেস্ট করে পাঠাও:",
+                      reply_markup=action_keyboard(action), parse_mode="HTML")
         else:
             send_text(chat, f"{label} চালু ✅  ({credit_cost_label(action)} • ব্যালেন্স {_bn_num(feature_balance(chat))})\nএখন শুধু প্রম্পট লেখো, সাথে সাথে কাজ শুরু করবো — আর কমান্ড লাগবে না।\n{hint}",
                       reply_markup=action_keyboard(action))
@@ -4960,7 +4957,7 @@ def send_assets(chat):
             "(মজার পয়েন্ট — টাকা/ক্রিপ্টো নয়, তোলা যাবে না)\n"
             f"🧩 ফিচার ক্রেডিট: {feature_balance(chat)}  •  🎬 Flow ক্রেডিট: {flow_balance(chat)}\n"
             f"👥 রেফারেল: {ref_count(chat)} জন\n"
-            "🎟️ প্রোমো কোড বটে দেওয়া হয় না — Telegram চ্যানেলে ঢুকে পোস্ট থেকে কোড কপি করে /promo-তে বসাও: "+TELEGRAM_URL+"\n"
+            "🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000 — /promo-তে বসালেই ৫,০০০ কয়েন ফ্রি (একবারই)। চ্যানেলেও কোড আছে: "+TELEGRAM_URL+"\n"
             "🖼 ছবি: /image বর্ণনা (শুধু Nano Banana, মুখ বদলাবে না)\n"
             "🎵 গান: /music বর্ণনা (Gemini Lyria → লোকাল সুর)\n"
             "🖼️ Binance NFT: /nft — mint প্যাকেজ + গাইড ডাউনলোড\n\n"
@@ -6074,7 +6071,7 @@ def setup_bot_profile():
             ("deepsearch", "Deep Search — গভীর অনুসন্ধান"), ("social", "নাম/Username সার্চ (ছবি থেকে নয়)"), ("hashtag", "হ্যাশট্যাগ (কপি+ডাউনলোড)"), ("keyword", "Keyword (কপি+ডাউনলোড)"), ("code", "Code (কপি+ডাউনলোড)"), ("prompt", "Prompt Maker — সুন্দর prompt বানাও"), ("story", "গল্প (কপি+ডাউনলোড)"), ("study", "পড়া বোঝাও"), ("quiz", "কুইজ"),
             ("cartoon", "2D কার্টুন ভিডিও (voice+skill ফাইল)"), ("skills", "আমার custom skills তালিকা"), ("gemini", "Gemini ব্রেইনে উত্তর (সব ভাষা)"), ("music", "গান বানাও (Lyria/লোকাল সুর)"), ("assets", "Assets — পয়েন্ট/রেফারেল/NFT"), ("tasks", "Task options মেনু"), ("nft", "Binance NFT প্যাকেজ+গাইড"),
             ("weather", "আবহাওয়া"), ("prayer", "নামাজের সময়"), ("remind", "রিমাইন্ডার"),
-            ("calc", "ক্যালকুলেটর"), ("qr", "QR কোড"), ("tempmail", "Temp Mail বানাও"), ("inbox", "মেইল/OTP দেখো"), ("ref", "রেফারেল লিংক"), ("promo", "Telegram চ্যানেল ফলো করে প্রোমো কোড কপি করে এখানে বসাও"), ("points", "আমার পয়েন্ট ব্যালেন্স"), ("nid", "অফিসিয়াল NID গাইড (লিংক+ধাপ)"), ("follow", "ফলো / সাবস্ক্রাইব"), ("privacy", "Privacy Policy"), ("reset", "কথা ভুলে যাও"), ("help", "সাহায্য")]]
+            ("calc", "ক্যালকুলেটর"), ("qr", "QR কোড"), ("tempmail", "Temp Mail বানাও"), ("inbox", "মেইল/OTP দেখো"), ("ref", "রেফারেল লিংক"), ("promo", "প্রোমো কোড MAHADI5000 বসালেই ৫,০০০ কয়েন ফ্রি"), ("points", "আমার পয়েন্ট ব্যালেন্স"), ("nid", "অফিসিয়াল NID গাইড (লিংক+ধাপ)"), ("follow", "ফলো / সাবস্ক্রাইব"), ("privacy", "Privacy Policy"), ("reset", "কথা ভুলে যাও"), ("help", "সাহায্য")]]
         api("setMyCommands", {"commands": json.dumps(cmds)})
         u=miniapp_url()
         if u:
