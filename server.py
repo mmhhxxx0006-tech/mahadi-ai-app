@@ -15,6 +15,12 @@ Email + Password + OTP auth API the login panel already calls:
     POST /api/image              {prompt, image_base64?, mime?}
         Nano Banana (gemini-2.5-flash-image) INSIDE the app; key from
         GEMINI_API_KEY env only, never sent to the browser. 7/day/IP.
+    POST /api/video              {mode: flow|vids, prompt, duration,
+        ratio, scenes, voice, music, text, image_base64?} -> job+ETA
+    GET  /api/video/<id>         status + ETA/remaining + engine
+    GET  /api/video/<id>/file    finished MP4 (player + download)
+        Flow/Vids INSIDE the app reusing bot.py Omni + fallbacks.
+        Flow 5/day/IP, Vids 20/day/IP. Jobs in /tmp (lost on restart).
 
 Safety design (same rules as bot.py):
 - Passwords are never stored in plain text: PBKDF2-HMAC-SHA256 + salt.
@@ -603,6 +609,173 @@ def _gemini_image(prompt, image_b64="", mime="image/jpeg"):
     raise ImageGenError("no_image")
 
 
+# ---------- Flow + Vids video INSIDE the app (29 Dec 2026) ----------
+# Mahadi: video must be created inside the app (both Flow and Vids),
+# with how many seconds it will take shown. Async jobs: POST returns
+# job_id + eta_seconds at once; app polls status (remaining estimate)
+# and plays/downloads the MP4 here. Rendering reuses bot.py: Gemini
+# Omni 1.2 Flash first (paid tier; may 429/no balance), honest
+# fallback labelled as such (Flow: Nano Banana + camera movement;
+# Vids: scene cards + voiceover). Keys stay server-side env only.
+VIDEO_MAX_BODY = 8 * 1024 * 1024
+VIDEO_PROMPT_MAX = 2000
+VIDEO_LIMITS = {"flow": 5, "vids": 20}  # per IP per Dhaka day
+VIDEO_JOB_DIR = os.environ.get("VIDEO_JOB_DIR", "/tmp/mahadi-video-jobs")
+VIDEO_JOB_TTL = 2 * 3600
+_video_usage = {}   # (date, ip, mode) -> jobs started
+_video_jobs = {}    # id -> job dict
+_video_lock = threading.Lock()
+
+def _video_eta(mode, duration=10, scenes=6):
+    """Rough render estimate shown BEFORE start and counted down."""
+    if mode == "vids":
+        return int(40 + scenes * 14)          # Omni try + scene render
+    return int(50 + duration * 6)             # Omni try + fallback
+
+def _video_remaining(ip, mode, now=None):
+    with _video_lock:
+        used = _video_usage.get((_dhaka_date(now), ip, mode), 0)
+    return max(0, VIDEO_LIMITS[mode] - used)
+
+def _video_reserve(ip, mode, now=None):
+    key = (_dhaka_date(now), ip, mode)
+    with _video_lock:
+        used = _video_usage.get(key, 0)
+        if used >= VIDEO_LIMITS[mode]:
+            return -1
+        _video_usage[key] = used + 1
+        for k in [k for k in _video_usage if k[0] != key[0]]:
+            del _video_usage[k]
+        return VIDEO_LIMITS[mode] - used - 1
+
+def _video_cleanup(now=None):
+    now = now or time.time()
+    with _video_lock:
+        old = [j for j, job in _video_jobs.items()
+               if now - job.get("created", now) > VIDEO_JOB_TTL]
+        for j in old:
+            job = _video_jobs.pop(j, {})
+            try:
+                if job.get("file"):
+                    os.remove(job["file"])
+            except OSError:
+                pass
+        # hard cap: keep newest 20 jobs
+        while len(_video_jobs) > 20:
+            j = min(_video_jobs, key=lambda x: _video_jobs[x]["created"])
+            job = _video_jobs.pop(j, {})
+            try:
+                if job.get("file"):
+                    os.remove(job["file"])
+            except OSError:
+                pass
+
+def _omni_video(prompt, duration, ratio, image_bytes=None):
+    """Gemini Omni via bot module; bytes or None. Mocked in tests
+    through _render_video_job, never called for real there."""
+    if not _bot or not _bot._gemini_ready("video"):
+        return None
+    images = []
+    if image_bytes:
+        mime = ("image/png" if image_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+                else "image/jpeg")
+        images = [(image_bytes, mime)]
+    try:
+        data, _mime, _iid = _bot._gemini().video(
+            prompt, images=images, video_data=None,
+            task="image_to_video" if images else "text_to_video",
+            duration=duration, aspect_ratio=ratio, resolution="720p",
+            previous_interaction_id=None)
+    except Exception as e:
+        try:
+            _bot._gemini_failed("video", e)
+        except Exception:
+            pass
+        return None
+    return data if data and len(data) > 10000 else None
+
+def _render_flow(job):
+    prompt, duration, ratio = job["prompt"], job["duration"], job["ratio"]
+    image = job.get("image_bytes")
+    full = prompt or "Animate this scene cinematically with natural motion and sound."
+    if image:
+        full += (". Keep every person/character/object exactly the same as in "
+                 "the reference image: same face, identity, clothes and "
+                 "colours; do not change or swap any face.")
+    vid = _omni_video(full, duration, ratio, image)
+    if vid:
+        return vid, "Gemini Omni 1.2 Flash (আসল মোশন, শব্দসহ)"
+    img = image or _bot.image_from_text(prompt, "galada", "nanobanana")
+    if not img:
+        raise RuntimeError("quota")
+    cap = prompt if prompt and re.search(r"[\u0980-\u09FF]", prompt) else None
+    vid = _bot.ken_burns(img, seconds=min(10, duration), caption=cap)
+    return vid, "বিকল্প: Nano Banana ছবি + ক্যামেরা মুভমেন্ট (Omni লিমিট/ব্যালেন্সে ছিল, চরিত্র নড়ে না)"
+
+def _render_vids(job):
+    prompt, scenes_n, ratio = job["prompt"], job["scenes"], job["ratio"]
+    opts = {"voice": job["voice"], "music": job["music"], "text": job["text"]}
+    full = (prompt + ". Cinematic video, natural character motion, rich "
+            "modern look, "
+            + ("clear Bangla dialogue/voiceover, " if opts["voice"] else "no dialogue, ")
+            + ("soft background music, " if opts["music"] else "no background music, ")
+            + "no text overlay, no watermark.")
+    vid = _omni_video(full, 10, ratio)
+    if vid:
+        return vid, "Gemini Omni 1.2 Flash (Veo-স্টাইল আসল মোশন)"
+    scenes = _bot._vids_scenes(prompt, scenes_n)
+    vid, _v, _m = _bot._vids_render(0, prompt, scenes, opts)
+    return vid, "বিকল্প: Vids-স্টাইল সিন কার্ড + ভয়েসওভার (Omni লিমিট/ব্যালেন্সে ছিল, ক্যামেরা মুভমেন্ট)"
+
+def _render_video_job(job):
+    """(mp4_bytes, engine_label). Mocked in tests."""
+    if not _bot:
+        raise RuntimeError("bot_unavailable")
+    return _render_flow(job) if job["mode"] == "flow" else _render_vids(job)
+
+def _run_video_job(job_id):
+    with _video_lock:
+        job = _video_jobs.get(job_id)
+        if not job:
+            return
+        job["status"] = "rendering"
+        job["started"] = time.time()
+    try:
+        vid, engine = _render_video_job(job)
+        if not vid or len(vid) < 10000:
+            raise RuntimeError("empty")
+        os.makedirs(VIDEO_JOB_DIR, exist_ok=True)
+        path = os.path.join(VIDEO_JOB_DIR, job_id + ".mp4")
+        with open(path, "wb") as f:
+            f.write(vid)
+        with _video_lock:
+            job.update(status="done", engine=engine, file=path,
+                       size=len(vid), finished=time.time())
+    except Exception as e:
+        msg = ("⚠️ Gemini-র লিমিট শেষ থাকায় ভিডিও হলো না — একটু পরে আবার চেষ্টা করো।"
+               if str(e) == "quota" else
+               "⚠️ ভিডিও বানানো গেল না — একটু পরে আবার চেষ্টা করো, অথবা বটে বানাও।")
+        with _video_lock:
+            job.update(status="error", error=msg, finished=time.time())
+
+def _video_public(job, now=None):
+    now = now or time.time()
+    eta = job["eta_seconds"]
+    if job["status"] == "done":
+        remaining, progress = 0, 100
+    elif job["status"] == "error":
+        remaining, progress = 0, 100
+    else:
+        elapsed = now - job.get("started", job["created"])
+        remaining = max(5, int(round(eta - elapsed)))
+        progress = max(2, min(95, int(elapsed / max(1, eta) * 100)))
+    return {"ok": True, "job_id": job["id"], "mode": job["mode"],
+            "status": job["status"], "eta_seconds": eta,
+            "remaining_seconds": remaining, "progress": progress,
+            "engine": job.get("engine", ""), "error": job.get("error", ""),
+            "remaining_today": job.get("remaining_today")}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "MahadiAi/1.0"
 
@@ -663,7 +836,10 @@ class Handler(BaseHTTPRequestHandler):
                                     and os.environ.get("TELEGRAM_BOT_TOKEN")),
                 "bot_import_ok": bool(_bot),
                 "image_in_app": bool(os.environ.get("GEMINI_API_KEY")),
+                "video_in_app": bool(_bot),
             })
+        elif path.startswith("/api/video/"):
+            self._api_video_get(path)
         elif path in STATIC_FILES:
             name, ctype = STATIC_FILES[path]
             try:
@@ -766,6 +942,114 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json({"ok": True, "image_base64": out_b64,
                         "mime": out_mime, "remaining": remaining})
 
+    def _api_video_get(self, path):
+        parts = path.strip("/").split("/")
+        job_id = parts[2] if len(parts) >= 3 else ""
+        with _video_lock:
+            job = _video_jobs.get(job_id)
+            snapshot = dict(job) if job else None
+        if not snapshot:
+            self.send_json({"ok": False, "error":
+                            "ভিডিওটা পাওয়া গেল না (সার্ভার restart হলে জব মুছে যায়) — আবার বানাও।"}, 404)
+            return
+        if len(parts) == 4 and parts[3] == "file":
+            if snapshot["status"] != "done" or not snapshot.get("file"):
+                self.send_json({"ok": False, "error": "ভিডিও এখনো তৈরি হয়নি।"}, 409)
+                return
+            try:
+                with open(snapshot["file"], "rb") as f:
+                    data = f.read()
+            except OSError:
+                self.send_json({"ok": False, "error": "ভিডিও ফাইলটা আর নেই — আবার বানাও।"}, 404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition",
+                             f'inline; filename="mahadi-ai-{snapshot["mode"]}-video.mp4"')
+            self.send_header("X-Content-Type-Options", "nosniff")
+            origin = self.headers.get("Origin", "")
+            if origin and origin == CORS_ORIGIN:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+            return
+        self.send_json(_video_public(snapshot))
+
+    def _api_video(self, length):
+        if length < 0 or length > VIDEO_MAX_BODY:
+            self.send_json({"ok": False, "error": "ছবিটা অনেক বড় — ছোট ছবি দাও।"}, 413)
+            return
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError("bad body")
+        except Exception:
+            self.send_json({"ok": False, "error": "bad request"}, 400)
+            return
+        mode = str(body.get("mode", "")).lower()
+        prompt = str(body.get("prompt", "")).strip()
+        if mode not in VIDEO_LIMITS:
+            self.send_json({"ok": False, "error": "mode flow বা vids দাও।"}, 400)
+            return
+        if not prompt:
+            self.send_json({"ok": False, "error": "ভিডিওর বর্ণনা/বিষয় (prompt) লেখো।"}, 400)
+            return
+        if len(prompt) > VIDEO_PROMPT_MAX:
+            self.send_json({"ok": False, "error": "বর্ণনা অনেক লম্বা — ছোট করে লেখো।"}, 400)
+            return
+        try:
+            duration = int(body.get("duration", 10))
+        except Exception:
+            duration = 10
+        duration = duration if duration in (5, 10, 15) else 10
+        ratio = body.get("ratio") if body.get("ratio") in ("9:16", "16:9") else "9:16"
+        try:
+            scenes = max(3, min(8, int(body.get("scenes", 6))))
+        except Exception:
+            scenes = 6
+        image_bytes = None
+        image_b64 = str(body.get("image_base64", "") or "")
+        if image_b64:
+            if len(image_b64) > IMAGE_B64_MAX:
+                self.send_json({"ok": False, "error": "ছবিটা অনেক বড় — ছোট ছবি দাও।"}, 400)
+                return
+            try:
+                image_bytes = base64.b64decode(image_b64, validate=True)
+            except Exception:
+                self.send_json({"ok": False, "error": "ছবিটা পড়া গেল না — আবার দাও।"}, 400)
+                return
+        if not _bot:
+            self.send_json({"ok": False, "error":
+                            "⚠️ ভিডিও সার্ভার এখন তৈরি নয় — বটে বানাও।"}, 503)
+            return
+        ip = self._client_ip()
+        remaining_today = _video_reserve(ip, mode)
+        if remaining_today < 0:
+            limit = VIDEO_LIMITS[mode]
+            self.send_json({"ok": False, "remaining_today": 0, "error":
+                            f"আজকের {mode} ভিডিওর লিমিট শেষ (দিনে {limit}টা)। কাল আবার বানাতে পারবে।"}, 429)
+            return
+        _video_cleanup()
+        job_id = secrets.token_urlsafe(12)
+        job = {"id": job_id, "mode": mode, "prompt": prompt,
+               "duration": duration, "ratio": ratio, "scenes": scenes,
+               "voice": bool(body.get("voice", True)),
+               "music": bool(body.get("music", True)),
+               "text": bool(body.get("text", True)),
+               "image_bytes": image_bytes, "status": "queued",
+               "created": time.time(),
+               "eta_seconds": _video_eta(mode, duration, scenes),
+               "remaining_today": remaining_today, "engine": "", "error": ""}
+        with _video_lock:
+            _video_jobs[job_id] = job
+        threading.Thread(target=_run_video_job, args=(job_id,),
+                         daemon=True).start()
+        self.send_json(_video_public(job), 202)
+
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         try:
@@ -777,6 +1061,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/image":
             self._api_image(length)
+            return
+        if path == "/api/video":
+            self._api_video(length)
             return
         if length < 0 or length > MAX_BODY:
             self.send_json({"ok": False, "error": "request too large"}, 413)

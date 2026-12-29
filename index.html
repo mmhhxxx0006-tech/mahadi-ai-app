@@ -338,7 +338,7 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <p><small>বটেও বানাতে পারো: <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot খোলো</a> — /image বর্ণনা। 📌 ক্রেডিট শুধু বট/অ্যাপের মজার পয়েন্ট — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।</small></p></div></section>
 
 <section id="videoTab" class="tab"><h3>🎬 Flow Video Studio — Gemini Omni Flash</h3><div class="panel">
-<p style="color:var(--mut);margin-top:0">পুরোনো ভিডিও ফিচার সরিয়ে দেওয়া হয়েছে — এখন শুধু <b>Flow Video</b>: Text / Image / Frames / Ingredients-to-Video, Edit, Extend। আসল মডেল <b>Gemini Omni 1.2 Flash</b> (শব্দসহ), বট থেকে চলে।</p>
+<p style="color:var(--mut);margin-top:0">পুরোনো ভিডিও ফিচার সরিয়ে দেওয়া হয়েছে — এখন শুধু <b>Flow Video</b>: Text / Image / Frames / Ingredients-to-Video, Edit, Extend। আসল মডেল <b>Gemini Omni 1.2 Flash</b> (শব্দসহ) — এখন <b>অ্যাপের ভিতরেই</b> ভিডিও তৈরি হয়।</p>
 <p><b>🎟️ Flow Credits: <span id="flowCredits">50</span></b> <small>(৫০ ক্রেডিট/দিন ফ্রি • 720p সেকেন্ডে ৩ • 360p সেকেন্ডে ১)</small>
 <button class="ghost" onclick="claimFlow()">🎁 আজকের ৫০ নাও</button></p>
 <p><select id="flowMode"><option value="text">✍️ Text-to-Video</option><option value="image">🖼 Image-to-Video</option><option value="frames">🎞 Frames (প্রথম+শেষ)</option><option value="ingredients">🧩 Ingredients (রেফারেন্স)</option><option value="edit">✏️ Video Edit</option><option value="extend">➕ Extend</option></select>
@@ -346,22 +346,25 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 <select id="flowAspect"><option value="9:16" selected>9:16</option><option value="16:9">16:9</option></select>
 <select id="flowRes"><option value="360p">360p (1/সে)</option><option value="720p" selected>720p (3/সে)</option><option value="1080p">1080p (6/সে)</option></select></p>
 <textarea id="flowPrompt" rows="3" placeholder="বৃষ্টিতে গ্রামের রাস্তা, cinematic, বাংলায় সংলাপ"></textarea>
-<p style="margin:0"><button class="act" onclick="makeFlowVideo()">🎬 Flow Video বানাও (বটে)</button> <span id="flowStatus" class="spin"></span></p>
-<p><small>🔐 এই static পেজে Gemini key রাখা যায় না, তাই কমান্ড কপি হয়ে বট খুলবে — বটেই আসল ক্রেডিট কাটবে (এখানকার সংখ্যাটা শুধু এই ডিভাইসের হিসাব)। Omni API paid tier-এর: লিমিট শেষ থাকলে বট বিকল্প ভিডিও দিয়ে ক্যাপশনে সৎভাবে লিখবে, ভিডিও না হলে ক্রেডিট ফেরত।</small></p>
+<p><label>🖼 প্রথম ফ্রেমের ছবি (ইচ্ছা হলে): <input type="file" id="flowFile" accept="image/jpeg,image/png,image/webp"></label></p>
+<p><b id="flowEta">⏱ আনুমানিক ১১০ সেকেন্ড লাগবে</b> <small>• আজ বাকি Flow ভিডিও: <span id="flowLeft">৫</span>/৫টা (সার্ভার গোনে)</small></p>
+<p style="margin:0"><button class="act" onclick="makeFlowVideo()">🎬 Flow Video বানাও (অ্যাপেই)</button> <span id="flowStatus" class="spin"></span></p>
+<p><small>🔐 Gemini key সার্ভারেই থাকে, এই পেজে নেই — ভিডিও অ্যাপের ভিতরেই তৈরি হয়ে এখানেই চলবে ও ডাউনলোড হবে। ক্রেডিট এই ডিভাইসের হিসাব। Omni API paid tier-এর: লিমিট শেষ থাকলে বিকল্প ভিডিও (Nano Banana ছবি + ক্যামেরা মুভমেন্ট) দিয়ে সৎভাবে লেখা থাকবে, ভিডিও না হলে ক্রেডিট ফেরত। বটেও পারো: <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot</a></small></p>
 <div id="flowOut"></div>
 <hr><p style="color:var(--mut)">🖼 ছবি থেকে ব্রাউজারেই Flow-স্টাইল ভিডিও (ক্রেডিট এই ডিভাইস থেকে কাটবে):</p>
 <input type="file" id="vidFile" accept="image/*">
 <p><button class="act" onclick="makeVideo()">🎬 ছবি থেকে ভিডিও</button> <span id="vidStatus" class="spin"></span></p>
 <div id="vidOut"></div></div><div class="panel" style="margin-top:14px" id="vidsPanel"><h3 style="margin-top:0">🎞 Vids ভিডিও — Google Vids-স্টাইল • 🎟️ ১২ ক্রেডিট • দিনে সর্বোচ্চ ২০</h3>
-<p style="color:var(--mut)">প্রম্পট/বিষয় লিখলেই বটে সাথে সাথে ভিডিও বানানো শুরু হবে: প্রথমে Veo-স্টাইল <b>Gemini Omni</b> দিয়ে আসল মোশন, Omni লিমিট/ব্যালেন্সে থাকলে সিন কার্ড + বাংলা ভয়েসওভারের বিকল্প ভিডিও (ক্যাপশনে সৎভাবে লেখা থাকবে)।</p>
-<p><b>📅 আজ এই ডিভাইসে বানানো: <span id="vidsUsed">0</span>/২০</b> <small>(এটা শুধু এই ডিভাইসের হিসাব — আসল দিনে-২০ লিমিট বট গোনে)</small></p>
+<p style="color:var(--mut)">প্রম্পট/বিষয় লিখলেই <b>অ্যাপের ভিতরেই</b> ভিডিও বানানো শুরু হবে: প্রথমে Veo-স্টাইল <b>Gemini Omni</b> দিয়ে আসল মোশন, Omni লিমিট/ব্যালেন্সে থাকলে সিন কার্ড + বাংলা ভয়েসওভারের বিকল্প ভিডিও (ক্যাপশনে সৎভাবে লেখা থাকবে)।</p>
+<p><b>📅 আজ এই ডিভাইসে বানানো: <span id="vidsUsed">0</span>/২০</b> <small>(ডিভাইসের হিসাব; সার্ভারও দিনে-২০ গোনে)</small></p>
 <p><label>🎬 সিন <select id="vidsScenes"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
 <label><input type="checkbox" id="vidsVoice" checked> 🔊 ভয়েস</label>
 <label><input type="checkbox" id="vidsMusic" checked> 🎵 মিউজিক</label>
 <label><input type="checkbox" id="vidsText" checked> ✍️ টেক্সট</label></p>
 <textarea id="vidsPrompt" rows="3" placeholder="বৃষ্টিতে গ্রামের রাস্তায় ছেলেটা দৌড়াচ্ছে, cinematic, বাংলায় সংলাপ — অথবা বিষয়: বাংলাদেশের নদী"></textarea>
-<p style="margin:0"><button class="act" onclick="makeVids()">🎞 Vids ভিডিও বানাও (বটে)</button> <span id="vidsStatus"></span></p>
-<p><small>⚠️ সৎ কথা: এটা Google Vids-এর ভিতর থেকে আসে না (অ্যাপ/বটের Google অ্যাকাউন্ট নেই) — বট নিজে Vids-স্টাইলে বানায়। দিনে ২০টা বটের নিজের লিমিট, Google-এর কোটা নয়। static পেজে key রাখা যায় না বলে কমান্ড কপি হয়ে বট খুলবে, আসল ক্রেডিট বট থেকে কাটবে।</small></p>
+<p><b id="vidsEta">⏱ আনুমানিক ১২৪ সেকেন্ড লাগবে</b></p>
+<p style="margin:0"><button class="act" onclick="makeVids()">🎞 Vids ভিডিও বানাও (অ্যাপেই)</button> <span id="vidsStatus"></span></p>
+<p><small>⚠️ সৎ কথা: এটা Google Vids-এর ভিতর থেকে আসে না (অ্যাপ/বটের Google অ্যাকাউন্ট নেই) — বট নিজে Vids-স্টাইলে বানায়। দিনে ২০টা আমাদের নিজের লিমিট, Google-এর কোটা নয়। key সার্ভারেই থাকে — ভিডিও অ্যাপের ভিতরেই তৈরি হয়ে এখানেই চলবে ও ডাউনলোড হবে। বটেও পারো: <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot</a></small></p>
 <div id="vidsOut"></div></div>
 </section>
 
@@ -629,18 +632,63 @@ function flowCost(){const d=+document.getElementById('flowDur').value;
 function claimFlow(){const k='mai_flow_claim_'+new Date().toDateString();
  if(localStorage.getItem(k)){toast('⏳ আজকের ৫০ ক্রেডিট আগেই নিয়েছো');return;}
  localStorage.setItem(k,'1');flowCr+=50;saveFlow();toast('🎉 +50 Flow Credits! ব্যালেন্স '+flowCr);}
+// Flow + Vids video INSIDE the app (29 Dec 2026): POST /api/video ->
+// job + ETA, poll with live countdown, play + download here.
+function bnNum(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
+function flowEta(){const d=document.getElementById('flowDur');return 50+(d?+d.value:10)*6;}
+function vidsEta(){const s=document.getElementById('vidsScenes');return 40+(s?+s.value:6)*14;}
+function videoEtaShow(){const f=document.getElementById('flowEta');if(f)f.textContent='⏱ আনুমানিক '+bnNum(flowEta())+' সেকেন্ড লাগবে';
+ const v=document.getElementById('vidsEta');if(v)v.textContent='⏱ আনুমানিক '+bnNum(vidsEta())+' সেকেন্ড লাগবে';}
+async function runVideoJob(mode,payload,statusEl,outEl){
+ const r=await fetch(IMG_API+'/api/video',{method:'POST',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||!d.job_id)throw new Error(d.error||'ভিডিও শুরু করা গেল না — আবার চেষ্টা করো।');
+ const t0=Date.now();let last=d;
+ while(true){
+  const elapsed=Math.round((Date.now()-t0)/1000);
+  const remain=Math.max(0,(last.remaining_seconds||last.eta_seconds||60));
+  statusEl.textContent='🎬 ভিডিও বানাচ্ছি... আর প্রায় '+bnNum(remain)+' সেকেন্ড ('+bnNum(last.progress||2)+'%)';
+  await new Promise(res=>setTimeout(res,3000));
+  const pr=await fetch(IMG_API+'/api/video/'+encodeURIComponent(d.job_id));
+  last=await pr.json().catch(()=>({}));
+  if(!pr.ok)throw new Error(last.error||'ভিডিওর খোঁজ পাওয়া গেল না — আবার বানাও।');
+  if(last.status==='done')break;
+  if(last.status==='error')throw new Error(last.error||'ভিডিও হলো না।');
+  if(elapsed>900)throw new Error('অনেক সময় লাগছে — বটে চেষ্টা করো।');
+ }
+ const fileUrl=IMG_API+'/api/video/'+encodeURIComponent(d.job_id)+'/file';
+ outEl.innerHTML='';
+ const vid=document.createElement('video');vid.className='out';vid.src=fileUrl;
+ vid.controls=true;vid.autoplay=true;vid.loop=true;vid.playsInline=true;
+ vid.style.maxWidth='100%';outEl.appendChild(vid);
+ const par=document.createElement('p');
+ const a=document.createElement('a');a.href=fileUrl;a.download='mahadi-ai-'+mode+'-video.mp4';
+ a.textContent='📥 ভিডিও ডাউনলোড করো';a.style.color='#38bdf8';par.appendChild(a);
+ const eng=document.createElement('p');eng.textContent='🎬 '+(last.engine||'');
+ outEl.appendChild(par);outEl.appendChild(eng);
+ return last;}
+
 async function makeFlowVideo(){const p=document.getElementById('flowPrompt').value.trim();
- if(!p)return alert('বর্ণনা লেখো');
- const cost=flowCost(),s=document.getElementById('flowStatus'),out=document.getElementById('flowOut');
- const cmd='/flowvideo '+p;
- let copied=false;try{await navigator.clipboard.writeText(cmd);copied=true;}catch(e){}
- s.textContent=(copied?'🎬 কমান্ড কপি হয়েছে — ':'🎬 কমান্ডটা কপি করে ')+'বটে পেস্ট করো। এই সেটিংসে '+cost+' ক্রেডিট লাগবে (বটের ব্যালেন্স থেকে কাটবে)। মোড/সময় বদলাতে বটের Flow মেনুতে বাটন আছে।';
- out.innerHTML='';const par=document.createElement('p');const code=document.createElement('code');
- code.textContent=cmd;code.style.wordBreak='break-word';par.appendChild(code);out.appendChild(par);
- const btn=document.createElement('button');btn.className='act';
- btn.textContent='🤖 বট খোলো — Flow Video বানাও';
- btn.onclick=()=>window.open('https://t.me/mahadiai_bot','_blank');out.appendChild(btn);
- toast('🎬 Flow Video — Gemini Omni Flash');}
+ const s=document.getElementById('flowStatus'),out=document.getElementById('flowOut');
+ const fEl=document.getElementById('flowFile');const f=fEl?fEl.files[0]:null;
+ if(!p&&!f)return alert('বর্ণনা লেখো অথবা প্রথম ফ্রেমের ছবি দাও');
+ const cost=flowCost();
+ if(flowCr<cost){alert('🎟️ ক্রেডিট কম! আছে '+flowCr+', লাগবে '+cost+'. আজকের ৫০ ক্রেডিট নাও।');return;}
+ let image_base64='';
+ if(f){if(f.size>4*1024*1024)return alert('ছবিটা অনেক বড় — ৪ MB-এর নিচে দাও');
+  image_base64=await new Promise((res,rej)=>{const r=new FileReader();
+   r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(f);});}
+ flowCr-=cost;saveFlow();
+ s.textContent='🎬 শুরু করছি... আনুমানিক '+bnNum(flowEta())+' সেকেন্ড লাগবে';
+ try{const done=await runVideoJob('flow',{mode:'flow',prompt:p||'Animate this scene cinematically',
+   duration:+document.getElementById('flowDur').value,
+   ratio:document.getElementById('flowAspect').value,image_base64:image_base64},s,out);
+  const left=document.getElementById('flowLeft');
+  if(left&&done.remaining_today!==null&&done.remaining_today!==undefined)left.textContent=done.remaining_today;
+  s.textContent='✅ Flow Video হয়ে গেছে! -'+cost+' ক্রেডিট, বাকি '+flowCr+'।';
+ }catch(e){flowCr+=cost;saveFlow();
+  s.textContent='⚠️ '+(e.message||'ভিডিও হলো না।')+' 🎟️ '+cost+' ক্রেডিট ফেরত।';}}
 saveFlow();
 async function makeVideo(){const f=document.getElementById('vidFile').files[0];if(!f)return alert('ছবি বেছে নাও');
  const _cost=flowCost();if(flowCr<_cost){alert('🎟️ ক্রেডিট কম! আছে '+flowCr+', লাগবে '+_cost+'. আজকের ৫০ ক্রেডিট নাও।');return;}
@@ -918,14 +966,24 @@ renderTemp();
 <script>
 function vidsKey(){return 'mai_vids_'+new Date().toDateString();}
 function showVids(){var el=document.getElementById('vidsUsed');if(el)el.textContent=+(localStorage.getItem(vidsKey())||0);}
-async function makeVids(){var p=document.getElementById('vidsPrompt').value.trim();if(!p)return alert('প্রম্পট/বিষয় লেখো');
+async function makeVids(){var p=document.getElementById('vidsPrompt').value.trim();
+ var s=document.getElementById('vidsStatus'),out=document.getElementById('vidsOut');
+ if(!p)return alert('প্রম্পট/বিষয় লেখো');
  var used=+(localStorage.getItem(vidsKey())||0);
- if(used>=20){document.getElementById('vidsStatus').textContent='📅 আজকের ২০টা শেষ (এই ডিভাইসের হিসাব) — বটে আসল লিমিট দেখবে।';}
- else{localStorage.setItem(vidsKey(),used+1);showVids();}
- var cmd='/vids scenes='+document.getElementById('vidsScenes').value+' voice='+(document.getElementById('vidsVoice').checked?'on':'off')+' music='+(document.getElementById('vidsMusic').checked?'on':'off')+' text='+(document.getElementById('vidsText').checked?'on':'off')+' '+p;try{await navigator.clipboard.writeText(cmd);}catch(e){}
- document.getElementById('vidsStatus').textContent='কমান্ড কপি হয়েছে — বটে পেস্ট করলেই সাথে সাথে ভিডিও বানানো শুরু হবে।';
- document.getElementById('vidsOut').innerHTML='<p><code>'+cmd.replace(/</g,'&lt;')+'</code></p><p><a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 বট খোলো</a></p>';}
-showVids();
+ if(used>=20){s.textContent='📅 আজকের Vids লিমিট শেষ (দিনে ২০টা)। কাল আবার বানাতে পারবে।';return;}
+ if(!chargeFeat('vids'))return;
+ s.textContent='🎞 শুরু করছি... আনুমানিক '+bnNum(vidsEta())+' সেকেন্ড লাগবে';
+ try{const done=await runVideoJob('vids',{mode:'vids',prompt:p,
+   scenes:+document.getElementById('vidsScenes').value,
+   voice:document.getElementById('vidsVoice').checked,
+   music:document.getElementById('vidsMusic').checked,
+   text:document.getElementById('vidsText').checked,ratio:'9:16'},s,out);
+  localStorage.setItem(vidsKey(),used+1);showVids();
+  s.textContent='✅ Vids ভিডিও হয়ে গেছে! আজ বাকি '+(done.remaining_today!==null&&done.remaining_today!==undefined?done.remaining_today:20-used-1)+'/২০টা।';
+ }catch(e){refundFeat('vids');
+  s.textContent='⚠️ '+(e.message||'ভিডিও হলো না।')+' 🎟️ ১২ ক্রেডিট ফেরত।';}}
+showVids();videoEtaShow();
+['flowDur','vidsScenes'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',videoEtaShow);});
 </script>
 
 <!-- Privacy Policy (28 Dec 2026) -->
