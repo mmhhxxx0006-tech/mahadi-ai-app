@@ -2935,6 +2935,50 @@ def send_font_menu(chat):
               "Galada, Tiro Bangla, Atma, Hind Siliguri, Baloo Da 2 (আধুনিক)\n"
               "তারপর শুধু লেখা পাঠালেই পোস্টার বানাবো", reply_markup=font_keyboard(chat))
 
+# ---------- Per-user daily Nano Banana limit (Mahadi, 29 Dec 2026) ----------
+# Protect the shared Gemini free quota: image generation + photo edit
+# COMBINED max 7 per user per Asia/Dhaka day (Mahadi: 6-7/day). Admin exempt. An attempt
+# is counted when it is about to reach Gemini (success or 429 alike);
+# attempts blocked by this limit never call Gemini and cost no credits.
+# Counts persist in DATA_DIR/image_usage.json (on Render DATA_DIR is
+# ephemeral, so counts reset on redeploy/restart - disclosed caveat).
+IMAGE_DAILY_LIMIT = 7
+IMAGE_USAGE_FILE = os.path.join(DATA_DIR, "image_usage.json")
+_image_lock = threading.Lock()
+IMAGE_LIMIT_MSG = "আজকের ছবির লিমিট শেষ (দিনে ৭টা)। কাল আবার বানাতে পারবে।"
+def _image_used(chat):
+    d = _loadj(IMAGE_USAGE_FILE, {})
+    rec = (d.get(str(chat)) or {}) if isinstance(d, dict) else {}
+    return int(rec.get("count", 0) or 0) if rec.get("date") == _flow_today() else 0
+def image_remaining(chat):
+    if is_admin(chat): return IMAGE_DAILY_LIMIT
+    return max(0, IMAGE_DAILY_LIMIT - _image_used(chat))
+def image_reserve(chat):
+    """Count one Gemini-bound image attempt. (ok, remaining_after).
+    Admin exempt and not counted."""
+    if is_admin(chat):
+        return (True, IMAGE_DAILY_LIMIT)
+    with _image_lock:
+        d = _loadj(IMAGE_USAGE_FILE, {})
+        if not isinstance(d, dict): d = {}
+        rec = d.get(str(chat)) or {}
+        if rec.get("date") != _flow_today():
+            rec = {"date": _flow_today(), "count": 0,
+                   "total": int(rec.get("total", 0) or 0)}
+        if rec["count"] >= IMAGE_DAILY_LIMIT:
+            d[str(chat)] = rec
+            json.dump(d, open(IMAGE_USAGE_FILE, "w"), ensure_ascii=False)
+            return (False, 0)
+        rec["count"] += 1; rec["total"] = int(rec.get("total", 0) or 0) + 1
+        d[str(chat)] = rec
+        json.dump(d, open(IMAGE_USAGE_FILE, "w"), ensure_ascii=False)
+        return (True, max(0, IMAGE_DAILY_LIMIT - rec["count"]))
+def image_limit_line(chat):
+    if is_admin(chat):
+        return "🖼 ছবি: admin — তোমার জন্য দিনের লিমিট নেই।"
+    return (f"🖼 আজ বাকি ছবি: {_bn_num(image_remaining(chat))}/"
+            f"{_bn_num(IMAGE_DAILY_LIMIT)}টা (ছবি বানানো + এডিট মিলিয়ে দিনে ৭টা)")
+
 # ---------- Image model: Nano Banana ONLY ----------
 # Mahadi (28 Dec 2026): remove every other image model; keep only
 # Nano Banana (Gemini gemini-2.5-flash-image) in the menu. No Sana /
@@ -2973,6 +3017,7 @@ def send_image_model_menu(chat):
               "আগের অন্য মডেলগুলো সরিয়ে দেওয়া হয়েছে — সুন্দর ছবি প্রম্পট অনুযায়ীই তৈরি হবে।\n"
               "👤 মানুষের ছবিতে মুখ বদলাবে না: একই মুখ, একই চেহারা রাখার নির্দেশ প্রতিটা প্রম্পটে যোগ করা হয়। "
               "নিজের ছবি এডিট করতে ছবিটা পাঠিয়ে ক্যাপশনে লেখো কী বদলাবে (যেমন: ব্যাকগ্রাউন্ড বদলে গ্রাম করো, মুখ একই রাখো)।\n"
+              f"{image_limit_line(chat)}\n"
               "তারপর শুধু বর্ণনা লিখলেই ছবি বানাবো — কমান্ড লাগবে না\n"
               "অথবা সরাসরি: /image a cute cat\n"
               "⚠️ Gemini-র ফ্রি লিমিট শেষ হলে অন্য মডেলে যাবো না; তখন একটু পরে আবার চেষ্টা করতে বলবো।",
@@ -3264,13 +3309,22 @@ def _finish_image(data, prompt, font_name, info, source):
     if info is not None: info["source"] = source
     return data
 
-def image_from_text(prompt, font_name="galada", model_name="nanobanana", info=None):
+def image_from_text(prompt, font_name="galada", model_name="nanobanana", info=None, chat=None):
     """Nano Banana ONLY. Returns image bytes, or None if Gemini quota/
     error — caller tells the user honestly; no Sana/Flux/Turbo/local
     substitute picture is passed off as the requested image."""
     # AI image models garble Bangla lettering, so forbid text in the
     # generated picture and burn the Bangla caption on afterwards
     # with Galada/Hind Siliguri + Raqm (overlay_caption).
+    if chat is not None and _gemini_ready("image"):
+        # Caller did not reserve (e.g. Flow Video fallback): count this
+        # Nano Banana attempt against the user's daily limit. Blocked
+        # users never reach Gemini. In cooldown no call is made, so
+        # nothing is counted.
+        ok, _rem = image_reserve(chat)
+        if not ok:
+            if info is not None: info["source"] = "image_limit"
+            return None
     low = prompt.lower()
     cartoonish = any(w in low for w in ("cartoon", "anime", "3d", "pixar",
                                         "illustration", "কার্টুন", "অ্যানিমে"))
@@ -3328,8 +3382,17 @@ def send_image_prompt(chat, prompt):
     mname, prompt = parse_image_model_prefix(prompt)
     fname, prompt = parse_font_prefix(prompt)
     mname = "nanobanana"
+    if _gemini_ready("image"):
+        ok, _rem = image_reserve(chat)
+        if not ok:
+            # Blocked by per-user limit: no Gemini call, credits the
+            # caller deducted are refunded in full.
+            feature_refund(chat, "image")
+            send_text(chat, IMAGE_LIMIT_MSG)
+            return
     typing(chat, "upload_photo")
-    send_text(chat, "🍌 Nano Banana দিয়ে ছবি বানাচ্ছি... একটু সময় লাগতে পারে।")
+    send_text(chat, "🍌 Nano Banana দিয়ে ছবি বানাচ্ছি... একটু সময় লাগতে পারে।\n"
+              + image_limit_line(chat))
     info = {}
     img = image_from_text(prompt, fname or get_font_pref(chat), mname, info=info)
     if not img:
@@ -3349,10 +3412,21 @@ def send_image_edit(chat, image_data, prompt):
     """User's own photo + caption -> Nano Banana edit, face unchanged."""
     if not feature_on("image"):
         return send_text(chat, "❌ এই ফিচারটা এখন বন্ধ আছে।")
+    if _gemini_ready("image") and image_remaining(chat) <= 0 and not is_admin(chat):
+        # Blocked before any credit deduction or Gemini call.
+        send_text(chat, IMAGE_LIMIT_MSG)
+        return
     if not charge_feature(chat, "image_edit"):
         return
+    if _gemini_ready("image"):
+        ok, _rem = image_reserve(chat)
+        if not ok:
+            feature_refund(chat, "image_edit")
+            send_text(chat, IMAGE_LIMIT_MSG)
+            return
     typing(chat, "upload_photo")
-    send_text(chat, "🍌 Nano Banana দিয়ে ছবিটা এডিট করছি — মুখ একদম একই থাকবে, বদলাবে না...")
+    send_text(chat, "🍌 Nano Banana দিয়ে ছবিটা এডিট করছি — মুখ একদম একই থাকবে, বদলাবে না...\n"
+              + image_limit_line(chat))
     img = _gemini_image_edit(image_data, prompt)
     if not img:
         feature_refund(chat, "image_edit")
@@ -3454,10 +3528,17 @@ def send_flow_video(chat, prompt="", image_data=None, images=None, video_data=No
         return False
     if vid is None:
         try:
+            flow_info = {}
             img = imgs[0] if imgs else image_from_text(
-                prompt, get_font_pref(chat), get_image_pref(chat))
+                prompt, get_font_pref(chat), get_image_pref(chat),
+                info=flow_info, chat=chat)
             if not img:
                 bal = flow_refund(chat, cost)
+                if flow_info.get("source") == "image_limit":
+                    send_text(chat, IMAGE_LIMIT_MSG + "\n"
+                              f"🎟️ {cost} ক্রেডিট পুরোটা ফেরত — ব্যালেন্স: {bal} ক্রেডিট।",
+                              reply_markup=flow_studio_keyboard(chat))
+                    return False
                 send_text(chat, "⚠️ এখন Gemini-র লিমিট শেষ, Flow Video হলো না।\n"
                           f"🎟️ {cost} ক্রেডিট পুরোটা ফেরত — ব্যালেন্স: {bal} ক্রেডিট। "
                           "একটু পরে আবার চেষ্টা করো।",
@@ -4556,7 +4637,7 @@ def set_pending(chat, action, announce=True):
             send_text(chat, PROMO_CHANNEL_TEXT+"\n\n🎟️ প্রোমো কোড বসানোর জায়গা 👇\nকোডটা কপি করে এখন এখানে পেস্ট করে পাঠাও:",
                       reply_markup=action_keyboard(action), parse_mode="HTML")
         else:
-            send_text(chat, f"{label} চালু ✅  ({credit_cost_label(action)} • ব্যালেন্স {_bn_num(feature_balance(chat))})\nএখন শুধু প্রম্পট লেখো, সাথে সাথে কাজ শুরু করবো — আর কমান্ড লাগবে না।\n{hint}",
+            send_text(chat, f"{label} চালু ✅  ({credit_cost_label(action)} • ব্যালেন্স {_bn_num(feature_balance(chat))})\nএখন শুধু প্রম্পট লেখো, সাথে সাথে কাজ শুরু করবো — আর কমান্ড লাগবে না।\n{hint}" + (f"\n{image_limit_line(chat)}" if action == "image" else ""),
                       reply_markup=action_keyboard(action))
     return True
 
