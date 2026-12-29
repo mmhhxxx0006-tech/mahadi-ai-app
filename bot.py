@@ -121,6 +121,33 @@ BANGLA_FIXES = (
  ("করসে","করছে"),("হইসে","হয়েছে"),("গেসে","গেছে"),("আসসে","আসছে"),("বলসে","বলছে"),
  ("লিখসে","লিখছে"),("দেখসে","দেখছে"),("খাইসে","খাচ্ছে"),("যাইসে","যাচ্ছে"),
  ("সমস্যা","সমস্যা"),("জন্যে","জন্য"),("সাথে","সাথে"),("মধ্যে","মধ্যে"),
+ # 29 Dec 2026 audit: future-tense -বো forms static texts used
+ # (দেবো/বানাবো were NOT corrected before) + common AI mistakes.
+ ("দেবো","দেব"),("নেবো","নেব"),("বানাবো","বানাব"),("চাইবো","চাইব"),("পারবো","পারব"),
+ ("জানবো","জানব"),("কাটবো","কাটব"),("মুছবো","মুছব"),("শেখাবো","শেখাব"),
+ ("দেখাবো","দেখাব"),("শোনাবো","শোনাব"),("পাঠাবো","পাঠাব"),("চালাবো","চালাব"),
+ ("কিসের","কীসের"),("কিজন্য","কীজন্য"),("কিভাবে","কীভাবে"),
+ ("হবেনা","হবে না"),("পারবেনা","পারবে না"),("জানিনা","জানি না"),
+ ("বুঝিনা","বুঝি না"),("চাইনা","চাই না"),("লাগবেনা","লাগবে না"),
+ ("হয়নাই","হয়নি"),("যায়নাই","যায়নি"),("ঠিকআছে","ঠিক আছে"),
+ ("ভালআছি","ভালো আছি"),("কেমনআছো","কেমন আছো"),("কেমনআছেন","কেমন আছেন"),
+ ("সৌন্দর্য্য","সৌন্দর্য"),("মাধুর্য্য","মাধুর্য"),("ঐশ্বর্য্য","ঐশ্বর্য"),
+ ("দায়িত্ববান","দায়িত্ববান"),("উদ্দেশ্যে","উদ্দেশ্যে"),
+ ("বিসেস","বিশেষ"),("সেস","শেষ"),("আসির্বাদ","আশীর্বাদ"),("আশির্বাদ","আশীর্বাদ"),
+ ("প্রার্থনা","প্রার্থনা"),("স্বাগতম","স্বাগতম"),("অভিনন্দন","অভিনন্দন"),
+ ("বিদ্যালয়","বিদ্যালয়"),("মাদ্রাসা","মাদ্রাসা"),("মসজিদ","মসজিদ"),
+ ("কোরআন","কুরআন"),("হাদিস","হাদিস"),("নামাজ","নামাজ"),
+ ("ছাত্রছাত্রী","ছাত্রছাত্রী"),("শিক্ষক","শিক্ষক"),("পরীক্ষার্থী","পরীক্ষার্থী"),
+ ("আলিম","আলিম"),("ফাজিল","ফাজিল"),("কামিল","কামিল"),
+ ("বাংলাদেশী","বাংলাদেশি"),("প্রবাসী","প্রবাসী"),("দেশী","দেশি"),("বিদেশী","বিদেশি"),
+ ("সরকারী","সরকারি"),("বেসরকারী","বেসরকারি"),("আন্তর্জাতিক","আন্তর্জাতিক"),
+ ("সহযোগীতা","সহযোগিতা"),("প্রতিযোগীতা","প্রতিযোগিতা"),("সচেতনতা","সচেতনতা"),
+ ("দুঃখিত","দুঃখিত"),("আনন্দিত","আনন্দিত"),("উৎসাহিত","উৎসাহিত"),
+ ("চেষ্টা","চেষ্টা"),("পরিশ্রম","পরিশ্রম"),("ধৈর্য্য","ধৈর্য"),("সহ্য","সহ্য"),
+ ("অবশ্যই","অবশ্যই"),("নিশ্চয়ই","নিশ্চয়ই"),("হয়তো","হয়তো"),("হয়ত","হয়তো"),
+ ("কখনোই","কখনোই"),("কোথাও","কোথাও"),("সবখানে","সবখানে"),
+ ("এখানেই","এখানেই"),("ওখানেই","ওখানেই"),("সেখানেই","সেখানেই"),
+ ("যেকোন","যেকোনো"),
 )
 # Canonical য়/ড়/ঢ় decomposition, matching fix_text's normalisation.
 BANGLA_FIXES = tuple(
@@ -169,7 +196,11 @@ def fix_text(text):
                       ("যে কোন", "যেকোনো"), ("সে জন্য", "সেজন্য"),
                       ("এ জন্য", "এজন্য"), ("এই টা", "এটা"), ("ওই টা", "ওটা"),
                       ("থেকে পরে গেল", "থেকে পড়ে গেল"), ("বিপদে পরলে", "বিপদে পড়লে"),
-                      ("মা কে ডাক", "মাকে ডাক"), ("বাবা কে ডাক", "বাবাকে ডাক")):
+                      ("মা কে ডাক", "মাকে ডাক"), ("বাবা কে ডাক", "বাবাকে ডাক"),
+                      ("কি চাও", "কী চাও"), ("কি হবে", "কী হবে"),
+                      ("কি করব", "কী করব"), ("কি জানো", "কী জানো"),
+                      ("সব গুলো", "সবগুলো"), ("অনেক গুলো", "অনেকগুলো"),
+                      ("কিছু টা", "কিছুটা"), ("এক টু", "একটু")):
         text = text.replace(bad, good)
     # "লেখা গুলো" -> "লেখাগুলো" (plural suffix joins its noun).
     text = re.sub(r"([\u0980-\u09ff]) (গুলো|গুলি|গুলা)(?![\u0980-\u09ff])",
@@ -2057,8 +2088,12 @@ def _ai_strict_bangla(msgs, prompt):
 # and checks the reply truly matches the command; chat replies get it
 # when they came from the weaker free model or look suspicious.
 # Deterministic fix_text() spelling fixes run on everything regardless.
+# Mahadi 29 Dec 2026: Gemini proofread EVERYWHERE text is written —
+# every AI feature kind, not only long-form. Code is exempt (proofread
+# would mangle code; its comments are language-gated instead).
 PROOF_KINDS = {"story", "script", "study", "quiz", "caption", "title",
-               "deepsearch"}
+               "deepsearch", "chat", "prompt", "keyword", "hashtag",
+               "skill", "translate", "vids", "transcript"}
 PROOF_SYSTEM = (
  "You are an expert Bengali proofreader and editor (শুদ্ধ বাংলা বিশেষজ্ঞ). "
  "You receive a user's request/command and a draft reply. Silently check with your brain: "
@@ -2116,11 +2151,11 @@ def proofread_bangla(text, request="", kind=None):
     original = clean_reply(text or "")
     if not original or "```" in original:
         return original
-    if _bangla_bad(original):
+    if _language_bad(original, "bn", kind):
         salvaged = _salvage_language(original, "bn", kind)
         if salvaged: original = salvaged
     if not re.search(r"[\u0980-\u09ff]", original):
-        return original if not _bangla_bad(original) else ""
+        return original if not _language_bad(original, "bn", kind) else ""
     if not _gemini_ready("proof"):
         return original
     extra = ""
@@ -2138,15 +2173,15 @@ def proofread_bangla(text, request="", kind=None):
         out = _gemini().chat(msgs, timeout=75)
     except Exception as e:
         _gemini_failed("proof", e)
-        return original if not _bangla_bad(original) else (_salvage_language(original, "bn", kind) or "")
+        return original if not _language_bad(original, "bn", kind) else (_salvage_language(original, "bn", kind) or "")
     if not out or not _usable(out):
-        return original if not _bangla_bad(original) else (_salvage_language(original, "bn", kind) or "")
+        return original if not _language_bad(original, "bn", kind) else (_salvage_language(original, "bn", kind) or "")
     out = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", clean_reply(out))
     # Validation: reject a correction that mangles the piece or mixes
     # scripts — even if the draft was already mixed (old bug: both bad
     # meant the mixed correction was sent).
-    if _bangla_bad(out):
-        if not _bangla_bad(original): return original
+    if _language_bad(out, "bn", kind):
+        if not _language_bad(original, "bn", kind): return original
         return _salvage_language(out, "bn", kind) or _salvage_language(original, "bn", kind) or ""
     ratio = len(out) / max(1, len(original))
     if ratio < 0.55 or ratio > 1.8:
@@ -2283,9 +2318,9 @@ def ai_reply(chat, text):
     expert = _looks_coding(text)
     reply, source = ai_complete_src(msgs, system + "\nUser: " + text + "\nAssistant:",
                                     expert=expert)
-    if reply and not expert and "```" not in reply and _text_suspicious(reply, target):
-        # Gemini proofread gate in the same language: spelling +
-        # brain check vs the message, no mixing.
+    if reply and not expert and "```" not in reply:
+        # Mahadi 29 Dec 2026: Gemini proofread on EVERY chat reply —
+        # spelling + brain check vs the message, no mixing/gibberish.
         reply = proofread_text(reply, request=text, kind="chat", target=target) or reply
     if reply:
         # Strict same-language gate, whatever provider answered.
@@ -2293,6 +2328,8 @@ def ai_reply(chat, text):
                                   kind="code" if expert else "chat")
     if not reply:
         reply = local_reply(text) if target == "bn" else _fallback_reply(target)
+        if target == "bn" and "```" not in reply:
+            reply = proofread_bangla(reply, request=text, kind="chat") or reply
     reply = clean_reply(reply) or _fallback_reply(target)
     if _language_bad(reply, target, "code" if expert else "chat"):
         reply = _salvage_language(reply, target) or _fallback_reply(target)
@@ -3693,6 +3730,10 @@ def _vids_scenes(topic, count=6):
         return [(safe_truncate(x, 60), x) for x in parts[:max(3, min(VIDS_MAX_SCENES, count))]]
     out = ai_complete([{"role": "system", "content": "তুমি ভিডিও সিন লেখক। শুধু সিনের লাইন দাও, আর কিছু নয়।"},
                        {"role": "user", "content": f"বিষয়: {topic}\nঠিক {count}টা সিন লেখো। প্রতিটা লাইন এই ফরম্যাটে: সিনের শিরোনাম :: ভয়েসওভারের এক-দুই বাক্য। বাংলা, সহজ ও সুন্দর ভাষা, শেষ সিনে সুন্দর সমাপ্তি।"}])
+    if out:
+        out = proofread_bangla(out, request=topic, kind="vids") or out
+        if _language_bad(out, "bn", "vids"):
+            out = _salvage_language(out, "bn", "vids") or ""
     scenes = []
     for line in (out or "").splitlines():
         line = re.sub(r"^[-*•\d০-৯.)\s]+", "", line).strip()
@@ -4138,6 +4179,24 @@ def _translate_text_uncached(text, tl, sl="auto"):
         for bn_text, variants in _PHRASES_MULTI.items():
             if base in variants.values():
                 return bn_text, detected
+    # Gemini FIRST (Mahadi 29 Dec 2026: Gemini API everywhere text is
+    # written) — beautiful, correct translation; free endpoints below
+    # are only fallback when Gemini is limited/unavailable.
+    try:
+        lang_name = TRANSLATE_LANGS.get(tl, (tl, tl, []))[1]
+        out = ai_complete(
+            [{"role": "system", "content": "You are an expert translator and proofreader. Output ONLY the translation, nothing else. Correct spelling, grammar and punctuation in the target language; one language/script only, never mixed gibberish."},
+             {"role": "user", "content": f"Translate this text into {lang_name} beautifully and correctly. Only the translation:\n{text}"}],
+            f"Translate into {lang_name}, only the translation: {text}")
+        if out:
+            out = clean_reply(fix_text(out)).strip().strip('"')
+            _tgt = {"zh-CN": "zh"}.get(tl, tl)
+            if out and out.lower() != text.lower() and not _language_bad(out, _tgt, "translate"):
+                if tl == "bn":
+                    out = proofread_bangla(out, request=text, kind="translate") or out
+                return out, detected
+    except Exception as e:
+        log.warning("gemini translate %s", e)
     # Google translate free endpoint (sl=auto -> real auto-detect, d[2]=detected)
     try:
         if time.time() < _translate_cooldown.get("google", 0): raise RuntimeError("cooldown")
@@ -4147,7 +4206,9 @@ def _translate_text_uncached(text, tl, sl="auto"):
         d = json.loads(urllib.request.urlopen(req, timeout=20).read())
         out = fix_text("".join(seg[0] for seg in d[0] if seg and seg[0]).strip())
         if len(d) > 2 and d[2]: detected = d[2]
-        if out: return out, detected
+        if out:
+            if tl == "bn": out = proofread_bangla(out, request=text, kind="translate") or out
+            return out, detected
     except Exception as e:
         if "429" in str(e): _translate_cooldown["google"] = time.time() + 600
         log.warning("gtranslate %s", e)
@@ -4164,19 +4225,6 @@ def _translate_text_uncached(text, tl, sl="auto"):
     except Exception as e:
         if "429" in str(e): _translate_cooldown["mymemory"] = time.time() + 600
         log.warning("mymemory %s", e)
-    # AI fallback (Gemini only, via ai_complete)
-    try:
-        lang_name = TRANSLATE_LANGS.get(tl, (tl, tl, []))[1]
-        out = ai_complete(
-            [{"role": "system", "content": "You are a translator. Output ONLY the translation, nothing else."},
-             {"role": "user", "content": f"Translate this text into {lang_name}. Only the translation:\n{text}"}],
-            f"Translate into {lang_name}, only the translation: {text}")
-        if out:
-            out = clean_reply(fix_text(out)).strip().strip('"')
-            if out and out.lower() != text.lower():
-                return out, detected
-    except Exception as e:
-        log.warning("ai translate %s", e)
     if detected == "en" and tl == "bn":
         gloss = " ".join(_WORDS_EN_BN.get(w.lower().strip(".,!?"), w) for w in text.split())
         if gloss != text: return gloss, detected
@@ -4271,7 +4319,7 @@ def ai_task(prompt, fallback=None, kind=None, arg=None):
         if retry and not _language_bad(retry, target, kind) and len(retry) > len(out):
             out = retry
     if out:
-        if kind != "code" and (kind in PROOF_KINDS or _text_suspicious(out, target)):
+        if kind != "code":  # every feature: Gemini proofread gate
             # Gemini proofread in the same language: no spelling
             # mistake, command match, no foreign-script mixing.
             out = proofread_text(out, request=prompt, kind=kind, target=target) or out
@@ -4281,7 +4329,7 @@ def ai_task(prompt, fallback=None, kind=None, arg=None):
             return clean_reply(out)
     if target == "bn" and kind:
         local = clean_reply(local_task(kind, arg or ""))
-        if kind in PROOF_KINDS:
+        if kind != "code":
             local = proofread_bangla(local, request=prompt, kind=kind) or local
         local = _salvage_language(local, "bn", kind) or local
         if local and not _language_bad(local, "bn", kind):
@@ -4296,6 +4344,13 @@ def weather(city):
     d = json.loads(urllib.request.urlopen(req, timeout=30).read())
     c = d["current_condition"][0]; area = city or "Dhaka"
     desc = c["weatherDesc"][0]["value"]
+    desc = {"Sunny": "রৌদ্রোজ্জ্বল", "Clear": "পরিষ্কার আকাশ", "Partly cloudy": "আংশিক মেঘলা",
+            "Cloudy": "মেঘলা", "Overcast": "ঘন মেঘলা", "Mist": "কুয়াশাচ্ছন্ন", "Fog": "ঘন কুয়াশা",
+            "Patchy rain possible": "বিক্ষিপ্ত বৃষ্টি হতে পারে", "Light rain": "হালকা বৃষ্টি",
+            "Moderate rain": "মাঝারি বৃষ্টি", "Heavy rain": "ভারী বৃষ্টি",
+            "Light rain shower": "হালকা বৃষ্টির ঝাপটা", "Thundery outbreaks possible": "বজ্রবৃষ্টি হতে পারে",
+            "Patchy light rain with thunder": "বজ্রসহ বিক্ষিপ্ত হালকা বৃষ্টি",
+            "Moderate or heavy rain with thunder": "বজ্রসহ মাঝারি/ভারী বৃষ্টি"}.get(desc, desc)
     return (f"🌦 {area}-এর আবহাওয়া\n🌡 তাপমাত্রা: {c['temp_C']}°C (অনুভূত {c['FeelsLikeC']}°C)\n"
             f"☁️ {desc}\n💧 আর্দ্রতা: {c['humidity']}%\n💨 বাতাস: {c['windspeedKmph']} km/h")
 
@@ -4373,14 +4428,24 @@ def send_qr(chat, data_text, center=None, note=""):
     api("sendDocument", {"chat_id": chat, "caption": "📥 ফুল কোয়ালিটি QR (900×900)"},
         files={"document": ("mahadi-ai-qr.png", img, "image/png")})
 
+def _proofread_transcript(text):
+    """Whisper transcript -> Gemini spelling correction, same words/
+    meaning, beautiful Bangla. Falls back to fix_text on limit."""
+    text = clean_reply(text or "")
+    if not text or not re.search(r"[\u0980-\u09ff]", text):
+        return text
+    fixed = proofread_bangla(text, request="ভয়েস মেসেজের লেখা (transcript) — বানান ঠিক করো, কথা বদলাবে না", kind="transcript")
+    return fixed or text
+
 def transcribe_voice(data):
     """Voice message -> text: Groq whisper-large-v3-turbo (fast, bn)
-    first, local faster-whisper tiny as fallback."""
+    first, local faster-whisper tiny as fallback. Transcript then
+    goes through Gemini proofread (spelling) before anyone sees it."""
     if time.time() >= _groq_cooldown_until:
         try:
             out = _groq().transcribe(data)
             if out and len(out.strip()) >= 2:
-                return clean_reply(out)
+                return _proofread_transcript(out)
         except Exception as e:
             log.warning("groq transcribe failed, local fallback: %s", e)
     py = os.path.expanduser("~/workspace/.venv-transcribe/bin/python")
@@ -4394,7 +4459,8 @@ def transcribe_voice(data):
                 "segs,_=m.transcribe(np.frombuffer(raw,dtype=np.float32))\n"
                 "print(' '.join(s.text.strip() for s in segs))\n")
         out = subprocess.run([py, "-c", code, src], capture_output=True, text=True, timeout=300)
-        return out.stdout.strip() or None
+        said = out.stdout.strip()
+        return _proofread_transcript(said) if said else None
 
 def set_reminder(chat, arg):
     arg = str(arg).translate(str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")).strip()
@@ -4722,8 +4788,8 @@ def deep_search(chat, arg):
             out=_gemini().deep(prompt+"\nশেষে সোর্সের নাম/লিংক থাকলে দাও।")
             if out and _usable(out):
                 out=clean_reply(out)
-                if target=="bn":
-                    out=proofread_bangla(out, request=prompt, kind="deepsearch") or out
+                # Deep Search summary: Gemini proofread in every language
+                out=proofread_text(out, request=prompt, kind="deepsearch", target=target) or out
                 out=_enforce_language(out, target,
                         [{"role":"system","content":SYSTEM+" "+_lang_instruction(target)}], prompt, "deepsearch")
                 if out:
@@ -5198,7 +5264,8 @@ def run_skill_prompt(chat, sid, arg):
             {"role":"user","content":prompt+"\n\n"+_lang_instruction(target)}]
     out = ai_complete(msgs)  # Gemini brain first
     if out:
-        out = _enforce_language(out, target, msgs, prompt)
+        out = proofread_text(out, request=arg, kind="skill", target=target) or out
+        out = _enforce_language(out, target, msgs, prompt, kind="skill")
     if not out:
         out = local_reply(arg) if target=="bn" else _fallback_reply(target)
     send_result(chat, "prompt", arg, fix_text(out))
