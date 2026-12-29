@@ -2520,6 +2520,16 @@ def local_reply(text):
 VOICE_MODELS = {
     "eleven_female": {"label": "💎 ElevenLabs মহিলা (আসল)", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "21m00Tcm4TlvDq8ikWAM"},
     "eleven_male": {"label": "💎 ElevenLabs পুরুষ (আসল)", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "pNInz6obpgDQGcFmaJgB"},
+    "el_sarah": {"label": "💎 ElevenLabs Sarah মহিলা", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "EXAVITQu4vr4xnSDxMaL"},
+    "el_laura": {"label": "💎 ElevenLabs Laura মহিলা", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "FGY2WhTYpPnrIDTdsKH5"},
+    "el_charlie": {"label": "💎 ElevenLabs Charlie পুরুষ", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "IKne3meq5aSn9XLyUdCD"},
+    "el_george": {"label": "💎 ElevenLabs George পুরুষ", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "JBFqnCBsd6RMkjVDRZzb"},
+    "el_roger": {"label": "💎 ElevenLabs Roger পুরুষ", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "CwhRBWXzGAHq8TQ4Fs17"},
+    "el_aria": {"label": "💎 ElevenLabs Aria মহিলা", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "9BWtsMINqrJLrRacOk9x"},
+    "el_callum": {"label": "💎 ElevenLabs Callum পুরুষ", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "N2lVS1w4EtoT3dr4eOWO"},
+    "el_lily": {"label": "💎 ElevenLabs Lily মহিলা", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "pFZP5JQG7iQjIQuC4B9"},
+    "el_brian": {"label": "💎 ElevenLabs Brian পুরুষ", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "nPczCjzI2devNBz1zQrb"},
+    "el_jessica": {"label": "💎 ElevenLabs Jessica মহিলা", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "elevenlabs", "voice": "cgSgspJ2msm6clMCkdW9"},
     # Premium free neural voices (Microsoft Edge) — closest free option to
     # ElevenLabs quality, NOT ElevenLabs itself.
     "nabanita":  {"label": "🌟 নবনীতা BD মহিলা (Premium)", "pitch": 1.00, "tempo": 1.00, "extra": "", "engine": "edge", "voice": "bn-BD-NabanitaNeural"},
@@ -2560,7 +2570,7 @@ VOICE_MODELS = {
 }
 VOICE_ALIASES = {
     "nabanita":"nabanita","নবনীতা":"nabanita","premium":"nabanita","প্রিমিয়াম":"nabanita",
-    "eleven":"eleven_female","elevenlabs":"eleven_female","elevenmale":"eleven_male","natural":"nabanita","স্বাভাবিক":"nabanita",
+    "eleven":"eleven_female","elevenlabs":"eleven_female","elevenmale":"eleven_male","sarah":"el_sarah","laura":"el_laura","charlie":"el_charlie","george":"el_george","roger":"el_roger","callum":"el_callum","lily":"el_lily","brian":"el_brian","jessica":"el_jessica","natural":"nabanita","স্বাভাবিক":"nabanita",
     "pradeep":"pradeep","প্রদীপ":"pradeep","tanishaa":"tanishaa","তানিশা":"tanishaa",
     "bashkar":"bashkar","ভাস্কর":"bashkar","aria":"aria","christopher":"christopher",
     "female":"female","woman":"female","মহিলা":"female","নারী":"female","মেয়ে":"female",
@@ -2582,8 +2592,8 @@ VOICE_ALIASES = {
 }
 VOICE_PREFS_FILE = os.path.join(DATA_DIR, "voice_prefs.json")
 def get_voice_model(chat):
-    m = _loadj(VOICE_PREFS_FILE, {}).get(str(chat), "nabanita")
-    return m if m in VOICE_MODELS else "nabanita"
+    m = _loadj(VOICE_PREFS_FILE, {}).get(str(chat), "eleven_female")
+    return m if m in VOICE_MODELS else "eleven_female"
 def set_voice_model(chat, model):
     prefs = _loadj(VOICE_PREFS_FILE, {}); prefs[str(chat)] = model
     json.dump(prefs, open(VOICE_PREFS_FILE, "w"))
@@ -2599,8 +2609,9 @@ def voice_keyboard(chat):
     return {"inline_keyboard": rows}
 def send_voice_menu(chat):
     cur = VOICE_MODELS[get_voice_model(chat)]["label"]
+    _eu = eleven_usage()
     send_text(chat,
-        "🔊 ভয়েস মডেল বেছে নাও 👇\n💎 সবার উপরে ElevenLabs আধুনিক ভয়েস (মহিলা/পুরুষ) — Render-এ ELEVENLABS_API_KEY বসানো আর key-তে Text to Speech/Voices/User/Cloning অনুমতি চালু থাকলে আসল ElevenLabs চলবে; না থাকলে সৎভাবে ফ্রি Premium ভয়েসে চলবে। 🌟 Premium ভয়েসগুলো ফ্রি নিউরাল ভয়েস। সব ভয়েসেই বিরতি, শ্বাস আর সুরের ওঠানামা আছে। Aria/Christopher ইংরেজির জন্য।\n"
+        "🔊 ভয়েস মডেল বেছে নাও 👇\n💎 সব ভয়েসেই প্রথমে ElevenLabs আধুনিক মডেল চলবে (সবার উপরে ElevenLabs premade ভয়েস) — Free tier মাসে ১০,০০০ character, এই মাসে ব্যবহৃত "+str(_eu)+" character; কোটা শেষ হলে ফ্রি Premium ভয়েসে চলবে। (মহিলা/পুরুষ) — Render-এ ELEVENLABS_API_KEY বসানো আর key-তে Text to Speech/Voices/User/Cloning অনুমতি চালু থাকলে আসল ElevenLabs চলবে; না থাকলে সৎভাবে ফ্রি Premium ভয়েসে চলবে। 🌟 Premium ভয়েসগুলো ফ্রি নিউরাল ভয়েস। সব ভয়েসেই বিরতি, শ্বাস আর সুরের ওঠানামা আছে। Aria/Christopher ইংরেজির জন্য।\n"
         f"এখন বেছে নেওয়া: {cur}\n\n"
         "বাটনে চাপ দিলে ওই ভয়েসে নমুনা শুনতে পাবে। তারপর শুধু লেখা পাঠালেই ওই ভয়েসে বলবো — কমান্ড লাগবে না।\n"
         "/voice তোমার লেখা\n\n"
@@ -2854,16 +2865,53 @@ def _eleven():
         else:
             _eleven_mod=_load_helper(ELEVEN_HELPER,"mahadi_eleven")
     return _eleven_mod
+ELEVEN_USAGE_FILE=os.path.join(DATA_DIR,"eleven_usage.json")
+ELEVEN_MONTH_CAP=9500  # Free tier 10k chars/month guard
+last_tts_engine="free"
+def eleven_usage():
+    import datetime as _dt
+    key=_dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m")
+    return int(_loadj(ELEVEN_USAGE_FILE,{}).get(key,0))
+def _eleven_record(n):
+    import datetime as _dt
+    key=_dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m")
+    store=_loadj(ELEVEN_USAGE_FILE,{}); store[key]=int(store.get(key,0))+n
+    try: json.dump(store,open(ELEVEN_USAGE_FILE,"w"))
+    except Exception: pass
 def eleven_tts(text,voice_id):
     global _eleven_cooldown
     if time.time()<_eleven_cooldown: raise RuntimeError("elevenlabs cooldown")
+    text=text[:600]
+    if eleven_usage()+len(text)>ELEVEN_MONTH_CAP:
+        raise RuntimeError("elevenlabs monthly character quota guard")
     try:
-        data=_eleven().tts(text[:600],voice_id)
+        data=_eleven().tts(text,voice_id)
         if not data or len(data)<1000: raise RuntimeError("elevenlabs empty audio")
+        _eleven_record(len(text))
         return data
     except Exception as e:
         _eleven_cooldown=time.time()+1800
         log.warning("elevenlabs tts failed, cooldown 30m: %s",e); raise
+_ELEVEN_FEMALE="21m00Tcm4TlvDq8ikWAM"; _ELEVEN_MALE="pNInz6obpgDQGcFmaJgB"
+_ELEVEN_MALE_MODELS={"pradeep","bashkar","christopher","male","deep","announcer","oldman","robot","waz","mahfil","teacher","narrator","friendm","guy","ryan"}
+def _eleven_voice_for(model,cfg):
+    if cfg.get("engine")=="elevenlabs": return cfg["voice"]
+    return _ELEVEN_MALE if model in _ELEVEN_MALE_MODELS else _ELEVEN_FEMALE
+def _apply_voice_fx(data,cfg):
+    pitch=cfg.get("pitch",1.0); tempo=cfg.get("tempo",1.0); extra=cfg.get("extra","")
+    if abs(pitch-1)<0.01 and abs(tempo-1)<0.01 and not extra: return data
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            src=os.path.join(d,"in.mp3"); out=os.path.join(d,"out.mp3")
+            open(src,"wb").write(data)
+            af=[]
+            if abs(pitch-1)>=0.01: af.append(f"rubberband=pitch={pitch}")
+            if abs(tempo-1)>=0.01: af.append(f"atempo={tempo}")
+            if extra: af.append(extra)
+            ffmpeg(["-i",src,"-af",",".join(af),"-codec:a","libmp3lame","-q:a","3",out])
+            return open(out,"rb").read()
+    except Exception as e:
+        log.warning("voice fx failed: %s",e); return data
 def tts(text, model="female", pitch_override=None, extra_override=None):
     text = (text or "").strip()[:600] or "আসসালামু আলাইকুম, আমি Mahadi Ai"
     lang = "bn" if any("\u0980" <= c <= "\u09ff" for c in text) else "en"
@@ -2873,12 +2921,18 @@ def tts(text, model="female", pitch_override=None, extra_override=None):
     if cfg.get("en_only") and lang == "bn":
         model = cfg["en_only"]
         cfg = dict(VOICE_MODELS[model])
-    if cfg.get("engine")=="elevenlabs" and not pitch_override:
+    global last_tts_engine
+    if not pitch_override:
+        # ElevenLabs first everywhere voice is needed; honest free fallback
         try:
-            return eleven_tts(text, cfg["voice"])
+            data=eleven_tts(text, _eleven_voice_for(model,cfg))
+            last_tts_engine="elevenlabs"
+            return _apply_voice_fx(data,cfg)
         except Exception:
-            model="nabanita" if model=="eleven_female" else "pradeep"
-            cfg=dict(VOICE_MODELS[model])
+            last_tts_engine="free-premium"
+            if cfg.get("engine")=="elevenlabs":
+                model="nabanita" if "female" in model or model.startswith("el_") and model not in ("el_charlie","el_george","el_roger","el_callum","el_brian") else "pradeep"
+                cfg=dict(VOICE_MODELS[model])
     try:
         return _tts_humanized(text, lang, cfg, model)
     except Exception as e:

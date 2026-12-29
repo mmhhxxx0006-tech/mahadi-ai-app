@@ -15,6 +15,7 @@ Email + Password + OTP auth API the login panel already calls:
     POST /api/image              {prompt, image_base64?, mime?}
         Nano Banana (gemini-2.5-flash-image) INSIDE the app; key from
         GEMINI_API_KEY env only, never sent to the browser. 7/day/IP.
+    POST /api/voice              {text, model} ElevenLabs first, free fallback. 20/day/IP.
     POST /api/video              {mode: flow|vids, prompt, duration,
         ratio, scenes, voice, music, text, image_base64?} -> job+ETA
     GET  /api/video/<id>         status + ETA/remaining + engine
@@ -871,6 +872,7 @@ class Handler(BaseHTTPRequestHandler):
                 "video_in_app": bool(_bot),
                 "grok_video": bool(os.environ.get("XAI_API_KEY")),
                 "elevenlabs_env": bool(os.environ.get("ELEVENLABS_API_KEY")),
+                "voice_in_app": bool(_bot),
             })
         elif path.startswith("/api/video/"):
             self._api_video_get(path)
@@ -975,6 +977,37 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_json({"ok": True, "image_base64": out_b64,
                         "mime": out_mime, "remaining": remaining})
+
+    _voice_usage = {}
+    def _api_voice(self, length):
+        if length < 0 or length > MAX_BODY:
+            self.send_json({"ok": False, "error": "request too large"}, 413); return
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(body, dict): raise ValueError
+        except Exception:
+            self.send_json({"ok": False, "error": "bad request"}, 400); return
+        text = str(body.get("text", "")).strip()[:600]
+        model = str(body.get("model", "eleven_female"))
+        if not text:
+            self.send_json({"ok": False, "error": "যে লেখাটা ভয়েসে শুনতে চাও সেটা লেখো।"}, 400); return
+        if not _bot:
+            self.send_json({"ok": False, "error": "ভয়েস সার্ভার এখন তৈরি নয় — বটে /voice দাও।"}, 503); return
+        if model not in _bot.VOICE_MODELS: model = "eleven_female"
+        ip = self._client_ip(); key = (_dhaka_date(), ip)
+        used = self._voice_usage.get(key, 0)
+        if used >= 20:
+            self.send_json({"ok": False, "remaining": 0, "error": "আজকের ভয়েসের লিমিট শেষ (দিনে ২০টা)। কাল আবার পারবে।"}, 429); return
+        self._voice_usage[key] = used + 1
+        try:
+            data = _bot.tts(text, model)
+        except Exception:
+            self.send_json({"ok": False, "error": "⚠️ ভয়েস বানানো গেল না — একটু পরে আবার চেষ্টা করো।"}, 502); return
+        engine = getattr(_bot, "last_tts_engine", "free-premium")
+        self.send_json({"ok": True, "audio_base64": base64.b64encode(data).decode(),
+                        "mime": "audio/mpeg", "engine": engine,
+                        "engine_label": "💎 ElevenLabs আধুনিক ভয়েস" if engine == "elevenlabs" else "🌟 ফ্রি Premium ভয়েস (ElevenLabs কোটা/key নেই)",
+                        "remaining": 20 - used - 1})
 
     def _api_video_get(self, path):
         parts = path.strip("/").split("/")
@@ -1098,6 +1131,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/video":
             self._api_video(length)
+            return
+        if path == "/api/voice":
+            self._api_voice(length)
             return
         if length < 0 or length > MAX_BODY:
             self.send_json({"ok": False, "error": "request too large"}, 413)

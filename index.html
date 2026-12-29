@@ -314,6 +314,7 @@ textarea:focus,select:focus,input:focus{border-color:#a78bfa!important;box-shado
 <div class="grid">
 <button class="card" onclick="tab('chatTab',document.querySelectorAll('nav button')[1])"><span>💬</span>AI চ্যাট<br><small>🎟️ ১ ক্রেডিট</small></button>
 <button class="card" onclick="tab('imageTab',document.querySelectorAll('nav button')[2])"><span>🖼</span>ছবি বানাও<br><small>🎟️ ১০ ক্রেডিট</small></button>
+<button class="card" onclick="tab('voiceTab',document.querySelectorAll('nav button')[2])"><span>🔊</span>ElevenLabs ভয়েস<br><small>🎟️ ৫ ক্রেডিট</small></button>
 <button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3])"><span>🎬</span>Flow Video<br><small>🎟️ সেকেন্ডে ১-৬</small></button>
 <button class="card" onclick="tab('videoTab',document.querySelectorAll('nav button')[3]);setTimeout(()=>document.getElementById('vidsPanel').scrollIntoView({behavior:'smooth'}),80)"><span>🎞</span>Vids ভিডিও<br><small>🎟️ ১২ • দিনে ২০</small></button>
 <button class="card" onclick="tab('portalTab',document.querySelectorAll('nav button')[4])"><span>🌐</span>সব ফিচার<br><small>🎟️ দাম কার্ডে</small></button>
@@ -351,6 +352,14 @@ textarea:focus,select:focus,input:focus{border-color:#a78bfa!important;box-shado
 <div><b>🎬 স্ক্রিপ্ট-টাইটেল</b>ভিডিওর জন্য তৈরি লেখা এক ক্লিকে</div>
 <div><b>🕌 নামাজ-আবহাওয়া</b>প্রতিদিনের দরকারি তথ্য সাথে সাথে</div>
 </div></section>
+
+<section id="voiceTab" class="tab"><h3>🔊 ভয়েস — 💎 ElevenLabs আধুনিক মডেল • অ্যাপের ভিতরেই • 🎟️ ৫ ক্রেডিট</h3><div class="panel">
+<p style="color:var(--mut);margin-top:0">লেখা দিলে <b>💎 ElevenLabs</b> মডেলেই প্রথমে ভয়েস তৈরি হবে — বটে যেতে হবে না। কোটা/key না থাকলে সৎভাবে ফ্রি Premium ভয়েসে চলবে। Free tier মাসে ১০,০০০ character।</p>
+<textarea id="voiceText" rows="3" maxlength="600" placeholder="আসসালামু আলাইকুম, আমি Mahadi Ai"></textarea>
+<p><select id="voiceModel"><option value="eleven_female">💎 ElevenLabs মহিলা</option><option value="eleven_male">💎 ElevenLabs পুরুষ</option><option value="el_sarah">💎 Sarah</option><option value="el_laura">💎 Laura</option><option value="el_charlie">💎 Charlie</option><option value="el_george">💎 George</option><option value="el_roger">💎 Roger</option><option value="el_aria">💎 Aria</option><option value="el_lily">💎 Lily</option><option value="el_brian">💎 Brian</option><option value="el_jessica">💎 Jessica</option><option value="mahfil">📣 মাহফিল মাইকিং</option><option value="waz">🕌 ওয়াজ / হুজুর</option><option value="narrator">🎬 ডকুমেন্টারি বর্ণনা</option></select></p>
+<p style="margin:0"><button class="act" id="voiceBtn" onclick="makeVoice()">🔊 ভয়েস বানাও (🎟️ ৫)</button> <span id="voiceStatus" class="spin"></span></p>
+<div id="voiceOut"></div>
+<p><small>বটেও শুনতে পারো: <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot</a> — /voice লেখা। 📌 ক্রেডিট মজার পয়েন্ট — টাকা বা ক্রিপ্টো নয়।</small></p></div></section>
 
 <section id="imageTab" class="tab"><h3>🍌 ছবি বানাও — Nano Banana (Gemini) • অ্যাপের ভিতরেই • 🎟️ ১০ ক্রেডিট</h3><div class="panel">
 <p style="color:var(--mut);margin-top:0">Prompt লিখে <b>🎨 ছবি বানাও</b> চাপলেই অ্যাপের ভিতরেই <b>🍌 Nano Banana</b> দিয়ে ছবি তৈরি হবে — বটে যেতে হবে না। নিজের ছবি এডিট করতে ছবি বেছে দিয়ে লেখো কী বদলাবে; মানুষের মুখ বদলাবে না।</p>
@@ -626,6 +635,17 @@ const IMG_API=location.hostname.endsWith('onrender.com')?'':'https://mahadi-ai-a
 function imgDayKey(){const d=new Date(Date.now()+6*3600*1000);return 'mai_img_'+d.toISOString().slice(0,10);}
 function imgUsed(){return +localStorage.getItem(imgDayKey())||0;}
 function imgLeftShow(){const e=document.getElementById('imgLeft');if(e)e.textContent=Math.max(0,7-imgUsed());}
+
+async function makeVoice(){const t=document.getElementById('voiceText').value.trim();const st=document.getElementById('voiceStatus');const out=document.getElementById('voiceOut');
+if(!t){st.textContent='আগে লেখাটা লেখো।';return}
+st.textContent='⏳ ভয়েস তৈরি হচ্ছে…';document.getElementById('voiceBtn').disabled=true;
+try{const r=await fetch(IMG_API+'/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,model:document.getElementById('voiceModel').value})});
+const d=await r.json();if(!d.ok){st.textContent=d.error||'ভয়েস হলো না।';return}
+st.textContent='✅ '+d.engine_label+' • আজ বাকি '+d.remaining+'/২০টা';
+out.innerHTML='<audio controls autoplay style="width:100%" src="data:'+d.mime+';base64,'+d.audio_base64+'"></audio><p><a download="mahadi-ai-voice.mp3" href="data:'+d.mime+';base64,'+d.audio_base64+'">📥 ডাউনলোড</a></p>';
+}catch(e){st.textContent='⚠️ সার্ভারে পৌঁছানো গেল না — একটু পরে আবার চেষ্টা করো।'}
+document.getElementById('voiceBtn').disabled=false}
+
 async function makeImage(){const p=document.getElementById('imgPrompt').value.trim();
  const s=document.getElementById('imgStatus'),out=document.getElementById('imgOut'),btn=document.getElementById('imgBtn');
  if(!p)return alert('ছবির বর্ণনা (prompt) লেখো');
