@@ -1,1 +1,7 @@
-# No third-party dependencies: server.py uses only the Python standard library.
+# Mini App auth/static (server.py) is stdlib-only.
+# Bot (bot.py webhook in the same service) needs:
+Pillow>=10.0
+numpy>=1.26
+edge-tts>=6.1
+yt-dlp>=2024.0
+imageio-ffmpeg>=0.5

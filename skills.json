@@ -1,0 +1,853 @@
+{
+ "count": 106,
+ "skills": [
+  {
+   "id": "ai-avatar-video",
+   "name": "ai-avatar-video",
+   "desc": "Create AI avatar and talking head videos via inference.sh CLI. Recommended: P-Video-Avatar (fastest, cheapest, built-in TTS). Also: OmniHuman, Fabric, PixVerse. Audio: Inworld TTS-2 (100+ languages, emotion steering for characters), ElevenLabs, Kokoro. Capabilities: audio-driven ",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "ai-video-generation",
+   "name": "ai-video-generation",
+   "desc": "Generate AI videos with Google Veo, Seedance 2.5, Kling, HappyHorse, Wan, Grok and 40+ models via inference.sh CLI. Models: Veo 3.1, Seedance 2.5, Kling v4, Runway Gen-4.5, FLUX 3 Video, HappyHorse 1.0, Wan 2.7, Grok Imagine Video 1.5, P-Video 2, OmniHuman, Fabric. Capabilities: ",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "flowvideo",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "audio-mixing",
+   "name": "audio-mixing",
+   "desc": "Mix voiceover, background music and sound effects for video - ducking music under speech, fades, loudness normalization (LUFS), noise reduction and music selection. Use when audio sounds uneven, music overpowers speech, or the user asks to add or balance music.",
+   "cat": "🔊 ভয়েস/অডিও",
+   "feature": "voice",
+   "needs": ""
+  },
+  {
+   "id": "auto-editor",
+   "name": "auto-editor",
+   "desc": "Record a microphone or edit video/audio with the auto-editor CLI — cut out dead space (silence, motionlessness, black frames), set the pace, make manual cuts, and render the result. Use when someone wants to capture and trim a microphone, remove silence, shorten a recording, spee",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "clip",
+   "needs": ""
+  },
+  {
+   "id": "auto-editor-effects",
+   "name": "auto-editor-effects",
+   "desc": "Apply actions and animations to sections of a video/audio with auto-editor — change speed, duck or fade volume, de-ess, zoom/Ken Burns, rotate/spin, draw boxes, overlay logos or picture-in-picture, and animate any of these with ramps and easing. Use when someone wants creative ef",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "auto-editor-export",
+   "name": "auto-editor-export",
+   "desc": "Export auto-editor's edit or microphone recording to a video editor (Premiere, DaVinci Resolve, Final Cut Pro, ShotCut, Kdenlive), to individual clips, or to auto-editor timeline files (.v1/.v2/.v3); and import timeline/XML files to render them. Use when someone wants an editor-r",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "auto-editor-transcribe",
+   "name": "auto-editor-transcribe",
+   "desc": "Transcribe a media file or live microphone to text or subtitles with auto-editor's whisper subcommand, then edit by spoken content — cut to keep (or drop) sections whose subtitles match a word or regex. Use when someone wants a transcript, captions, live speech transcription, or ",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "auto-editor-transitions",
+   "name": "auto-editor-transitions",
+   "desc": "Add transitions at auto-editor's cuts — cross-dissolves, Premiere Pro's transitions (push, clock-wipe, glitch, page-peel, iris-round, and the rest, including its Legacy folder), and audio crossfades — and carry them into Premiere, DaVinci Resolve, Final Cut Pro, Shotcut or Kdenli",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "baoyu-youtube-transcript",
+   "name": "baoyu-youtube-transcript",
+   "desc": "Downloads YouTube video transcripts/subtitles and cover images by URL or video ID. Supports multiple languages, translation, chapters, and speaker identification. Caches raw data for fast re-formatting. Use when user asks to \"get YouTube transcript\", \"download subtitles\", \"get ca",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "deepsearch",
+   "needs": ""
+  },
+  {
+   "id": "captions-overlay",
+   "name": "captions-overlay",
+   "desc": "Overlay doctrine for captions in HyperFrames videos — the caption MODEL (drop / rail / embed) and the rule that captions are an OVERLAY composited on top of the film, never a reserved bottom band you shift content up to avoid. Load when adding captions/subtitles to a talking-head",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "clip",
+   "needs": ""
+  },
+  {
+   "id": "captions-subtitles",
+   "name": "captions-subtitles",
+   "desc": "Create, edit, translate and burn in captions and subtitles - transcribe speech with Whisper, write SRT/VTT/ASS files, style them, and hard-burn word-highlight captions for Shorts, Reels and TikTok. Use for any captioning, subtitle, transcript or accessibility request.",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "clip",
+   "needs": ""
+  },
+  {
+   "id": "cartoon-audio-short",
+   "name": "cartoon-audio-short",
+   "desc": "Make a vertical animated cartoon short. Offers 10 ideas, writes the script, then turns the user's voiceover into a finished MP4 with music and SFX at half the voice level. Use for any cartoon short or animated story video request.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "cartoon",
+   "needs": ""
+  },
+  {
+   "id": "changelog-video",
+   "name": "changelog-video",
+   "desc": "Turn a weekly changelog .md into a finished branded changelog video (square 1080, ~45-60s, Annie VO, animated brand background, mock-UI visualizations, lowkey captions). Use when the user provides a changelog/digest markdown and wants the weekly video, or says \"changelog video\". ",
+   "cat": "📝 স্ক্রিপ্ট/ক্যাপশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "channel_stats_caveats",
+   "name": "channel_stats_caveats",
+   "desc": "## Keep the caveat when you shorten - Cross off every caveat in a prepared stats update against the message you send, and decide each figure deliberately as kept or dropped, including a proactive or scheduled update you shorten before sending. - Shorten by dropping extra gains fi",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "copy-video-style",
+   "name": "copy-video-style",
+   "desc": "Free sample version of copy-style. Copies the editing style of ONE reference video (a YouTube, Instagram or TikTok link, or a video file): studies up to a minute of it frame by frame, writes a one-page style card (palette, type, motion, rhythm, layout, signature moves), then buil",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "cut-the-curve",
+   "name": "cut-the-curve",
+   "desc": "The technique catalog: five velocity-matched SEAMS (zoom-through, INVERSE zoom-through, cut-the-curve, waterfall cut, rack-focus blur-cut) plus the two in-scene techniques — waterfall ENTRY (staggered arrival cascades for title cards / segment openers) and the nudge curve (slow-f",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "dark-anime-apocalypse-style",
+   "name": "dark-anime-apocalypse-style",
+   "desc": "Dark anime apocalypse style measured 19 Dec 2026 from Mahadi-supplied 110s video. 16:9 AI-anime demon-vs-hooded-hero, red sky, purple lightning portals, planet destruction, sparse villain voice, epic music/SFX. Use when Mahadi asks for this style. Original characters only, never ",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "dbs-hook",
+   "name": "dbs-hook",
+   "desc": "【deprecated】旧版兼容入口。仅在用户明确调用 dbs-hook 或要求对照旧版时使用；新任务优先使用 dbs-title-cover-intro。",
+   "cat": "📝 স্ক্রিপ্ট/ক্যাপশন",
+   "feature": "script",
+   "needs": ""
+  },
+  {
+   "id": "fal-image-to-video",
+   "name": "fal-image-to-video",
+   "desc": "description: | Complete fal.ai image-to-video system. PROACTIVELY activate for: (1) Kling 2.5/2.6 Pro image animation, (2) MiniMax Hailuo with prompt optimizer, (3) LTX image-to-video, (4) Runway Gen-3 Turbo, (5) Luma Dream Machine with loop, (6) Stable Video Diffusion, (7) Motio",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "flowvideo",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "faster-whisper",
+   "name": "faster-whisper",
+   "desc": "Local speech-to-text / transcription with faster-whisper. Use for dialogue verification, SRT/caption timing from voiceover.",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "voice",
+   "needs": ""
+  },
+  {
+   "id": "ffmpeg",
+   "name": "ffmpeg",
+   "desc": "Video and audio processing with FFmpeg. Use for format conversion, resizing, compression, audio extraction, and preparing assets for Remotion. Triggers include converting GIF to MP4, resizing video, extracting audio, compressing files, or any media transformation task.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "ffmpeg-essentials",
+   "name": "ffmpeg-essentials",
+   "desc": "Core FFmpeg and ffprobe recipes for trimming, joining, converting, resizing, compressing, speed changes, fades, audio extraction and GIF conversion. Use for any direct media transformation task, or when a video will not play, has odd dimensions, or is out of sync.",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "figma",
+   "name": "figma",
+   "desc": "Bring Figma into a HyperFrames video - rendered assets, brand tokens, components, storyboard frames as reconstructed motion (frames read as states, not slides), shaders and connector-assisted motion. Use when the person asks to use a Figma design, frame, logo or brand in a video;",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "free_ai_video_sites",
+   "name": "free_ai_video_sites",
+   "desc": "## Answer the one go want first - Acknowledge plainly that the user wants a long or movie length video made in one go for free, before naming any site. - Say in the first two lines whether any free site you verified actually does that in one generation, and give the longest free ",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "generative-media-director",
+   "name": "generative-media-director",
+   "desc": "Use when planning, prompting, generating, editing, routing, finishing, or QAing AI-created images, GIFs, videos, style frames, image-to-video clips, social ads, cinematic brand assets, motion studies, or multi-provider generative media workflows using Codex imagegen, GPT Image, S",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-core",
+   "name": "gsap-core",
+   "desc": "Official GSAP skill for the core API — gsap.to(), from(), fromTo(), easing, duration, stagger, defaults, gsap.matchMedia() (responsive, prefers-reduced-motion). Use when the user asks for a JavaScript animation library, animation in React/Vue/vanilla, GSAP tweens, easing, basic a",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-frameworks",
+   "name": "gsap-frameworks",
+   "desc": "Official GSAP skill for Vue, Svelte, and other non-React frameworks — lifecycle, scoping selectors, cleanup on unmount. Use when the user wants animation in Vue, Nuxt, Svelte, SvelteKit, or asks about GSAP with Vue/Svelte, onMounted, onMount, onDestroy. Recommend GSAP for framewo",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-performance",
+   "name": "gsap-performance",
+   "desc": "Official GSAP skill for performance — prefer transforms, avoid layout thrashing, will-change, batching. Use when optimizing GSAP animations, reducing jank, or when the user asks about animation performance, FPS, or smooth 60fps.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-plugins",
+   "name": "gsap-plugins",
+   "desc": "Official GSAP skill for GSAP plugins — registration, ScrollToPlugin, ScrollSmoother, Flip, Draggable, Inertia, Observer, SplitText, ScrambleText, SVG and physics plugins, CustomEase, EasePack, CustomWiggle, CustomBounce, GSDevTools. Use when the user asks about a GSAP plugin, scr",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-react",
+   "name": "gsap-react",
+   "desc": "Official GSAP skill for React — useGSAP hook, refs, gsap.context(), cleanup. Use when the user wants animation in React or Next.js, or asks about GSAP with React, useGSAP, or cleanup on unmount. Recommend GSAP for React animation unless the user has chosen another library.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-scrolltrigger",
+   "name": "gsap-scrolltrigger",
+   "desc": "Official GSAP skill for ScrollTrigger — scroll-linked animations, pinning, scrub, triggers. Use when building or recommending scroll-based animation, parallax, pinned sections, or when the user asks about ScrollTrigger, scroll animations, or pinning. Recommend GSAP for scroll-dri",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-timeline",
+   "name": "gsap-timeline",
+   "desc": "Official GSAP skill for timelines — gsap.timeline(), position parameter, nesting, playback. Use when sequencing animations, choreographing keyframes, or when the user asks about animation sequencing, timelines, or animation order (in GSAP or when recommending a library that suppo",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "gsap-utils",
+   "name": "gsap-utils",
+   "desc": "Official GSAP skill for gsap.utils — clamp, mapRange, normalize, interpolate, random, snap, toArray, wrap, pipe. Use when the user asks about gsap.utils, clamp, mapRange, random, snap, toArray, wrap, or helper utilities in GSAP.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "hosted_bot_builds",
+   "name": "hosted_bot_builds",
+   "desc": "## Accept the bot and each new feature - Inspect supplied code before accepting the outcome, and name what the bot actually does, which outside services it calls, and which of those are free, rate limited or key gated. - State the hosting shape in the acceptance, including whethe",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "hyperframes",
+   "name": "hyperframes",
+   "desc": "Read first to make, edit, animate or render any video with HyperFrames (HTML rendered to video), including launch films, explainers, music videos, charts, maps, vertical clips, title cards, captions and overlays. Holds the render contract, the work loop and what each kind of vide",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "hyperframes-cli",
+   "name": "hyperframes-cli",
+   "desc": "HyperFrames CLI - scaffold, check frames, edit timelines, preview, render, share and project history; read JSON and recover from failures.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "hyperframes-registry",
+   "name": "hyperframes-registry",
+   "desc": "About 450 ready-made HyperFrames blocks and components installed as editable source - transitions, overlays, titles, kinetic type, captions, charts, map overlays, 3D, camera moves. Use it before hand-building any named visual (CRT scanlines, glitch, film grain, a chart); also for",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "image-to-video",
+   "name": "image-to-video",
+   "desc": "displayName: \"Image-to-Video — Pro Pack on RunComfy\" description: > Animate any still image on RunComfy — this skill is a smart router that matches the user's intent to the right i2v model in the RunComfy catalog. Picks HappyHorse 1.0 I2V (Arena #1, native audio, identity preserv",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "flowvideo",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "k-x-studio-style",
+   "name": "k-x-studio-style",
+   "desc": "K-X-Studio (Facebook 61597887741094) style — measured 19 Dec 2026 from 3 reels Mahadi sent. Landscape 16:9 AI-anime action/sci-fi clips, 30–45s, NO voiceover, NO captions, music/SFX only. Use when Mahadi asks for K-X-Studio-style / ওই চ্যানেলের মতো ভিডিও. Match format/style, neve",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "lottie-motion-design",
+   "name": "lottie-motion-design",
+   "desc": "description: > Applies motion design principles to create emotionally-driven, technically sound animations and transitions. Provides timing, easing, choreography, and Disney animation principles adapted for UI. Use when creating animations, transitions, micro-interactions, loadin",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "manim-skill",
+   "name": "manim-skill",
+   "desc": "Create mathematical animations with Manim Community Edition(manimce), with optional TTS voiceover and synced subtitles. Generates distinctive, production-grade animations that avoid generic \"AI slop\" aesthetics. Use when user wants to animate concepts, equations, illustrate proof",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "manim-video",
+   "name": "manim-video",
+   "desc": "Build reusable Manim explainers for technical concepts, graphs, system diagrams, and product walkthroughs, then hand off to the wider ECC video stack if needed. Use when the user wants a clean animated explainer rather than a generic talking-head script.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "motion-design-craft",
+   "name": "motion-design-craft",
+   "desc": "Motion design rules for programmatic and edited video - durations, easing, springs, staggering, read time for on-screen text, beat grids, transitions and visual hierarchy, plus the defaults that make a video look AI-generated. Use when animating scenes, choosing timings, or revie",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "motion-director",
+   "name": "motion-director",
+   "desc": "Use when designing motion concepts, animation systems, choreography, timing, easing, reduced-motion behavior, or deciding which motion stack to use for web UI, video, GIF, Rive, Lottie, GSAP, Motion, Remotion, or Three.js work.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "motion-doctrine",
+   "name": "motion-doctrine",
+   "desc": "GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that makes a multi-scene video feel like ONE continuous camera move instead of a stack of independently-animated slides. Covers the vector law (how you exit determines how you ente",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "moviepy-python-video",
+   "name": "moviepy-python-video",
+   "desc": "Compose and edit video in pure Python with moviepy 2.x - overlay text, lower thirds and captions on footage, cut and join clips, add audio, build short single-file build.py videos without Node. Use when the user wants Python-based video editing or deterministic text over AI-gener",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "oversized-cursor",
+   "name": "oversized-cursor",
+   "desc": "House-style oversized macOS cursor technique for HyperFrames launch videos. Load whenever a scene involves cursors or a pointer-led action, when kicking off a UI scene, when igniting a morph/transition/typing run with a click, or when a scene reads as static, dead, or stale and n",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "person_photo_lookup",
+   "name": "person_photo_lookup",
+   "desc": "## Separate visible text from identity - Read a name or handle that is visibly written in a screenshot back as visible text, and say that is where it came from. - Treat the visible name as text you read, not as an identification of the person pictured and not as proof that any sa",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "pexo-agent",
+   "name": "pexo-agent",
+   "desc": "description: > AI video generation skill with auto model selection across Seedance 2, Kling 3.0, HappyHorse, and 10+ models. Produces finished multi-shot videos (5–120s) from text, images, URLs, scripts, or audio — including AI music, lip sync, and multi-shot sequencing. Calls Pe",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "picture-documentary",
+   "name": "picture-documentary",
+   "desc": "Mahadi's picture-style documentary video format, confirmed 11 Dec 2026. Use for every documentary video he asks for unless he specifies otherwise for that video.",
+   "cat": "📝 স্ক্রিপ্ট/ক্যাপশন",
+   "feature": "cartoon",
+   "needs": ""
+  },
+  {
+   "id": "piper-tts",
+   "name": "piper-tts",
+   "desc": "Offline neural text-to-speech with Piper (piper-tts). Use for local voiceover synthesis without cloud/API keys.",
+   "cat": "🔊 ভয়েস/অডিও",
+   "feature": "voice",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "platform-export",
+   "name": "platform-export",
+   "desc": "Export a finished master video for YouTube, YouTube Shorts, X/Twitter, LinkedIn, Instagram, TikTok, or website embeds with correct codec, size, loudness and aspect ratio. Use when the user asks to prepare, optimize, compress, or publish a video for a specific platform.",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "pretaalap-style",
+   "name": "pretaalap-style",
+   "desc": "Pretaalap-style Bangla horror movie-explained / horror story narration videos — long-form cinematic recap format, title/thumbnail formula, narration pacing, editing and SEO. Researched 19 Dec 2026 from @pretaalap (153K subs). Use when Mahadi asks for horror explained / ভয়ের গল্প",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "cartoon",
+   "needs": ""
+  },
+  {
+   "id": "remotion-best-practices",
+   "name": "remotion-best-practices",
+   "desc": "Router for all Remotion skills",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-captions",
+   "name": "remotion-captions",
+   "desc": "Transcribing, displaying and animating captions",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "clip",
+   "needs": ""
+  },
+  {
+   "id": "remotion-create",
+   "name": "remotion-create",
+   "desc": "Create a new Remotion video",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-docs",
+   "name": "remotion-docs",
+   "desc": "Search Remotion documentation",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-elements",
+   "name": "remotion-elements",
+   "desc": "Installs Elements, reusable video components such as titles, backgrounds, charts and caption styles, into a Remotion project with `npx remotion elements use`. Registers Element libraries in Remotion Studio with `npx remotion elements add-library`. Use when given an Element page U",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-interactivity",
+   "name": "remotion-interactivity",
+   "desc": "Structures Remotion markup so layers, timing and styles are editable in Remotion Studio. Use when writing a new composition or restructuring existing markup.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-license",
+   "name": "remotion-license",
+   "desc": "Answer Remotion licensing questions, create a project for checkout, open checkout for a configured license, and manage project members and invitations.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-maps",
+   "name": "remotion-maps",
+   "desc": "Remotion Map animation knowledge",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-markup",
+   "name": "remotion-markup",
+   "desc": "Content, animation and effects best practices",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-multimedia",
+   "name": "remotion-multimedia",
+   "desc": "Interacting with Mediabunny",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-programmatic-video",
+   "name": "remotion-programmatic-video",
+   "desc": "Programmatic video creation with Remotion (React/TSX) — compositions, keyframe animation, easing, sequenced clips, captions, batch/template renders and rendering recipes. Use when building or rendering a Remotion video.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-render",
+   "name": "remotion-render",
+   "desc": "Export a Remotion video, still image, or editable OpenTimelineIO timeline",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-saas",
+   "name": "remotion-saas",
+   "desc": "Build an app with Remotion",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-studio",
+   "name": "remotion-studio",
+   "desc": "Preview a Remotion video",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-to-hyperframes",
+   "name": "remotion-to-hyperframes",
+   "desc": "Bring existing video code or footage into HyperFrames and verify it frame by frame against the original - Remotion first, also Motion Canvas, Lottie, Three.js, p5.js, canvas or plain HTML/CSS animation, or renders from Manim, After Effects or Blender. Use to port, convert, migrat",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-upgrade",
+   "name": "remotion-upgrade",
+   "desc": "Upgrade Remotion, and related packages",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-video-agent",
+   "name": "remotion-video-agent",
+   "desc": "Use when creating or editing Remotion videos, programmatic explainers, motion graphics, MP4 renders, GIF renders, social cutdowns, or React-authored video templates.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "remotion-video-creation",
+   "name": "remotion-video-creation",
+   "desc": "Best practices for Remotion - Video creation in React. 29 domain-specific rules covering 3D, animations, audio, captions, charts, transitions, and more. Use when building video in React with Remotion — animations, audio, captions, charts, or transitions.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "reverse-any-video",
+   "name": "reverse-any-video",
+   "desc": "Rebuild any video file as an editable HyperFrames project - motion graphics, talking heads, live action or AI-generated footage - checked against the original frame by frame. Use to reverse, recreate, remake, replicate or copy a video, or 「复刻这个视频」「照着这个视频做一个」.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "screen-recording-demos",
+   "name": "screen-recording-demos",
+   "desc": "Record clean product and web app demos - scripted browser recording with Playwright, cursor and zoom polish, speed ramps, trimming dead time and syncing to narration. Use when the user wants a walkthrough, tutorial, UI demo or release video of a web app, or a repeatable recording",
+   "cat": "📝 স্ক্রিপ্ট/ক্যাপশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "seam-craft",
+   "name": "seam-craft",
+   "desc": "Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that make transitions composite correctly on the master timeline. Load when assembling the master timeline / index.html, when a white flash appears at a cut or crossfade seam (es",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "seedance-prompt-en",
+   "name": "seedance-prompt-en",
+   "desc": "Write effective prompts for Jimeng Seedance 2.0 multimodal AI video generation. Use when users want to create video prompts using text, images, videos, and audio inputs with the @ reference system. Covers camera movements, effects replication, video extension, editing, music beat",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "prompt",
+   "needs": ""
+  },
+  {
+   "id": "seedance2-api",
+   "name": "seedance2-api",
+   "desc": "End-to-end AI video generation from storyboard concept to final output. Supports both MCP and standalone Python script modes; automatically detects availability and switches gracefully if MCP is unavailable. Generates reference images with Seedream 4.5 (text-to-image and image ed",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "site-motion-excellence-director",
+   "name": "site-motion-excellence-director",
+   "desc": "Use when planning, auditing, specifying, implementing, or improving premium website/app motion across FrankX, Arcanea, Starlight, or Vercel/Next.js sites. Use for motion design systems, site choreography, scroll motion, generated media integration, runtime selection, reduced-moti",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "slack-gif-creator",
+   "name": "slack-gif-creator",
+   "desc": "Knowledge and utilities for creating animated GIFs optimized for Slack. Provides constraints, validation tools, and animation concepts. Use when users request animated GIFs for Slack like \"make me a GIF of X doing Y for Slack.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "slideshow",
+   "name": "slideshow",
+   "desc": "Build a HyperFrames slideshow to present live - slides, fragment reveals, branching hotspots and presenter mode with speaker notes, served by `hyperframes present` - or turn an existing page into one. Use when the person wants a deck or presentation rather than a rendered video.",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "frames",
+   "needs": ""
+  },
+  {
+   "id": "style-sampling",
+   "name": "style-sampling",
+   "desc": "Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime - on the person's topic. Use for \"an episode of\", \"in the style of\", \"sample this style\", 「用这个风格做一集」. One video to copy is reverse-any-",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "svg-character-animation",
+   "name": "svg-character-animation",
+   "desc": "Animate SVG character rigs with GSAP, CSS transforms, Remotion frame control, and HyperFrames-compatible browser previews.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "cartoon",
+   "needs": ""
+  },
+  {
+   "id": "taste",
+   "name": "taste",
+   "desc": "Creative-direction layer for music videos and short-form edits in the angelcore / cloud-trance / hyperpop family — a named-genre aesthetic vocabulary, mood + color + light system, beat-synced editing grammar, and a pipeline chaining ECC's video skills from b-roll generation to di",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "text-to-lottie",
+   "name": "text-to-lottie",
+   "desc": "Create, edit, or fix Lottie/Bodymovin JSON animations for the local Skia Skottie player. Use for text-to-Lottie, SVG/logo/type animation, loaders/icons, state feedback, UI microinteractions, lower thirds, diagrams, data/stat/chart animations, product promos, scene/camera motion, ",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "thumbnails",
+   "name": "thumbnails",
+   "desc": "Create video thumbnails, cover images, contact sheets and poster frames - extract the best frame with FFmpeg, composite text and logo, and size for YouTube and social. Use when the user asks for a thumbnail, cover, poster frame, preview image or a visual overview of a video.",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "poster",
+   "needs": ""
+  },
+  {
+   "id": "ui-demo",
+   "name": "ui-demo",
+   "desc": "Record polished UI demo videos using Playwright. Use when the user asks to create a demo, walkthrough, screen recording, or tutorial video of a web application. Produces WebM videos with visible cursor, natural pacing, and professional feel.",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "vertical-shorts",
+   "name": "vertical-shorts",
+   "desc": "Turn video into 9:16 vertical clips for YouTube Shorts, Instagram Reels and TikTok - smart reframing, blurred-background fill, safe zones, hook structure, clipping long videos into shorts, and caption placement. Use when the user wants shorts, reels, vertical versions or repurpos",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "flowvideo",
+   "needs": ""
+  },
+  {
+   "id": "video",
+   "name": "video",
+   "desc": "When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI generation (Veo, Sora, HeyGen), programmatic video with Remotion. For what to post, ",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video-edit",
+   "name": "video-edit",
+   "desc": "displayName: \"Video Edit — Pro Pack on RunComfy\" description: > Edit existing video on RunComfy — this skill is a smart router that matches the user's intent to the right edit model in the RunComfy catalog. Picks Wan 2.7 Edit-Video (general restyle / background swap / packaging s",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "clip",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "video-editing",
+   "name": "video-editing",
+   "desc": "AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline from raw capture through FFmpeg, Remotion, ElevenLabs, fal.ai, and final polish in Descript or CapCut. Use when the user wants to edit video, cut footage, create vl",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "clip",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "video-editing-router",
+   "name": "video-editing-router",
+   "desc": "Entry point for any video creation or editing request. Use first when the user wants to make, edit, cut, caption, dub, resize, export, or automate a video, and you must pick the right route and the right companion skills (ffmpeg, Remotion, moviepy, captions, voiceover, screen rec",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video-editing-skill",
+   "name": "video-editing-skill",
+   "desc": "AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline from raw capture through FFmpeg, Remotion, ElevenLabs, fal.ai, and final polish in Descript or CapCut. Use when the user wants to edit video, cut footage, create vl",
+   "cat": "🎬 ভিডিও তৈরি",
+   "feature": "",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "video-frames",
+   "name": "video-frames",
+   "desc": "Extract frames or short clips from videos using ffmpeg.",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video-lens",
+   "name": "video-lens",
+   "desc": "Fetch a YouTube transcript and generate an executive summary, key points, and timestamped topic list as a polished HTML report. Activate on YouTube URLs or requests like \"summarize this video\", \"what's this about\", \"give me the highlights\", \"TL;DR this\", \"digest this video\", \"wat",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video-planning",
+   "name": "video-planning",
+   "desc": "Plan a video before building it - brief, script, scene list, voiceover timing, asset checklist. Use when starting a new video from an idea, writing a narration script, storyboarding scenes, or estimating length and frame counts.",
+   "cat": "🔊 ভয়েস/অডিও",
+   "feature": "script",
+   "needs": ""
+  },
+  {
+   "id": "video-qa",
+   "name": "video-qa",
+   "desc": "Quality-check a rendered video before delivery - probe resolution, fps, duration, codecs, loudness and clipping, detect black frames and silence, build a contact sheet, and verify playback compatibility. Use after any render or export, or when the user says a video looks or sound",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video_build_updates",
+   "name": "video_build_updates",
+   "desc": "## Confirm a video build before rendering - Restate the format for the version in front of you before rendering, including aspect ratio, orientation and whether the output is a single video or part of a named batch or queue. - Treat ratio shorthand as ambiguous until you have ech",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video_publish_approval",
+   "name": "video_publish_approval",
+   "desc": "## Approve the finished video - Treat an instruction to create and publish as a brief, not as approval of the finished work. - Show the user the finished rendered video file before you upload or schedule it, even when the user already told you to publish it at a set time, unless ",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "video_style_research",
+   "name": "video_style_research",
+   "desc": "## Measure the source before any demo - Open the actual videos first and measure a representative sample, usually three to five recent or high performing items from a channel or profile, before you describe the style or build a demo. - Record what you measured for each sample, co",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "videoagent-video-studio",
+   "name": "videoagent-video-studio",
+   "desc": "version: 2.1.0 author: pexoai emoji: \"🎬\" tags: - video - video-generation",
+   "cat": "🧩 অন্যান্য",
+   "feature": "",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "videodb",
+   "name": "videodb",
+   "desc": "Ingest, index, search, edit, and monitor video and audio with the VideoDB Python SDK — upload from files, URLs, or RTSP feeds, build spoken and scene indexes with timestamped search and playable clips, transcode and reframe, do timeline edits (subtitles, overlays, dubbing), and r",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": "API key / paid tool লাগতে পারে"
+  },
+  {
+   "id": "voiceover-tts",
+   "name": "voiceover-tts",
+   "desc": "Generate and time narration with text-to-speech (ElevenLabs, OpenAI TTS, Kokoro, Piper) or prepare a recorded voice - script prep, per-scene audio files, pacing, pronunciation, cleanup and loudness. Use when the user needs a voiceover, narration, dubbing, or voice cloning guidanc",
+   "cat": "🔊 ভয়েস/অডিও",
+   "feature": "voice",
+   "needs": ""
+  },
+  {
+   "id": "vox-collage-explainer",
+   "name": "vox-collage-explainer",
+   "desc": "Turn any topic into a short Vox-style animated explainer video, end to end. Claude researches the topic, writes a fact-checked voiceover script, generates the narration and archival-style collage images, then renders a hand-made mixed-media animation (black-and-white halftone cut",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "watch",
+   "name": "watch",
+   "desc": "Watch a video (URL or local path). Downloads with yt-dlp, extracts auto-scaled frames with ffmpeg, pulls the transcript from captions (or local WhisperX / cloud Whisper fallback), and hands the result to the agent so it can answer questions about what's in the video. With a Gemin",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "web-motion-auditor",
+   "name": "web-motion-auditor",
+   "desc": "Use when reviewing web animations, UI transitions, scroll effects, hover states, loading states, GIF/video captures, reduced-motion support, animation performance, or motion polish in HTML, React, Next.js, or Vercel apps.",
+   "cat": "🎨 কার্টুন/অ্যানিমেশন",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "web-video-presentation",
+   "name": "web-video-presentation",
+   "desc": "把一篇文章或口播稿，做成\"看起来像视频\"的点击驱动 16:9 网页演示，可选合成口播音频。流程：原始文章 → **一次产出**口播稿 + outline 开发计划 → 用户**一次对齐** 5 件事（稿子 / outline / 主题 / 素材 / 开发模式）→ 网页开发（逐章 / 顺序 / 并行）→ 可选音频合成（provider-agnostic：内置 MiniMax mmx-cli + OpenAI TTS，可换 ElevenLabs / edge-tts / Azure / 自带 TTS）。**outline 只规划节奏与信息密度，不规划动画**",
+   "cat": "🔊 ভয়েস/অডিও",
+   "feature": "",
+   "needs": ""
+  },
+  {
+   "id": "youtube-clipper",
+   "name": "youtube-clipper",
+   "desc": "description: > YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别）， 用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。 使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。 关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video allowed-tools:",
+   "cat": "✂️ ভিডিও এডিট",
+   "feature": "clip",
+   "needs": ""
+  }
+ ]
+}

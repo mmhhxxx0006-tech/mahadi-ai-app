@@ -1,0 +1,25 @@
+# Never commit user data / secrets (public repo)
+accounts.json
+accounts.json.tmp
+confirmed_users.json
+users.json
+stats.json
+admin_ids.json
+settings.json
+referrals.json
+points.json
+flow_credits.json
+feature_credits.json
+logged_in_users.json
+flow_settings.json
+voice_prefs.json
+voice_clone.json
+font_prefs.json
+image_prefs.json
+vids_usage.json
+vids_settings.json
+tempmail.json
+state.json
+*.bak*
+__pycache__/
+*.pyc

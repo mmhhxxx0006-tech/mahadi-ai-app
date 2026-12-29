@@ -1,7 +1,11 @@
-# Render Blueprint for the Mahadi Ai Mini App backend.
-# Repo root must contain: index.html, profile-photo.jpg, server.py,
-# requirements.txt, render.yaml (this file). No secrets in this file:
-# TELEGRAM_BOT_TOKEN is entered only in the Render dashboard.
+# Render Blueprint: Mahadi Ai Mini App backend + Telegram bot webhook
+# in ONE free web service (Mahadi chose free webhook 29 Dec 2026;
+# first message after idle sleep can take ~1 minute).
+# Repo root: index.html, profile-photo.jpg, server.py, bot.py,
+# cartoon2d.py, edge_tts_helper.py, skills.json, fonts/,
+# mahadi-ai-binance-nft-package.zip, requirements.txt, render.yaml.
+# NO secrets in this file/repo (public): every key below is entered
+# only by Mahadi in the Render dashboard, one variable at a time.
 services:
   - type: web
     name: mahadi-ai-app
@@ -11,17 +15,34 @@ services:
     startCommand: python server.py
     healthCheckPath: /api/health
     envVars:
-      # Optional: enables OTP delivery to linked Telegram accounts.
-      # sync: false = Render asks for the value in the dashboard;
-      # leave it empty to run without Telegram OTP delivery.
+      # REQUIRED for bot webhook + Telegram OTP delivery.
       - key: TELEGRAM_BOT_TOKEN
         sync: false
-      # Optional: OTP to Gmail/email. Set ALL of SMTP_HOST/SMTP_USER/
-      # SMTP_PASS in the dashboard to enable; leave empty and OTP
-      # goes to Telegram only (UI says so honestly). Gmail example:
-      # SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_USER=<gmail>,
-      # SMTP_PASS=<Gmail App Password, NOT the real password>,
-      # SMTP_FROM=<gmail>. Never commit these values.
+      # REQUIRED: secret_token given to Telegram setWebhook; the
+      # /telegram/webhook endpoint rejects requests without it.
+      - key: WEBHOOK_SECRET
+        sync: false
+      # REQUIRED for AI brain/image/music/deep search (Gemini only).
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional: voice-message transcription (Groq Whisper).
+      - key: GROQ_API_KEY
+        sync: false
+      # Optional: ElevenLabs voice/clone (needs key permissions on).
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      # Bot admin Telegram IDs, comma-separated (not a secret).
+      - key: ADMIN_IDS
+        sync: false
+      - key: MINIAPP_URL
+        value: https://mahadi-ai-app.onrender.com
+      # Bot state dir. Render free filesystem is EPHEMERAL: users,
+      # credits/points, follow confirmations, settings reset on
+      # redeploy/restart. Paid disk would fix this (not chosen).
+      - key: DATA_DIR
+        value: /tmp/mahadi-bot-data
+      # Optional Gmail OTP: set ALL of SMTP_HOST/SMTP_USER/SMTP_PASS
+      # in the dashboard (Gmail App Password, never real password).
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -32,9 +53,6 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
-      # Account store location. Render free filesystem is ephemeral:
-      # accounts are lost on redeploy/restart. With a paid persistent
-      # disk mounted at /data, change this to /data/accounts.json.
       - key: AUTH_DATA_FILE
         value: /tmp/mahadi-accounts.json
       - key: CORS_ORIGIN

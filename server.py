@@ -44,6 +44,17 @@ need a Render persistent disk (paid) or an external database; point
 AUTH_DATA_FILE at the disk mount if one is added.
 
 Binds 0.0.0.0:$PORT (Render sets PORT; default 10000 locally).
+
+Telegram webhook (Mahadi chose Render free webhook 29 Dec 2026):
+    POST /telegram/webhook   Telegram update JSON
+Same free service also runs the bot (bot.py imported from repo root):
+follow gate only, Gemini-only brain, Nano Banana images, credits.
+Auth: X-Telegram-Bot-Api-Secret-Token must equal WEBHOOK_SECRET env
+(setWebhook secret_token); endpoint refuses (503) until both
+WEBHOOK_SECRET and TELEGRAM_BOT_TOKEN are set in the dashboard.
+Updates are handled in a thread; 200 is returned immediately.
+Free instance sleeps when idle: first message can take ~1 minute.
+Bot state lives in DATA_DIR (/tmp on Render = ephemeral, resets).
 """
 import hashlib
 import hmac
@@ -52,6 +63,7 @@ import os
 import re
 import secrets
 import smtplib
+import sys
 import ssl
 import threading
 import time
@@ -73,6 +85,26 @@ STATIC_FILES = {
 }
 EMAIL_RE = re.compile(r"[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}")
 REFER_BONUS_TOKENS = 1000  # fun tokens only, not money/crypto
+VERSION = "webhook-v1"  # deploy marker shown by /api/health
+WEBHOOK_PATH = "/telegram/webhook"
+WEBHOOK_MAX_BODY = 1024 * 1024
+_seen_updates = set()
+_seen_lock = threading.Lock()
+_bot = None
+_bot_import_error = ""
+try:
+    if BASE not in sys.path:
+        sys.path.insert(0, BASE)
+    import bot as _bot_module
+    _bot = _bot_module
+except Exception as _e:  # auth/static must keep working even if bot breaks
+    _bot_import_error = f"{type(_e).__name__}: {_e}"[:200]
+
+def _run_update(upd):
+    try:
+        _bot.handle_update(upd)
+    except Exception:
+        pass  # bot logs internally; never fail the webhook response
 
 
 def norm_email(email):
@@ -537,6 +569,10 @@ class Handler(BaseHTTPRequestHandler):
                     os.environ.get("TELEGRAM_BOT_TOKEN")),
                 "otp_delivery": smtp_configured() or bool(
                     os.environ.get("TELEGRAM_BOT_TOKEN")),
+                "version": VERSION,
+                "bot_webhook": bool(_bot and os.environ.get("WEBHOOK_SECRET")
+                                    and os.environ.get("TELEGRAM_BOT_TOKEN")),
+                "bot_import_ok": bool(_bot),
             })
         elif path in STATIC_FILES:
             name, ctype = STATIC_FILES[path]
@@ -549,12 +585,46 @@ class Handler(BaseHTTPRequestHandler):
             # Whitelist only: server.py, accounts.json etc. never served.
             self.send_json({"error": "not found"}, 404)
 
+    def _telegram_webhook(self, length):
+        secret = os.environ.get("WEBHOOK_SECRET", "")
+        if not secret or not os.environ.get("TELEGRAM_BOT_TOKEN") or not _bot:
+            self.send_json({"ok": False, "error": "webhook not configured"}, 503)
+            return
+        given = self.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+        if not hmac.compare_digest(given, secret):
+            self.send_json({"ok": False, "error": "forbidden"}, 403)
+            return
+        if length < 0 or length > WEBHOOK_MAX_BODY:
+            self.send_json({"ok": False, "error": "request too large"}, 413)
+            return
+        try:
+            upd = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(upd, dict):
+                raise ValueError("bad update")
+        except Exception:
+            self.send_json({"ok": False, "error": "bad request"}, 400)
+            return
+        uid = upd.get("update_id")
+        with _seen_lock:
+            duplicate = uid in _seen_updates
+            if uid is not None:
+                _seen_updates.add(uid)
+                if len(_seen_updates) > 5000:
+                    _seen_updates.clear(); _seen_updates.add(uid)
+        if not duplicate:
+            threading.Thread(target=_run_update, args=(upd,),
+                             daemon=True).start()
+        self.send_json({"ok": True})
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         try:
             length = int(self.headers.get("Content-Length", 0))
         except ValueError:
             length = 0
+        if path == WEBHOOK_PATH:
+            self._telegram_webhook(length)
+            return
         if length < 0 or length > MAX_BODY:
             self.send_json({"ok": False, "error": "request too large"}, 413)
             return
@@ -641,7 +711,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("PORT", "10000"))
-    print(f"Mahadi Ai backend on 0.0.0.0:{port}", flush=True)
+    print(f"Mahadi Ai backend on 0.0.0.0:{port} version={VERSION} "
+          f"bot_import_ok={bool(_bot)} {_bot_import_error}", flush=True)
+    if _bot and os.environ.get("TELEGRAM_BOT_TOKEN"):
+        threading.Thread(target=_bot.setup_bot_profile, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 
