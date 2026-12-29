@@ -1,7 +1,7 @@
 <!doctype html><html lang="bn" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Mahadi Ai — তোমার AI এজেন্ট</title>
-<meta name="description" content="Mahadi Ai Mini App v5 — Portal — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
+<meta name="description" content="Mahadi Ai Mini App v6 — Portal — চ্যাট, ছবি, ভিডিও, স্ক্রিপ্ট, টাইটেল সব এক জায়গায়">
 <meta name="theme-color" content="#070b1d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atma:wght@500;600;700&family=Baloo+Da+2:wght@500;600;700;800&family=Galada&family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
@@ -218,6 +218,31 @@ input::placeholder,textarea::placeholder{font-family:var(--font-body)}
 .login-ad .ad-cta .ad-chan{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
 .login-ad .ad-note{margin:11px 0 0;font-size:12.5px;color:#e0e7ff;line-height:1.55}
 @media(max-width:380px){.login-ad{padding:17px 14px 14px}.login-ad h4{font-size:24px}.login-ad .ad-ava{width:56px;height:56px}.login-ad .ad-code{margin-left:0;width:100%}}
+
+/* ===== Mahadi Ai v6 modern polish (29 Dec 2026) ===== */
+:root{--grad:linear-gradient(135deg,#0ea5e9,#8b5cf6 45%,#ec4899 80%,#f59e0b);--glow:0 12px 34px rgba(139,92,246,.45)}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(236,72,153,.20),transparent 60%),radial-gradient(800px 480px at -10% 25%,rgba(14,165,233,.20),transparent 60%),var(--bg)}
+h1{font-family:'Galada','Baloo Da 2',sans-serif;font-size:42px;letter-spacing:.5px;filter:drop-shadow(0 6px 22px rgba(168,85,247,.45))}
+h3{position:relative;padding-left:14px}
+h3::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:99px;background:var(--grad)}
+.panel,.portal-hero{position:relative;overflow:hidden;border-radius:28px}
+.panel::before,.portal-hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(56,189,248,.65),rgba(167,139,250,.25),rgba(244,114,182,.65));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card,.suggest button,.feat div,.chip{transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s}
+.card:hover,.suggest button:hover{transform:translateY(-4px) scale(1.02);box-shadow:var(--glow);border-color:rgba(167,139,250,.7)}
+.card span{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(139,92,246,.5);border:0}
+button.act,.sendbtn,nav button.on,#gate button{background:var(--grad);background-size:180% auto;animation:shine 4s linear infinite;box-shadow:var(--glow)}
+button.act:hover{transform:translateY(-2px)}
+nav{border-radius:28px;box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 0 1px rgba(167,139,250,.25),0 0 34px rgba(139,92,246,.35)}
+nav button{transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+nav button.on{transform:translateY(-3px)}
+.hero figure{border-radius:28px;box-shadow:0 22px 48px rgba(0,0,0,.45),0 0 30px rgba(139,92,246,.35)}
+.topbar{box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.balance{background:linear-gradient(90deg,#fbbf24,#f472b6,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gate .box{border-radius:32px;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 44px rgba(139,92,246,.4)}
+#gate h2{font-family:'Galada','Baloo Da 2',sans-serif;font-size:30px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+textarea:focus,select:focus,input:focus{border-color:#a78bfa!important;box-shadow:0 0 0 3px rgba(167,139,250,.35)!important}
+::-webkit-scrollbar{width:0;height:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <div id="gate"><div class="box">

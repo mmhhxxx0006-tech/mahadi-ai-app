@@ -248,7 +248,7 @@ def api(method, params=None, files=None, timeout=90):
         return json.loads(r.read())
 
 MENU = {"inline_keyboard": [
- [{"text": "💬 AI চ্যাট •🎟️১", "callback_data": "chat"}, {"text": "🖼 ছবি বানাও •🎟️১০", "callback_data": "image"}],
+ [{"text": "💬 AI চ্যাট ✨ •🎟️১", "callback_data": "chat"}, {"text": "🍌 Nano Banana ছবি •🎟️১০", "callback_data": "image"}],
  [{"text": "🎬 Flow Video •🎟️১০-৯০", "callback_data": "flowvideo"}, {"text": "✂️ ভিডিও ক্লিপ •🎟️৮", "callback_data": "clip"}],
  [{"text": "🎞 Vids ভিডিও •🎟️১২ • দিনে ২০", "callback_data": "vids"}, {"text": "🎨 2D কার্টুন •🎟️২০", "callback_data": "cartoon"}],
  [{"text": "🧩 Skills • ফ্রি/🎟️৪", "callback_data": "skills"}, {"text": "🎟️ Credits / দাম", "callback_data": "flowcredits"}],
@@ -256,7 +256,7 @@ MENU = {"inline_keyboard": [
  [{"text": "🔊 ভয়েস •🎟️৫", "callback_data": "voice"}, {"text": "🌐 অনুবাদ •🎟️২", "callback_data": "translate"}],
  [{"text": "🎵 গান •🎟️১৫", "callback_data": "music"}, {"text": "💎 Assets • ফ্রি", "callback_data": "assets"}, {"text": "✅ Task • ফ্রি", "callback_data": "tasks"}],
  [{"text": "✍️ ক্যাপশন •🎟️৩", "callback_data": "caption"}, {"text": "🎬 স্ক্রিপ্ট •🎟️৬", "callback_data": "script"}],
- [{"text": "📚 পড়াশোনা •🎟️৪", "callback_data": "study"}, {"text": "📖 গল্প •🎟️৬", "callback_data": "story"}, {"text": "✨ Prompt •🎟️৪", "callback_data": "prompt"}],
+ [{"text": "📚 পড়াশোনা •🎟️৪", "callback_data": "study"}, {"text": "❓ কুইজ •🎟️৩", "callback_data": "quiz"}, {"text": "✨ Prompt •🎟️৪", "callback_data": "prompt"}],
  [{"text": "🔑 Keyword •🎟️৩", "callback_data": "keyword"}, {"text": "💻 Code •🎟️৮", "callback_data": "code"}, {"text": "#️⃣ হ্যাশট্যাগ •🎟️১", "callback_data": "hashtag"}],
  [{"text": "🔎 Deep Search •🎟️৮", "callback_data": "deepsearch"}, {"text": "👤 নাম সার্চ •🎟️২", "callback_data": "socialsearch"}],
  [{"text": "🌦 আবহাওয়া •🎟️১", "callback_data": "weather"}, {"text": "🕌 নামাজ •🎟️১", "callback_data": "prayer"}],
@@ -275,21 +275,30 @@ TELEGRAM_URL="https://t.me/mahadiai001"
 # links above, one Start button below. No login page, no follow
 # block: pressing Start enters the bot directly.
 START_KEYBOARD={"inline_keyboard":[
- [{"text":"▶️ YouTube সাবস্ক্রাইব করো","url":YOUTUBE_URL}],
- [{"text":"👍 Facebook পেজ ফলো করো","url":FACEBOOK_URL}],
- [{"text":"🎵 TikTok ফলো করো","url":TIKTOK_URL}],
- [{"text":"📢 Telegram চ্যানেল জয়েন করো","url":TELEGRAM_URL}],
- [{"text":"▶️ Start / শুরু করো","callback_data":"start_enter"}]]}
+ [{"text":"▶️ YouTube","url":YOUTUBE_URL},{"text":"👍 Facebook","url":FACEBOOK_URL}],
+ [{"text":"🎵 TikTok","url":TIKTOK_URL},{"text":"📢 Telegram চ্যানেল","url":TELEGRAM_URL}],
+ [{"text":"✨▶️ Start / শুরু করো ▶️✨","callback_data":"start_enter"}]]}
 FOLLOW_KEYBOARD=START_KEYBOARD
-START_TEXT=("আসসালামু আলাইকুম! 👋 আমি Mahadi Ai।\n\n"
+DIVIDER="━━━━━━━━━━━━━━━━━━━━"
+START_TEXT=(
+ "✨🤖✨ <b>Mahadi Ai</b> ✨🤖✨\n"
+ +DIVIDER+"\n"
+ "আসসালামু আলাইকুম! 👋 আমি <b>Mahadi Ai</b> — তোমার অত্যাধুনিক AI এজেন্ট।\n\n"
+ "🌟 <b>যা যা করতে পারি</b> 🌟\n"
+ "💬 বাংলাসহ সব ভাষায় AI চ্যাট\n"
+ "🍌 Nano Banana দিয়ে সুন্দর ছবি (দিনে ৭টা)\n"
+ "🎬 Flow Video + 🎞 Vids ভিডিও\n"
+ "🔊 ভয়েস • 📖 গল্প • 🎬 স্ক্রিপ্ট • 📚 পড়াশোনা\n"
+ +DIVIDER+"\n"
  "📢 আমাদের Telegram চ্যানেলে জয়েন করো — চ্যানেলের ভিতরে একটা কোড দেওয়া আছে। সেই কোডটা বটের প্রোমো কোড সেকশনে পেস্ট করলেই ৫,০০০ কয়েন ফ্রি পাবে!\n"
- "🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000\n"
- "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের ভিতরের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
- "উপরে আমাদের চ্যানেল/পেজের লিংক রইল।\n"
- "👇 নিচের Start বাটনে চাপ দিলেই সরাসরি বটে ঢুকবে।")
+ "🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: <code>MAHADI5000</code>\n"
+ "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের ভিতরের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n"
+ +DIVIDER+"\n"
+ "❤️ উপরে আমাদের চ্যানেল/পেজের লিংক রইল।\n"
+ "👇 <b>নিচের Start বাটনে চাপ দিলেই সরাসরি বটে ঢুকবে</b> — লগইন লাগবে না!")
 FOLLOW_TEXT=START_TEXT
 def send_start_screen(chat, prefix=""):
-    return send_text(chat, prefix+START_TEXT, reply_markup=START_KEYBOARD)
+    return send_text(chat, prefix+START_TEXT, reply_markup=START_KEYBOARD, parse_mode="HTML")
 def send_follow(chat):
     return send_start_screen(chat)
 def handle_start_enter(chat, prefix=""):
@@ -298,11 +307,15 @@ def handle_start_enter(chat, prefix=""):
     # pasting the channel code in the promo code section.
     confirmed_users.add(chat); save_confirmed()
     bal=feature_balance(chat)
-    bonus=f"🪙 তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n\n"
-    send_text(chat, prefix+bonus+
-              "আসসালামু আলাইকুম! 👋 আমি Mahadi Ai, তোমার আধুনিক AI এজেন্ট।\n"
-              "কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো। ছবি-ভিডিওও বানাতে পারি।\n"
-              "👥 বন্ধুদের ডাকতে তোমার নিজের রেফারেল লিংক পেতে /ref দাও।", menu=True)
+    bonus=f"🪙 <b>তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}</b> ✨\n"
+    send_text(chat, prefix+
+              "✨🤖✨ <b>স্বাগতম Mahadi Ai-তে!</b> ✨🤖✨\n"+DIVIDER+"\n"
+              "আসসালামু আলাইকুম! 👋 আমি <b>Mahadi Ai</b>, তোমার অত্যাধুনিক AI এজেন্ট।\n"
+              "💬 কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো।\n"
+              "🍌 ছবি • 🎬 ভিডিও • 🔊 ভয়েস • 📖 গল্প — সবই বানাতে পারি।\n"
+              +DIVIDER+"\n"+bonus+
+              "👥 বন্ধুদের ডাকতে তোমার রেফারেল লিংক পেতে /ref দাও।\n"
+              "👇 নিচে ফিচার বেছে নাও, তারপর শুধু প্রম্পট লেখো!", menu=True, parse_mode="HTML")
     send_open_app(chat)
 
 CONFIRMED_FILE=os.path.join(DATA_DIR,"confirmed_users.json")
@@ -445,8 +458,10 @@ PROMO_CODE_HASHES={"bb39abf019126dc0c1cb1c166126bd123c8fce0bb9cea33a41e12c36bf94
              "5c064d88656a9a32190a655645bbf66312eb8cc42886f9a19a425f8cb7bb1efd": {"amount": 5000, "expires": "2027-01-28", "limit": 100}}
 PROMO_POSTED_CODE="MAHADI5000"
 PROMO_CHANNEL_TEXT=(
- "🎟️ প্রোমো কোড: <code>MAHADI5000</code> — কোডটা কপি করে এখানেই পেস্ট করে পাঠাও, ৫,০০০ কয়েন ফ্রি পাবে (একবারই)!\n"
+ "🎁✨ <b>প্রোমো কোড</b> ✨🎁\n"+DIVIDER+"\n"
+ "🎟️ প্রোমো কোড: <code>MAHADI5000</code> — কোডটা কপি করে এখানেই পেস্ট করে পাঠাও, <b>৫,০০০ কয়েন ফ্রি</b> পাবে (একবারই)!\n"
  "📢 আমাদের Telegram চ্যানেলেও একটা কোড দেওয়া আছে — চ্যানেল জয়েন করে সেই কোডটাও এখানে বসাতে পারো: "+TELEGRAM_URL+"\n"
+ +DIVIDER+"\n"
  "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
 PROMO_CHANNEL_KEYBOARD={"inline_keyboard":[
  [{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
@@ -517,9 +532,9 @@ def redeem_promo(chat, code):
     return ("ok",amt,feature_balance(chat))
 def send_points(chat):
     bal=feature_balance(chat)
-    send_text(chat, f"🪙 তোমার টোকেন/ক্রেডিট ব্যালেন্স: {bal}\n\n🧩 এই টোকেন দিয়েই ফিচার চলবে — ছবি ১০, কার্টুন ২০, চ্যাট ১ টোকেন করে কাটবে।\n⭐ এটা শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000 — প্রোমো কোড সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি (একবারই)। চ্যানেলেও কোড আছে: "+TELEGRAM_URL,
+    send_text(chat, f"🪙✨ <b>তোমার টোকেন/ক্রেডিট ব্যালেন্স: {_bn_num(bal)}</b> ✨🪙\n"+DIVIDER+f"\n🧩 এই টোকেন দিয়েই ফিচার চলবে — 🍌 ছবি ১০, 🎨 কার্টুন ২০, 💬 চ্যাট ১ টোকেন করে কাটবে।\n🎁 প্রতিদিন /claim দিলে ফ্রি ক্রেডিট পাবে।\n⭐ এটা শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n"+DIVIDER+"\n🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: <code>MAHADI5000</code> — প্রোমো কোড সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি (একবারই)। চ্যানেলেও কোড আছে: "+TELEGRAM_URL,
               reply_markup={"inline_keyboard":[[{"text":"🎟️ প্রোমো কোড এখানে বসাও","callback_data":"promo"}],[{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
-                                                [{"text":"💬 AI চ্যাট","callback_data":"chat"},{"text":"🌐 সব ফিচার","callback_data":"menu"}]]})
+                                                [{"text":"💬 AI চ্যাট","callback_data":"chat"},{"text":"🌐 সব ফিচার","callback_data":"menu"}]]}, parse_mode="HTML")
 def send_promo_result(chat, code):
     status,amt,bal=redeem_promo(chat,code)
     if status=="ok":
@@ -1259,7 +1274,7 @@ def miniapp_url():
 def menu_keyboard():
     kb=[row[:] for row in MENU["inline_keyboard"]]
     u=miniapp_url()
-    if u: kb.insert(0,[{"text":"🚀 Mini App খোলো","web_app":{"url":u}}])
+    if u: kb.insert(0,[{"text":"✨🚀 Mahadi Ai Mini App খোলো 🚀✨","web_app":{"url":u}}])
     return {"inline_keyboard":kb}
 def _split_message(text, limit=3900):
     """Split into Telegram-sized chunks at paragraph/sentence/word
@@ -1309,8 +1324,8 @@ def send_open_app(chat):
     u=miniapp_url()
     if not u:
         return
-    api("sendMessage",{"chat_id":chat,"text":"🚀 Mahadi Ai Mini App খুলতে নিচের বাটনে চাপ দাও 👇",
-      "reply_markup":json.dumps({"inline_keyboard":[[{"text":"🚀 Open App","web_app":{"url":u}}]]})})
+    api("sendMessage",{"chat_id":chat,"text":"✨🚀 Mahadi Ai Mini App — ছবি, ভিডিও, চ্যাট সব অ্যাপের ভিতরেই! খুলতে নিচের বাটনে চাপ দাও 👇",
+      "reply_markup":json.dumps({"inline_keyboard":[[{"text":"✨🚀 Open App 🚀✨","web_app":{"url":u}}]]})})
 
 def typing(chat, action="typing"):
     try: api("sendChatAction", {"chat_id": chat, "action": action}, timeout=15)
@@ -4531,7 +4546,7 @@ PRIVACY_TEXT = (
     "৭) নীতিতে বদল এলে অ্যাপের Privacy Policy পেজে আপডেট হবে। "
     "প্রশ্ন থাকলে: https://t.me/mahadiai001")
 
-HELP = ("🤖 আমি Mahadi Ai — তোমার AI এজেন্ট\n🌐 /menu থেকে ফিচারে চাপ দাও, তারপর শুধু প্রম্পট লেখো — আর কমান্ড লাগবে না।\n\n"
+HELP = ("✨🤖✨ Mahadi Ai — তোমার অত্যাধুনিক AI এজেন্ট ✨🤖✨\n━━━━━━━━━━━━━━━━━━━━\n🌐 /menu থেকে ফিচারে চাপ দাও, তারপর শুধু প্রম্পট লেখো — আর কমান্ড লাগবে না।\n━━━━━━━━━━━━━━━━━━━━\n\n"
  "💬 এমনি কথা লেখো, যে ভাষায় লিখবে সেই ভাষাতেই উত্তর দেবো (🧠 Gemini একমাত্র ব্রেইন — সব ভাষা/ফিচার/ছবি)\n"
  "🧠 /gemini প্রশ্ন — Gemini ব্রেইনে সরাসরি উত্তর (সব ভাষা, coding-সহ)\n"
  "🖼 /image বর্ণনা — সুন্দর ছবি (1080×1920)\n🍌 /imagemodels — ছবির মডেল শুধু Nano Banana (মুখ বদলাবে না; নিজের ছবি পাঠিয়ে ক্যাপশনে এডিট লিখলেও হবে)\n🔤 /fonts — বাংলা ফন্ট বেছে নাও (Galada/Tiro/Atma/Hind)\n🖼 /poster লেখা — বাংলা ফন্টে পোস্টার\n"
@@ -4637,7 +4652,7 @@ def set_pending(chat, action, announce=True):
             send_text(chat, PROMO_CHANNEL_TEXT+"\n\n🎟️ প্রোমো কোড বসানোর জায়গা 👇\nকোডটা কপি করে এখন এখানে পেস্ট করে পাঠাও:",
                       reply_markup=action_keyboard(action), parse_mode="HTML")
         else:
-            send_text(chat, f"{label} চালু ✅  ({credit_cost_label(action)} • ব্যালেন্স {_bn_num(feature_balance(chat))})\nএখন শুধু প্রম্পট লেখো, সাথে সাথে কাজ শুরু করবো — আর কমান্ড লাগবে না।\n{hint}" + (f"\n{image_limit_line(chat)}" if action == "image" else ""),
+            send_text(chat, f"✨ {label} চালু ✅ ✨\n━━━━━━━━━━━━━━━━━━━━\n🎟️ {credit_cost_label(action)} • 🪙 ব্যালেন্স {_bn_num(feature_balance(chat))}\n👇 এখন শুধু প্রম্পট লেখো, সাথে সাথে কাজ শুরু করবো — আর কমান্ড লাগবে না।\n{hint}" + (f"\n{image_limit_line(chat)}" if action == "image" else ""),
                       reply_markup=action_keyboard(action))
     return True
 
@@ -6120,10 +6135,10 @@ def handle_callback(cb):
         set_pending(chat, "promo"); return
     if data == "menu":
         clear_pending(chat); collecting.discard(chat)
-        send_text(chat, "🌐 Mahadi Ai Portal — ফিচারে চাপ দাও, তারপর শুধু প্রম্পট লেখো:", menu=True); return
+        send_text(chat, "✨🌐✨ <b>Mahadi Ai Portal</b> ✨🌐✨\n"+DIVIDER+f"\n🪙 ব্যালেন্স: <b>{_bn_num(feature_balance(chat))}</b> টোকেন • 🎁 /claim = প্রতিদিন ফ্রি ক্রেডিট\n👇 ফিচারে চাপ দাও, তারপর শুধু প্রম্পট লেখো:", menu=True, parse_mode="HTML"); return
     if data == "chat":
         clear_pending(chat); collecting.discard(chat)
-        send_text(chat, "💬 AI চ্যাট চালু ✅ এমনি কথা লেখো, আমি উত্তর দেবো।", menu=True); return
+        send_text(chat, "✨💬 <b>AI চ্যাট চালু</b> ✅\nএমনি কথা লেখো — যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর দেবো।", menu=True, parse_mode="HTML"); return
     if data == "act:cancel":
         clear_pending(chat); collecting.discard(chat); frames_by_chat[chat] = []
         send_text(chat, "ঠিক আছে, বাতিল করলাম। 🌐 ফিচার বেছে নাও:", menu=True); return
@@ -6145,7 +6160,7 @@ def setup_bot_profile():
     """Commands menu + Mini App button (polling main and webhook server)."""
     try:
         cmds = [{"command": c, "description": d} for c, d in [
-            ("start", "শুরু করো"), ("menu", "সব ফিচার"), ("image", "ছবি বানাও"), ("frames", "স্লাইডশো"),
+            ("start", "✨ শুরু করো — লগইন লাগবে না"), ("menu", "🌐 সব ফিচার"), ("image", "🍌 Nano Banana ছবি বানাও"), ("frames", "স্লাইডশো"),
             ("makevideo", "ভিডিও বানাও"), ("voice", "ভয়েস (male/female/…)"), ("voices", "ভয়েস মডেল বেছে নাও"), ("clone", "ভয়েস ক্লোন করো"), ("translate", "অনেক ভাষায় অনুবাদ"), ("languages", "অনুবাদের ভাষা বেছে নাও"),
             ("imagemodels", "ছবির মডেল শুধু Nano Banana"), ("vids", "Vids সিন ভিডিও — দিনে সর্বোচ্চ ২০ (১২ ক্রেডিট)"), ("flowvideo", "Flow Video — Omni Flash (৫০ ক্রেডিট/দিন ফ্রি)"), ("credits", "ক্রেডিট ব্যালেন্স ও সব ফিচারের দাম"), ("claim", "প্রতিদিন ফ্রি ক্রেডিট (২০০ ফিচার + ৫০ Flow)"), ("clip", "ভিডিও এডিট/ক্লিপ (নিজের ভিডিও/YouTube)"), ("poster", "বাংলা ফন্টে পোস্টার"), ("fonts", "বাংলা ফন্ট বেছে নাও"), ("caption", "টাইটেল+হ্যাশট্যাগ"), ("script", "ভিডিও স্ক্রিপ্ট"), ("title", "টাইটেল"),
             ("deepsearch", "Deep Search — গভীর অনুসন্ধান"), ("social", "নাম/Username সার্চ (ছবি থেকে নয়)"), ("hashtag", "হ্যাশট্যাগ (কপি+ডাউনলোড)"), ("keyword", "Keyword (কপি+ডাউনলোড)"), ("code", "Code (কপি+ডাউনলোড)"), ("prompt", "Prompt Maker — সুন্দর prompt বানাও"), ("story", "গল্প (কপি+ডাউনলোড)"), ("study", "পড়া বোঝাও"), ("quiz", "কুইজ"),
@@ -6153,6 +6168,10 @@ def setup_bot_profile():
             ("weather", "আবহাওয়া"), ("prayer", "নামাজের সময়"), ("remind", "রিমাইন্ডার"),
             ("calc", "ক্যালকুলেটর"), ("qr", "QR কোড"), ("tempmail", "Temp Mail বানাও"), ("inbox", "মেইল/OTP দেখো"), ("ref", "রেফারেল লিংক"), ("promo", "প্রোমো কোড MAHADI5000 বসালেই ৫,০০০ কয়েন ফ্রি"), ("points", "আমার পয়েন্ট ব্যালেন্স"), ("nid", "অফিসিয়াল NID গাইড (লিংক+ধাপ)"), ("follow", "ফলো / সাবস্ক্রাইব"), ("privacy", "Privacy Policy"), ("reset", "কথা ভুলে যাও"), ("help", "সাহায্য")]]
         api("setMyCommands", {"commands": json.dumps(cmds)})
+        try:
+            api("setMyDescription", {"description": "✨ Mahadi Ai — তোমার অত্যাধুনিক AI এজেন্ট 🤖\n\n💬 বাংলাসহ সব ভাষায় AI চ্যাট\n🍌 Nano Banana ছবি • 🎬 Flow/Vids ভিডিও\n🔊 ভয়েস • 📖 গল্প • 🎬 স্ক্রিপ্ট • 📚 পড়াশোনা\n\n📢 চ্যানেলে জয়েন করো: https://t.me/mahadiai001\n🎟️ চ্যানেলের কোড প্রোমো সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি (মজার টোকেন, টাকা নয়)\n\n👇 Start চাপলেই সরাসরি ঢুকবে — লগইন লাগবে না!"})
+            api("setMyShortDescription", {"short_description": "✨ Mahadi Ai — AI চ্যাট, Nano Banana ছবি, ভিডিও, ভয়েস, গল্প 🤖 Start চাপলেই ঢুকো!"})
+        except Exception as e: log.warning("setMyDescription %s", e)
         u=miniapp_url()
         if u:
             api("setChatMenuButton",{"menu_button":json.dumps({"type":"web_app","text":"🚀 Open App","web_app":{"url":u}})})
