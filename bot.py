@@ -438,7 +438,7 @@ POINTS_FILE=os.path.join(DATA_DIR,"points.json")
 # sha256(normalised code) -> {amount, expires (Dhaka date, inclusive),
 # limit (max users)}. Redeem checks stay HASHED. Mahadi (29 Dec 2026,
 # reversing the 28 Dec channel-only rule): the posted promo code is
-# also shown inside the bot/app promo section, tap-to-copy.
+# also shown inside the bot/app promo section (no copy button, Mahadi 29 Dec 2026).
 # Channel promo = 5,000 free fun coins (Mahadi 29 Dec 2026), valid until 28 Jan 2027,
 # first 100 users only (Mahadi, 28 Dec 2026).
 PROMO_CODE_HASHES={"bb39abf019126dc0c1cb1c166126bd123c8fce0bb9cea33a41e12c36bf9470fa": {"amount": 5000},
@@ -449,7 +449,6 @@ PROMO_CHANNEL_TEXT=(
  "📢 আমাদের Telegram চ্যানেলেও একটা কোড দেওয়া আছে — চ্যানেল জয়েন করে সেই কোডটাও এখানে বসাতে পারো: "+TELEGRAM_URL+"\n"
  "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
 PROMO_CHANNEL_KEYBOARD={"inline_keyboard":[
- [{"text":"📋 প্রোমো কোড কপি করো","copy_text":{"text":PROMO_POSTED_CODE}}],
  [{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
  [{"text":"💬 AI চ্যাট","callback_data":"chat"},
   {"text":"🌐 সব ফিচার","callback_data":"menu"},
@@ -519,7 +518,7 @@ def redeem_promo(chat, code):
 def send_points(chat):
     bal=feature_balance(chat)
     send_text(chat, f"🪙 তোমার টোকেন/ক্রেডিট ব্যালেন্স: {bal}\n\n🧩 এই টোকেন দিয়েই ফিচার চলবে — ছবি ১০, কার্টুন ২০, চ্যাট ১ টোকেন করে কাটবে।\n⭐ এটা শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n🎟️ প্রোমো কোড বটের ভিতরেও দেওয়া আছে: MAHADI5000 — প্রোমো কোড সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি (একবারই)। চ্যানেলেও কোড আছে: "+TELEGRAM_URL,
-              reply_markup={"inline_keyboard":[[{"text":"📋 প্রোমো কোড কপি করো","copy_text":{"text":PROMO_POSTED_CODE}}],[{"text":"🎟️ প্রোমো কোড এখানে বসাও","callback_data":"promo"}],[{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
+              reply_markup={"inline_keyboard":[[{"text":"🎟️ প্রোমো কোড এখানে বসাও","callback_data":"promo"}],[{"text":"📢 Telegram চ্যানেলে যাও","url":TELEGRAM_URL}],
                                                 [{"text":"💬 AI চ্যাট","callback_data":"chat"},{"text":"🌐 সব ফিচার","callback_data":"menu"}]]})
 def send_promo_result(chat, code):
     status,amt,bal=redeem_promo(chat,code)
