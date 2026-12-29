@@ -12,6 +12,9 @@ Email + Password + OTP auth API the login panel already calls:
     POST /api/auth/me            {token}
     POST /api/auth/logout        {token}
     POST /api/auth/link-telegram {token, telegram_id}
+    POST /api/image              {prompt, image_base64?, mime?}
+        Nano Banana (gemini-2.5-flash-image) INSIDE the app; key from
+        GEMINI_API_KEY env only, never sent to the browser. 7/day/IP.
 
 Safety design (same rules as bot.py):
 - Passwords are never stored in plain text: PBKDF2-HMAC-SHA256 + salt.
@@ -56,6 +59,7 @@ Updates are handled in a thread; 200 is returned immediately.
 Free instance sleeps when idle: first message can take ~1 minute.
 Bot state lives in DATA_DIR (/tmp on Render = ephemeral, resets).
 """
+import base64
 import hashlib
 import hmac
 import json
@@ -67,6 +71,7 @@ import sys
 import ssl
 import threading
 import time
+import urllib.error
 import urllib.request
 from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -514,6 +519,90 @@ def send_email_otp(email, code):
         return False
 
 
+# ---------- Nano Banana image inside the app (29 Dec 2026) ----------
+# Mahadi: image prompt option must be inside the app, not only bot.
+# Key stays server-side (GEMINI_API_KEY env); browser never sees it.
+IMAGE_MODEL = "gemini-2.5-flash-image"
+IMAGE_MAX_BODY = 8 * 1024 * 1024
+IMAGE_PROMPT_MAX = 2000
+IMAGE_B64_MAX = 6 * 1024 * 1024
+IMAGE_DAILY_LIMIT = 7
+_image_usage = {}  # (dhaka_date, ip) -> attempts reaching Gemini
+_image_lock = threading.Lock()
+FACE_PRESERVE_PROMPT = (
+    "IMPORTANT face rule: if any person or face appears, keep the face "
+    "completely unchanged and true to the description/reference — same "
+    "identity, same facial features, eyes, nose, lips, jawline, skin tone, "
+    "age and expression; do not change, swap, reshape or beautify the face "
+    "into a different person; natural symmetrical face, correct eyes and "
+    "hands, accurate anatomy, no distorted face, no extra fingers")
+
+class ImageQuotaError(Exception):
+    pass
+
+class ImageGenError(Exception):
+    pass
+
+def _dhaka_date(now=None):
+    return time.strftime("%Y-%m-%d", time.gmtime((now or time.time()) + 6 * 3600))
+
+def _image_remaining(ip, now=None):
+    with _image_lock:
+        used = _image_usage.get((_dhaka_date(now), ip), 0)
+    return max(0, IMAGE_DAILY_LIMIT - used)
+
+def _image_reserve(ip, now=None):
+    """Count one attempt; returns remaining after, or -1 if over limit."""
+    key = (_dhaka_date(now), ip)
+    with _image_lock:
+        used = _image_usage.get(key, 0)
+        if used >= IMAGE_DAILY_LIMIT:
+            return -1
+        _image_usage[key] = used + 1
+        # prune old days
+        for k in [k for k in _image_usage if k[0] != key[0]]:
+            del _image_usage[k]
+        return IMAGE_DAILY_LIMIT - used - 1
+
+def _gemini_image(prompt, image_b64="", mime="image/jpeg"):
+    """Call Nano Banana; returns (image_base64, mime). Mocked in tests.
+    Raises ImageQuotaError on 429, ImageGenError otherwise/no key."""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        raise ImageGenError("no_key")
+    parts = []
+    if image_b64:
+        parts.append({"inlineData": {"mimeType": mime, "data": image_b64}})
+    parts.append({"text": prompt + "\n" + FACE_PRESERVE_PROMPT})
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}}
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{IMAGE_MODEL}:generateContent",
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json; charset=utf-8",
+                 "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise ImageQuotaError("quota") from None
+        raise ImageGenError(f"http_{e.code}") from None
+    except Exception as e:
+        raise ImageGenError(type(e).__name__) from None
+    try:
+        cand_parts = d["candidates"][0]["content"]["parts"]
+    except Exception:
+        cand_parts = []
+    for part in cand_parts:
+        inline = part.get("inlineData") or part.get("inline_data") or {}
+        m = inline.get("mimeType") or inline.get("mime_type") or ""
+        if inline.get("data") and m.startswith("image/"):
+            return inline["data"], m
+    raise ImageGenError("no_image")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "MahadiAi/1.0"
 
@@ -573,6 +662,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bot_webhook": bool(_bot and os.environ.get("WEBHOOK_SECRET")
                                     and os.environ.get("TELEGRAM_BOT_TOKEN")),
                 "bot_import_ok": bool(_bot),
+                "image_in_app": bool(os.environ.get("GEMINI_API_KEY")),
             })
         elif path in STATIC_FILES:
             name, ctype = STATIC_FILES[path]
@@ -616,6 +706,66 @@ class Handler(BaseHTTPRequestHandler):
                              daemon=True).start()
         self.send_json({"ok": True})
 
+
+    def _client_ip(self):
+        xff = self.headers.get("X-Forwarded-For", "")
+        if xff:
+            return xff.split(",")[0].strip()[:64]
+        return (self.client_address[0] if self.client_address else "?")[:64]
+
+    def _api_image(self, length):
+        if length < 0 or length > IMAGE_MAX_BODY:
+            self.send_json({"ok": False, "error": "ছবিটা অনেক বড় — ছোট ছবি দাও।"}, 413)
+            return
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError("bad body")
+        except Exception:
+            self.send_json({"ok": False, "error": "bad request"}, 400)
+            return
+        prompt = str(body.get("prompt", "")).strip()
+        if not prompt:
+            self.send_json({"ok": False, "error": "ছবির বর্ণনা (prompt) লেখো।"}, 400)
+            return
+        if len(prompt) > IMAGE_PROMPT_MAX:
+            self.send_json({"ok": False, "error": "বর্ণনা অনেক লম্বা — ছোট করে লেখো।"}, 400)
+            return
+        image_b64 = str(body.get("image_base64", "") or "")
+        mime = str(body.get("mime", "image/jpeg") or "image/jpeg")
+        if image_b64:
+            if len(image_b64) > IMAGE_B64_MAX or mime not in (
+                    "image/jpeg", "image/png", "image/webp"):
+                self.send_json({"ok": False, "error": "ছবিটা অনেক বড় বা ফরম্যাট ঠিক নয় (JPG/PNG/WEBP দাও)।"}, 400)
+                return
+            try:
+                base64.b64decode(image_b64, validate=True)
+            except Exception:
+                self.send_json({"ok": False, "error": "ছবিটা পড়া গেল না — আবার দাও।"}, 400)
+                return
+        if not os.environ.get("GEMINI_API_KEY"):
+            self.send_json({"ok": False, "error":
+                            "⚠️ ছবি বানানোর সার্ভার এখন সেট করা নেই — বটে /image দিয়ে বানাও।"}, 503)
+            return
+        ip = self._client_ip()
+        remaining = _image_reserve(ip)
+        if remaining < 0:
+            self.send_json({"ok": False, "remaining": 0, "error":
+                            "আজকের ছবির লিমিট শেষ (দিনে ৭টা)। কাল আবার বানাতে পারবে।"}, 429)
+            return
+        try:
+            out_b64, out_mime = _gemini_image(prompt, image_b64, mime)
+        except ImageQuotaError:
+            self.send_json({"ok": False, "remaining": remaining, "error":
+                            "⚠️ Nano Banana-র ফ্রি লিমিট এখন শেষ — ছবি হলো না। অন্য মডেলে যাবো না, পরে আবার চেষ্টা করো।"}, 429)
+            return
+        except ImageGenError:
+            self.send_json({"ok": False, "remaining": remaining, "error":
+                            "⚠️ ছবি বানানো গেল না — একটু পরে আবার চেষ্টা করো, অথবা বটে /image দাও।"}, 502)
+            return
+        self.send_json({"ok": True, "image_base64": out_b64,
+                        "mime": out_mime, "remaining": remaining})
+
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         try:
@@ -624,6 +774,9 @@ class Handler(BaseHTTPRequestHandler):
             length = 0
         if path == WEBHOOK_PATH:
             self._telegram_webhook(length)
+            return
+        if path == "/api/image":
+            self._api_image(length)
             return
         if length < 0 or length > MAX_BODY:
             self.send_json({"ok": False, "error": "request too large"}, 413)
