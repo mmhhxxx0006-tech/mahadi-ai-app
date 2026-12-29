@@ -281,9 +281,8 @@ START_KEYBOARD={"inline_keyboard":[
  [{"text":"📢 Telegram চ্যানেল জয়েন করো","url":TELEGRAM_URL}],
  [{"text":"▶️ Start / শুরু করো","callback_data":"start_enter"}]]}
 FOLLOW_KEYBOARD=START_KEYBOARD
-START_BONUS_TOKENS=5000
 START_TEXT=("আসসালামু আলাইকুম! 👋 আমি Mahadi Ai।\n\n"
- "📢 আমাদের Telegram চ্যানেলে জয়েন হলেই ৫,০০০ টোকেন ফ্রি পাবে!\n"
+ "📢 আমাদের Telegram চ্যানেলে জয়েন করো — চ্যানেলের ভিতরে একটা কোড দেওয়া আছে। সেই কোডটা বটের প্রোমো কোড সেকশনে পেস্ট করলেই ৫,০০০ কয়েন ফ্রি পাবে!\n"
  "📌 বিশেষ দ্রষ্টব্য: এগুলো শুধু বটের ভিতরের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
  "উপরে আমাদের চ্যানেল/পেজের লিংক রইল।\n"
  "👇 নিচের Start বাটনে চাপ দিলেই সরাসরি বটে ঢুকবে।")
@@ -293,14 +292,12 @@ def send_start_screen(chat, prefix=""):
 def send_follow(chat):
     return send_start_screen(chat)
 def handle_start_enter(chat, prefix=""):
-    # Direct entry (Mahadi 29 Dec 2026): no login, no follow block.
-    # First Start press grants the 5,000-token bonus once only.
+    # Direct entry (Mahadi 29 Dec 2026): no login, no follow block,
+    # and NO automatic bonus on Start. The 5,000 coins come only from
+    # pasting the channel code in the promo code section.
     confirmed_users.add(chat); save_confirmed()
-    awarded,_bal=award_fun_tokens(chat, START_BONUS_TOKENS, "start_channel_5000")
     bal=feature_balance(chat)
-    bonus=(f"🎉 অভিনন্দন! +৫,০০০ টোকেন ফ্রি পেয়েছো।\n🪙 এখন তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n"
-           "📌 এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।\n\n"
-           if awarded else f"🪙 তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n\n")
+    bonus=f"🪙 তোমার টোকেন ব্যালেন্স: {_bn_num(bal)}\n\n"
     send_text(chat, prefix+bonus+
               "আসসালামু আলাইকুম! 👋 আমি Mahadi Ai, তোমার আধুনিক AI এজেন্ট।\n"
               "কথা বলো, প্রশ্ন করো — সাথে সাথে উত্তর দেবো। ছবি-ভিডিওও বানাতে পারি।\n"
@@ -441,10 +438,10 @@ POINTS_FILE=os.path.join(DATA_DIR,"points.json")
 # limit (max users)}. Codes are stored HASHED only: this file goes to a
 # PUBLIC GitHub repo for Render, and the promo code itself must live
 # only in the Telegram channel post, never in bot/app/source display.
-# Channel promo = 1,000 free fun tokens, valid until 28 Jan 2027,
+# Channel promo = 5,000 free fun coins (Mahadi 29 Dec 2026), valid until 28 Jan 2027,
 # first 100 users only (Mahadi, 28 Dec 2026).
 PROMO_CODE_HASHES={"bb39abf019126dc0c1cb1c166126bd123c8fce0bb9cea33a41e12c36bf9470fa": {"amount": 5000},
-             "5c064d88656a9a32190a655645bbf66312eb8cc42886f9a19a425f8cb7bb1efd": {"amount": 1000, "expires": "2027-01-28", "limit": 100}}
+             "5c064d88656a9a32190a655645bbf66312eb8cc42886f9a19a425f8cb7bb1efd": {"amount": 5000, "expires": "2027-01-28", "limit": 100}}
 # Mahadi (28 Dec 2026): the promo code itself is ONLY in the Telegram
 # channel post. The bot must never display/copy the code; above the
 # promo option it tells everyone to enter the channel, copy the code
@@ -453,7 +450,7 @@ PROMO_CHANNEL_TEXT=(
  "📢 প্রোমো কোড Telegram চ্যানেলে রয়েছে — বটের ভিতরে দেওয়া হয় না।\n"
  "❤️ প্রথমে আমাদের Telegram চ্যানেল ফলো/জয়েন করো: "+TELEGRAM_URL+"\n"
  "🎟️ চ্যানেলের পোস্ট থেকে প্রোমো কোডটা কপি করো, তারপর এখানে এসে কোডটা বসিয়ে পাঠাও।\n"
- "📌 সঠিক কোডে ফ্রি টোকেন পাবে (একবারই)। এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
+ "📌 সঠিক কোড বসালেই ৫,০০০ কয়েন ফ্রি পাবে (একবারই)। এগুলো শুধু বটের মজার টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।")
 PROMO_CHANNEL_KEYBOARD={"inline_keyboard":[
  [{"text":"📢 Telegram চ্যানেলে যাও — কোড কপি করো","url":TELEGRAM_URL}],
  [{"text":"💬 AI চ্যাট","callback_data":"chat"},
@@ -529,7 +526,7 @@ def send_points(chat):
 def send_promo_result(chat, code):
     status,amt,bal=redeem_promo(chat,code)
     if status=="ok":
-        send_text(chat, f"🎉 অভিনন্দন! প্রোমো কোড সঠিক হয়েছে!\n🪙 +{amt} পয়েন্ট ফ্রি পেয়েছো।\n💰 এখন তোমার ব্যালেন্স: {bal} পয়েন্ট\n\n⭐ এটা শুধু বটের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।",
+        send_text(chat, f"🎉 অভিনন্দন! প্রোমো কোড সঠিক হয়েছে!\n🪙 +{amt} কয়েন ফ্রি পেয়েছো।\n💰 এখন তোমার ব্যালেন্স: {bal} পয়েন্ট\n\n⭐ এটা শুধু বটের মজার পয়েন্ট/টোকেন — টাকা বা ক্রিপ্টো নয়, তোলা যাবে না।",
                   reply_markup={"inline_keyboard":[[{"text":"🪙 আমার পয়েন্ট","callback_data":"points"}],
                                                     [{"text":"💬 AI চ্যাট","callback_data":"chat"},{"text":"🌐 সব ফিচার","callback_data":"menu"}]]})
     elif status=="already":
@@ -4470,7 +4467,7 @@ HELP = ("🤖 আমি Mahadi Ai — তোমার AI এজেন্ট\n�
  "🔎 /deepsearch বিষয় — গভীর অনুসন্ধান (সারাংশ + সোর্স লিংক)\n👤 /social নাম বা username — Facebook/Instagram/TikTok/YouTube-এ নাম দিয়ে সার্চের লিংক (ছবি থেকে মানুষ চেনা হয় না)\n✨ /prompt বিষয় — সুন্দর Prompt বানাও (বাংলা/English/যেকোনো ভাষা, ছবি/ভিডিও/গল্প/যেকোনো কমান্ডের জন্য)\n🔑 /keyword বিষয় — YouTube Keyword (কপি + .txt ডাউনলোড)\n💻 /code কী বানাবে — Gemini দিয়ে Code (কপি + .txt ডাউনলোড)\n📖 /story বিষয় — ছোট গল্প (কপি + .txt ডাউনলোড)\n📚 /study বিষয় — পড়া বুঝিয়ে দেবো\n❓ /quiz বিষয় — কুইজ\n"
  "🌦 /weather শহর — আবহাওয়া\n🕌 /prayer শহর — নামাজের সময়\n⏰ /remind 5 কাজ — রিমাইন্ডার\n"
  "🧮 /calc 25*4+10 — হিসাব\n🔳 /qr লেখা/লিংক — QR কোড (গ্যালারির ছবি/ভিডিও পাঠালেও QR হবে, ক্যাপশনে লিংক দাও)\n📧 /tempmail — অস্থায়ী ইমেইল বানাও\n📥 /inbox — ইমেইল/OTP দেখো\n🎙 ভয়েস মেসেজ পাঠাও — লেখায় বদলে দেবো\n"
- "▶️ /start — শুরু করো (লগইন লাগবে না; চ্যানেলে জয়েন হলেই ৫,০০০ টোকেন ফ্রি, একবারই — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড Telegram চ্যানেলে রয়েছে, বটে দেওয়া হয় না; চ্যানেল ফলো/জয়েন করে ঢুকে (https://t.me/mahadiai001) পোস্ট থেকে কোড কপি করে এখানে বসাও (একবারই, মজার টোকেন — টাকা নয়)\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
+ "▶️ /start — শুরু করো (লগইন লাগবে না; চ্যানেলের কোড প্রোমো সেকশনে বসালেই ৫,০০০ কয়েন ফ্রি, একবারই — মজার টোকেন, টাকা নয়)\n🎙 /clone — তোমার ভয়েস ক্লোন (আনুমানিক)\n👥 /ref — তোমার রেফারেল লিংক ও সংখ্যা\n🪪 /nid — অফিসিয়াল NID গাইড: অফিসিয়াল ওয়েবসাইটের লিংক, ধাপ ও যা লাগবে (বটে কোনো NID/জন্ম নিবন্ধন নম্বর দেবে না)\n🎟️ /promo — প্রোমো কোড Telegram চ্যানেলে রয়েছে, বটে দেওয়া হয় না; চ্যানেল ফলো/জয়েন করে ঢুকে (https://t.me/mahadiai001) পোস্ট থেকে কোড কপি করে এখানে বসাও (একবারই, মজার টোকেন — টাকা নয়)\n🪙 /points — আমার পয়েন্ট ব্যালেন্স\n❤️ /follow — ফলো / সাবস্ক্রাইব করো\n🔄 /reset — কথা ভুলে যাও\n❓ /help — সাহায্য")
 
 # ---------- Click-feature -> prompt runs it (no command needed again) ----------
 ACTION_INFO = {
