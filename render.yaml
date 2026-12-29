@@ -31,6 +31,9 @@ services:
       # Optional: ElevenLabs voice/clone (needs key permissions on).
       - key: ELEVENLABS_API_KEY
         sync: false
+      # Optional: Grok Imagine video (xAI paid API, ~$0.05/sec).
+      - key: XAI_API_KEY
+        sync: false
       # Bot admin Telegram IDs, comma-separated (not a secret).
       - key: ADMIN_IDS
         sync: false

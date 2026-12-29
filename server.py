@@ -619,7 +619,7 @@ def _gemini_image(prompt, image_b64="", mime="image/jpeg"):
 # Vids: scene cards + voiceover). Keys stay server-side env only.
 VIDEO_MAX_BODY = 8 * 1024 * 1024
 VIDEO_PROMPT_MAX = 2000
-VIDEO_LIMITS = {"flow": 5, "vids": 20}  # per IP per Dhaka day
+VIDEO_LIMITS = {"flow": 5, "vids": 20, "grok": 5}  # per IP per Dhaka day
 VIDEO_JOB_DIR = os.environ.get("VIDEO_JOB_DIR", "/tmp/mahadi-video-jobs")
 VIDEO_JOB_TTL = 2 * 3600
 _video_usage = {}   # (date, ip, mode) -> jobs started
@@ -628,6 +628,8 @@ _video_lock = threading.Lock()
 
 def _video_eta(mode, duration=10, scenes=6):
     """Rough render estimate shown BEFORE start and counted down."""
+    if mode == "grok":
+        return int(90 + duration * 12)        # xAI async generation
     if mode == "vids":
         return int(40 + scenes * 14)          # Omni try + scene render
     return int(50 + duration * 6)             # Omni try + fallback
@@ -706,11 +708,17 @@ def _render_flow(job):
     if vid:
         return vid, "Gemini Omni 1.2 Flash (আসল মোশন, শব্দসহ)"
     img = image or _bot.image_from_text(prompt, "galada", "nanobanana")
+    local_card = False
     if not img:
-        raise RuntimeError("quota")
+        # Omni paid + Nano quota exhausted: deliver local scene card
+        # video honestly labelled instead of an error.
+        img = _bot._local_poster(prompt or "Mahadi Ai Flow Video", "galada")
+        local_card = True
     cap = prompt if prompt and re.search(r"[\u0980-\u09FF]", prompt) else None
     vid = _bot.ken_burns(img, seconds=min(10, duration), caption=cap)
-    return vid, "বিকল্প: Nano Banana ছবি + ক্যামেরা মুভমেন্ট (Omni লিমিট/ব্যালেন্সে ছিল, চরিত্র নড়ে না)"
+    return vid, ("বিকল্প: লোকাল সিন কার্ড + ক্যামেরা মুভমেন্ট (Omni paid লিমিট + Nano Banana কোটা শেষ, চরিত্র নড়ে না)"
+                 if local_card else
+                 "বিকল্প: Nano Banana ছবি + ক্যামেরা মুভমেন্ট (Omni লিমিট/ব্যালেন্সে ছিল, চরিত্র নড়ে না)")
 
 def _render_vids(job):
     prompt, scenes_n, ratio = job["prompt"], job["scenes"], job["ratio"]
@@ -727,10 +735,31 @@ def _render_vids(job):
     vid, _v, _m = _bot._vids_render(0, prompt, scenes, opts)
     return vid, "বিকল্প: Vids-স্টাইল সিন কার্ড + ভয়েসওভার (Omni লিমিট/ব্যালেন্সে ছিল, ক্যামেরা মুভমেন্ট)"
 
+def _render_grok(job):
+    if not os.environ.get("XAI_API_KEY"):
+        raise RuntimeError("grok_no_key")
+    prompt = job["prompt"] or "Cinematic video with natural motion and sound."
+    if job.get("image_bytes"):
+        prompt += (". Keep every person/character exactly the same as in "
+                   "the image: same face, identity, clothes and colours.")
+    try:
+        vid = _bot._EnvXAI().video(prompt, image_bytes=job.get("image_bytes"),
+                                   duration=min(15, job["duration"]),
+                                   aspect_ratio=job["ratio"], resolution="720p")
+    except Exception as e:
+        status = getattr(e, "status", None)
+        raise RuntimeError("grok_balance" if status in (401, 402, 403)
+                           else "grok_failed") from None
+    if not vid or len(vid) < 10000:
+        raise RuntimeError("grok_failed")
+    return vid, "Grok Imagine Video (xAI, আসল মোশন)"
+
 def _render_video_job(job):
     """(mp4_bytes, engine_label). Mocked in tests."""
     if not _bot:
         raise RuntimeError("bot_unavailable")
+    if job["mode"] == "grok":
+        return _render_grok(job)
     return _render_flow(job) if job["mode"] == "flow" else _render_vids(job)
 
 def _run_video_job(job_id):
@@ -752,9 +781,12 @@ def _run_video_job(job_id):
             job.update(status="done", engine=engine, file=path,
                        size=len(vid), finished=time.time())
     except Exception as e:
-        msg = ("⚠️ Gemini-র লিমিট শেষ থাকায় ভিডিও হলো না — একটু পরে আবার চেষ্টা করো।"
-               if str(e) == "quota" else
-               "⚠️ ভিডিও বানানো গেল না — একটু পরে আবার চেষ্টা করো, অথবা বটে বানাও।")
+        msg = {
+            "quota": "⚠️ Gemini-র লিমিট শেষ থাকায় ভিডিও হলো না — কাল কোটা রিসেট হলে আবার চেষ্টা করো।",
+            "grok_no_key": "🚀 Grok ভিডিও এখনো চালু হয়নি — Render-এ XAI_API_KEY বসানো নেই (xAI paid API key লাগবে)। Flow/Vids ব্যবহার করো।",
+            "grok_balance": "⚠️ Grok ভিডিও হলো না — xAI ব্যালেন্স/বিলিং শেষ বা key-তে অনুমতি নেই।",
+            "grok_failed": "⚠️ Grok ভিডিও হলো না — Grok API লিমিট/সময় শেষ, পরে আবার চেষ্টা করো।",
+        }.get(str(e), "⚠️ ভিডিও বানানো গেল না — একটু পরে আবার চেষ্টা করো, অথবা বটে বানাও।")
         with _video_lock:
             job.update(status="error", error=msg, finished=time.time())
 
@@ -837,6 +869,8 @@ class Handler(BaseHTTPRequestHandler):
                 "bot_import_ok": bool(_bot),
                 "image_in_app": bool(os.environ.get("GEMINI_API_KEY")),
                 "video_in_app": bool(_bot),
+                "grok_video": bool(os.environ.get("XAI_API_KEY")),
+                "elevenlabs_env": bool(os.environ.get("ELEVENLABS_API_KEY")),
             })
         elif path.startswith("/api/video/"):
             self._api_video_get(path)
@@ -933,7 +967,7 @@ class Handler(BaseHTTPRequestHandler):
             out_b64, out_mime = _gemini_image(prompt, image_b64, mime)
         except ImageQuotaError:
             self.send_json({"ok": False, "remaining": remaining, "error":
-                            "⚠️ Nano Banana-র ফ্রি লিমিট এখন শেষ — ছবি হলো না। অন্য মডেলে যাবো না, পরে আবার চেষ্টা করো।"}, 429)
+                            "⚠️ Nano Banana-র ফ্রি লিমিট এখন শেষ — ছবি হলো না। অন্য মডেলে যাবো না, ফ্রি কোটা কাল রিসেট হলে আবার চেষ্টা করো।"}, 429)
             return
         except ImageGenError:
             self.send_json({"ok": False, "remaining": remaining, "error":
@@ -992,7 +1026,7 @@ class Handler(BaseHTTPRequestHandler):
         mode = str(body.get("mode", "")).lower()
         prompt = str(body.get("prompt", "")).strip()
         if mode not in VIDEO_LIMITS:
-            self.send_json({"ok": False, "error": "mode flow বা vids দাও।"}, 400)
+            self.send_json({"ok": False, "error": "mode flow, vids বা grok দাও।"}, 400)
             return
         if not prompt:
             self.send_json({"ok": False, "error": "ভিডিওর বর্ণনা/বিষয় (prompt) লেখো।"}, 400)

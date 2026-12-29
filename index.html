@@ -391,6 +391,16 @@ textarea:focus,select:focus,input:focus{border-color:#a78bfa!important;box-shado
 <p style="margin:0"><button class="act" onclick="makeVids()">🎞 Vids ভিডিও বানাও (অ্যাপেই)</button> <span id="vidsStatus"></span></p>
 <p><small>⚠️ সৎ কথা: এটা Google Vids-এর ভিতর থেকে আসে না (অ্যাপ/বটের Google অ্যাকাউন্ট নেই) — বট নিজে Vids-স্টাইলে বানায়। দিনে ২০টা আমাদের নিজের লিমিট, Google-এর কোটা নয়। key সার্ভারেই থাকে — ভিডিও অ্যাপের ভিতরেই তৈরি হয়ে এখানেই চলবে ও ডাউনলোড হবে। বটেও পারো: <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot</a></small></p>
 <div id="vidsOut"></div></div>
+<div class="panel" style="margin-top:14px" id="grokPanel"><h3 style="margin-top:0">🚀 Grok ভিডিও — Grok Imagine (xAI)</h3>
+<p style="color:var(--mut)">বর্ণনা লিখলেই <b>Grok Imagine</b> দিয়ে আসল মোশন ভিডিও অ্যাপের ভিতরেই তৈরি হবে। ছবি দিলে সেই ছবি থেকে ভিডিও হবে (মুখ একই থাকবে)।</p>
+<p><select id="grokDur"><option value="5">5s</option><option value="8" selected>8s</option><option value="10">10s</option><option value="15">15s</option></select>
+<select id="grokAspect"><option value="9:16" selected>9:16</option><option value="16:9">16:9</option></select></p>
+<textarea id="grokPrompt" rows="3" placeholder="বৃষ্টিতে গ্রামের রাস্তায় ছেলেটা দৌড়াচ্ছে, cinematic, বাংলায় সংলাপ"></textarea>
+<p><label>🖼 ছবি (ইচ্ছা হলে): <input type="file" id="grokFile" accept="image/jpeg,image/png,image/webp"></label></p>
+<p><b id="grokEta">⏱ আনুমানিক ১৮৬ সেকেন্ড লাগবে</b> <small>• আজ বাকি Grok ভিডিও: <span id="grokLeft">৫</span>/৫টা (সার্ভার গোনে)</small></p>
+<p style="margin:0"><button class="act" onclick="makeGrok()">🚀 Grok ভিডিও বানাও (অ্যাপেই)</button> <span id="grokStatus"></span></p>
+<p><small>⚠️ Grok paid API (প্রতি সেকেন্ডে প্রায় $0.05): Render-এ XAI_API_KEY বসানো না থাকলে চালু হবে না, তখন সৎভাবে জানাবো। key সার্ভারেই থাকে, এই পেজে নেই। বটেও পারো: /grokvideo বর্ণনা — <a href="https://t.me/mahadiai_bot" target="_blank" style="color:#38bdf8">🤖 @mahadiai_bot</a></small></p>
+<div id="grokOut"></div></div>
 </section>
 
 <section id="portalTab" class="tab"><h3>🌐 সব ফিচার — এক ক্লিকেই</h3>
@@ -662,8 +672,10 @@ function claimFlow(){const k='mai_flow_claim_'+new Date().toDateString();
 function bnNum(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
 function flowEta(){const d=document.getElementById('flowDur');return 50+(d?+d.value:10)*6;}
 function vidsEta(){const s=document.getElementById('vidsScenes');return 40+(s?+s.value:6)*14;}
+function grokEta(){const d=document.getElementById('grokDur');return 90+(d?+d.value:8)*12;}
 function videoEtaShow(){const f=document.getElementById('flowEta');if(f)f.textContent='⏱ আনুমানিক '+bnNum(flowEta())+' সেকেন্ড লাগবে';
- const v=document.getElementById('vidsEta');if(v)v.textContent='⏱ আনুমানিক '+bnNum(vidsEta())+' সেকেন্ড লাগবে';}
+ const v=document.getElementById('vidsEta');if(v)v.textContent='⏱ আনুমানিক '+bnNum(vidsEta())+' সেকেন্ড লাগবে';
+ const g=document.getElementById('grokEta');if(g)g.textContent='⏱ আনুমানিক '+bnNum(grokEta())+' সেকেন্ড লাগবে';}
 async function runVideoJob(mode,payload,statusEl,outEl){
  const r=await fetch(IMG_API+'/api/video',{method:'POST',
   headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -693,6 +705,28 @@ async function runVideoJob(mode,payload,statusEl,outEl){
  const eng=document.createElement('p');eng.textContent='🎬 '+(last.engine||'');
  outEl.appendChild(par);outEl.appendChild(eng);
  return last;}
+
+
+async function makeGrok(){const p=document.getElementById('grokPrompt').value.trim();
+ const s=document.getElementById('grokStatus'),out=document.getElementById('grokOut');
+ const fEl=document.getElementById('grokFile');const f=fEl?fEl.files[0]:null;
+ if(!p&&!f)return alert('বর্ণনা লেখো অথবা ছবি দাও');
+ const cost=+document.getElementById('grokDur').value*3;
+ if(flowCr<cost){alert('🎟️ ক্রেডিট কম! আছে '+flowCr+', লাগবে '+cost+'. আজকের ৫০ ক্রেডিট নাও।');return;}
+ let image_base64='';
+ if(f){if(f.size>4*1024*1024)return alert('ছবিটা অনেক বড় — ৪ MB-এর নিচে দাও');
+  image_base64=await new Promise((res,rej)=>{const r=new FileReader();
+   r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(f);});}
+ flowCr-=cost;saveFlow();
+ s.textContent='🚀 শুরু করছি... আনুমানিক '+bnNum(grokEta())+' সেকেন্ড লাগবে';
+ try{const done=await runVideoJob('grok',{mode:'grok',prompt:p||'Animate this scene cinematically',
+   duration:+document.getElementById('grokDur').value,
+   ratio:document.getElementById('grokAspect').value,image_base64:image_base64},s,out);
+  const left=document.getElementById('grokLeft');
+  if(left&&done.remaining_today!==null&&done.remaining_today!==undefined)left.textContent=done.remaining_today;
+  s.textContent='✅ Grok ভিডিও হয়ে গেছে! -'+cost+' ক্রেডিট, বাকি '+flowCr+'।';
+ }catch(e){flowCr+=cost;saveFlow();
+  s.textContent='⚠️ '+(e.message||'ভিডিও হলো না।')+' 🎟️ '+cost+' ক্রেডিট ফেরত।';}}
 
 async function makeFlowVideo(){const p=document.getElementById('flowPrompt').value.trim();
  const s=document.getElementById('flowStatus'),out=document.getElementById('flowOut');
@@ -1008,7 +1042,7 @@ async function makeVids(){var p=document.getElementById('vidsPrompt').value.trim
  }catch(e){refundFeat('vids');
   s.textContent='⚠️ '+(e.message||'ভিডিও হলো না।')+' 🎟️ ১২ ক্রেডিট ফেরত।';}}
 showVids();videoEtaShow();
-['flowDur','vidsScenes'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',videoEtaShow);});
+['flowDur','vidsScenes','grokDur'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',videoEtaShow);});
 </script>
 
 <!-- Privacy Policy (28 Dec 2026) -->

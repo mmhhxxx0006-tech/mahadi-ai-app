@@ -280,12 +280,13 @@ def api(method, params=None, files=None, timeout=90):
 
 MENU = {"inline_keyboard": [
  [{"text": "💬 AI চ্যাট ✨ •🎟️১", "callback_data": "chat"}, {"text": "🍌 Nano Banana ছবি •🎟️১০", "callback_data": "image"}],
- [{"text": "🎬 Flow Video •🎟️১০-৯০", "callback_data": "flowvideo"}, {"text": "✂️ ভিডিও ক্লিপ •🎟️৮", "callback_data": "clip"}],
- [{"text": "🎞 Vids ভিডিও •🎟️১২ • দিনে ২০", "callback_data": "vids"}, {"text": "🎨 2D কার্টুন •🎟️২০", "callback_data": "cartoon"}],
- [{"text": "🧩 Skills • ফ্রি/🎟️৪", "callback_data": "skills"}, {"text": "🎟️ Credits / দাম", "callback_data": "flowcredits"}],
- [{"text": "🎞 স্লাইডশো •🎟️৮", "callback_data": "frames"}, {"text": "📖 গল্প •🎟️৬", "callback_data": "story"}],
- [{"text": "🔊 ভয়েস •🎟️৫", "callback_data": "voice"}, {"text": "🌐 অনুবাদ •🎟️২", "callback_data": "translate"}],
- [{"text": "🎵 গান •🎟️১৫", "callback_data": "music"}, {"text": "💎 Assets • ফ্রি", "callback_data": "assets"}, {"text": "✅ Task • ফ্রি", "callback_data": "tasks"}],
+ [{"text": "🎬 Flow Video •🎟️১০-৯০", "callback_data": "flowvideo"}, {"text": "🚀 Grok ভিডিও •🎟️১০-৯০", "callback_data": "grokvideo"}],
+ [{"text": "🎞 Vids ভিডিও •🎟️১২ • দিনে ২০", "callback_data": "vids"}, {"text": "✂️ ভিডিও ক্লিপ •🎟️৮", "callback_data": "clip"}],
+ [{"text": "🎨 2D কার্টুন •🎟️২০", "callback_data": "cartoon"}, {"text": "🧩 Skills • ফ্রি/🎟️৪", "callback_data": "skills"}],
+ [{"text": "🎟️ Credits / দাম", "callback_data": "flowcredits"}, {"text": "🎞 স্লাইডশো •🎟️৮", "callback_data": "frames"}],
+ [{"text": "📖 গল্প •🎟️৬", "callback_data": "story"}, {"text": "🔊 ভয়েস •🎟️৫", "callback_data": "voice"}],
+ [{"text": "🌐 অনুবাদ •🎟️২", "callback_data": "translate"}, {"text": "🎵 গান •🎟️১৫", "callback_data": "music"}],
+ [{"text": "💎 Assets • ফ্রি", "callback_data": "assets"}, {"text": "✅ Task • ফ্রি", "callback_data": "tasks"}],
  [{"text": "✍️ ক্যাপশন •🎟️৩", "callback_data": "caption"}, {"text": "🎬 স্ক্রিপ্ট •🎟️৬", "callback_data": "script"}],
  [{"text": "📚 পড়াশোনা •🎟️৪", "callback_data": "study"}, {"text": "❓ কুইজ •🎟️৩", "callback_data": "quiz"}, {"text": "✨ Prompt •🎟️৪", "callback_data": "prompt"}],
  [{"text": "🔑 Keyword •🎟️৩", "callback_data": "keyword"}, {"text": "💻 Code •🎟️৮", "callback_data": "code"}, {"text": "#️⃣ হ্যাশট্যাগ •🎟️১", "callback_data": "hashtag"}],
@@ -1658,6 +1659,71 @@ class _EnvEleven:
             headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "Accept": "application/json"})
         return json.loads(self._open(req, timeout).decode())
 
+class _EnvXAI:
+    """xAI Grok Imagine video (docs.x.ai): POST /v1/videos/generations
+    model grok-imagine-video, poll GET /v1/videos/{request_id}.
+    Paid API (~$0.05/sec 480p); key only from XAI_API_KEY env."""
+    HOST = "api.x.ai"
+    class XAIError(Exception):
+        def __init__(self, status, msg=""):
+            self.status = status; super().__init__(f"xai HTTP {status}: {msg[:300]}")
+    def _open(self, req, timeout=90):
+        key = os.environ.get("XAI_API_KEY")
+        if not key: raise self.XAIError(401, "XAI_API_KEY env var is not set")
+        req.add_header("Authorization", f"Bearer {key}")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r: return r.read()
+        except _urlerr.HTTPError as e:
+            raise self.XAIError(e.code, e.read().decode("utf-8", "replace")) from None
+    @staticmethod
+    def _find_url(obj):
+        if isinstance(obj, dict):
+            for k in ("url", "video_url", "download_url"):
+                v = obj.get(k)
+                if isinstance(v, str) and v.startswith("http"): return v
+            for v in obj.values():
+                r = _EnvXAI._find_url(v)
+                if r: return r
+        elif isinstance(obj, list):
+            for v in obj:
+                r = _EnvXAI._find_url(v)
+                if r: return r
+        return None
+    def video(self, prompt, image_bytes=None, duration=8, aspect_ratio="9:16",
+              resolution="720p", timeout=420, poll_secs=5):
+        body = {"model": "grok-imagine-video", "prompt": prompt or "Cinematic video",
+                "duration": max(1, min(15, int(duration))),
+                "aspect_ratio": aspect_ratio if aspect_ratio in ("9:16","16:9","1:1") else "9:16",
+                "resolution": resolution if resolution in ("480p","720p") else "720p"}
+        if image_bytes:
+            mime = ("image/png" if image_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+                    else "image/webp" if image_bytes[:4] == b"RIFF" else "image/jpeg")
+            body["image"] = f"data:{mime};base64," + _b64.b64encode(image_bytes).decode()
+        req = urllib.request.Request(f"https://{self.HOST}/v1/videos/generations",
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Accept": "application/json"})
+        d = json.loads(self._open(req, 90))
+        rid = d.get("request_id") or d.get("id")
+        if not rid: raise self.XAIError(502, "no request_id in xAI response")
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            time.sleep(poll_secs)
+            st = json.loads(self._open(urllib.request.Request(
+                f"https://{self.HOST}/v1/videos/{rid}",
+                headers={"Accept": "application/json"}), 60))
+            status = str(st.get("status") or "").lower()
+            if status in ("done", "completed", "succeeded", "success"):
+                url = self._find_url(st)
+                if not url: raise self.XAIError(502, "done but no video url")
+                return urllib.request.urlopen(url, timeout=180).read()
+            if status in ("failed", "error", "cancelled", "canceled"):
+                raise self.XAIError(502, f"grok video {status}: {str(st)[:200]}")
+        raise self.XAIError(504, "grok video timeout")
+
+def grok_video_ready():
+    return bool(os.environ.get("XAI_API_KEY"))
+
+
 def _load_helper(path, name):
     import importlib.util
     spec = importlib.util.spec_from_file_location(name, path)
@@ -2534,7 +2600,7 @@ def voice_keyboard(chat):
 def send_voice_menu(chat):
     cur = VOICE_MODELS[get_voice_model(chat)]["label"]
     send_text(chat,
-        "🔊 ভয়েস মডেল বেছে নাও 👇\n💎 ElevenLabs ভয়েস আসল ElevenLabs (তোমার API key-র কোটা খরচ হয়; অনুমতি/কোটা না থাকলে ফ্রি ভয়েসে চলবে)। 🌟 Premium ভয়েসগুলো ফ্রি নিউরাল ভয়েস। সব ভয়েসেই বিরতি, শ্বাস আর সুরের ওঠানামা আছে। Aria/Christopher ইংরেজির জন্য।\n"
+        "🔊 ভয়েস মডেল বেছে নাও 👇\n💎 সবার উপরে ElevenLabs আধুনিক ভয়েস (মহিলা/পুরুষ) — Render-এ ELEVENLABS_API_KEY বসানো আর key-তে Text to Speech/Voices/User/Cloning অনুমতি চালু থাকলে আসল ElevenLabs চলবে; না থাকলে সৎভাবে ফ্রি Premium ভয়েসে চলবে। 🌟 Premium ভয়েসগুলো ফ্রি নিউরাল ভয়েস। সব ভয়েসেই বিরতি, শ্বাস আর সুরের ওঠানামা আছে। Aria/Christopher ইংরেজির জন্য।\n"
         f"এখন বেছে নেওয়া: {cur}\n\n"
         "বাটনে চাপ দিলে ওই ভয়েসে নমুনা শুনতে পাবে। তারপর শুধু লেখা পাঠালেই ওই ভয়েসে বলবো — কমান্ড লাগবে না।\n"
         "/voice তোমার লেখা\n\n"
@@ -3108,6 +3174,8 @@ def flow_studio_keyboard(chat):
          {"text": f"🎞 {st['resolution']}", "callback_data": "flowset:resolution"}],
         [{"text": f"🎟️ {bal} ক্রেডিট • এই ভিডিও {flow_cost(chat)}", "callback_data": "flowcredits"},
          {"text": "🎁 আজকের ৫০ নাও", "callback_data": "flowclaim"}],
+        [{"text": "🚀 Grok ভিডিও", "callback_data": "grokvideo"},
+         {"text": "🎞 Vids ভিডিও", "callback_data": "vids"}],
         [{"text": "🌐 সব ফিচার", "callback_data": "menu"},
          {"text": "❌ বাতিল", "callback_data": "act:cancel"}]]}
 def send_flow_menu(chat):
@@ -3450,7 +3518,7 @@ def send_image_prompt(chat, prompt):
     if not img:
         feature_refund(chat, "image")
         send_text(chat, "⚠️ এখন Nano Banana-র ফ্রি লিমিট শেষ, তাই ছবিটা বানাতে পারলাম না। 🎟️ ১০ ক্রেডিট ফেরত দেওয়া হয়েছে। "
-                        "অন্য মডেলে যাবো না — একটু পরে আবার একই বর্ণনা পাঠাও, "
+                        "অন্য মডেলে যাবো না — ফ্রি কোটা কাল রিসেট হবে, তখন আবার একই বর্ণনা পাঠাও (বা Gemini billing চালু করলে লিমিট বাড়বে), "
                         "তখন Nano Banana দিয়েই বানাবো।")
         set_pending(chat, "image", announce=False)
         return
@@ -3483,8 +3551,7 @@ def send_image_edit(chat, image_data, prompt):
     if not img:
         feature_refund(chat, "image_edit")
         send_text(chat, "⚠️ এখন Nano Banana-র ফ্রি লিমিট শেষ, তাই এডিটটা করতে পারলাম না। 🎟️ ১০ ক্রেডিট ফেরত দেওয়া হয়েছে। "
-                        "মুখ বদলে যেতে পারে বলে অন্য মডেল ব্যবহার করবো না — "
-                        "একটু পরে ছবিটা আবার পাঠাও।")
+                        "মুখ বদলে যেতে পারে বলে অন্য মডেল ব্যবহার করবো না — ফ্রি কোটা কাল রিসেট হবে, তখন ছবিটা আবার পাঠাও।")
         return
     try: img = enhance_image(img)
     except Exception: pass
@@ -3510,15 +3577,17 @@ def ken_burns(image, seconds=8, caption=None, font_name="galada"):
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.jpg"), os.path.join(d, "out.mp4")
         open(src, "wb").write(image)
-        frames = seconds * 30
+        frames = seconds * 24
         zp = (f"zoompan=z='1+0.30*on/{frames}':d={frames}:"
-              f"x='(iw-iw/zoom)*on/{frames}':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30")
+              f"x='(iw-iw/zoom)*on/{frames}':y='ih/2-(ih/zoom/2)':s=720x1280:fps=24")
         grade = "eq=saturation=1.28:contrast=1.10:brightness=0.02"
-        vf = ("scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,"
-              + zp + "," + grade + ",unsharp=5:5:0.7:5:5:0.0,"
-              f"vignette=PI/5,fade=t=in:st=0:d=0.5,fade=t=out:st={seconds-0.5}:d=0.5,format=yuv420p")
+        # Render free = 512MB RAM: 720x1280/veryfast so fallback
+        # actually finishes instead of OOM/timeout (was 2160x3840).
+        vf = ("scale=1080:1920:force_original_aspect_ratio=increase:flags=bilinear,crop=1080:1920,"
+              + zp + "," + grade + ","
+              f"fade=t=in:st=0:d=0.5,fade=t=out:st={seconds-0.5}:d=0.5,format=yuv420p")
         ffmpeg(["-loop", "1", "-i", src, "-vf", vf, "-t", str(seconds),
-                "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-b:v", "12M",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-movflags", "+faststart", out])
         return open(out, "rb").read()
 
@@ -3584,22 +3653,21 @@ def send_flow_video(chat, prompt="", image_data=None, images=None, video_data=No
             img = imgs[0] if imgs else image_from_text(
                 prompt, get_font_pref(chat), get_image_pref(chat),
                 info=flow_info, chat=chat)
+            local_card = False
             if not img:
-                bal = flow_refund(chat, cost)
-                if flow_info.get("source") == "image_limit":
-                    send_text(chat, IMAGE_LIMIT_MSG + "\n"
-                              f"🎟️ {cost} ক্রেডিট পুরোটা ফেরত — ব্যালেন্স: {bal} ক্রেডিট।",
-                              reply_markup=flow_studio_keyboard(chat))
-                    return False
-                send_text(chat, "⚠️ এখন Gemini-র লিমিট শেষ, Flow Video হলো না।\n"
-                          f"🎟️ {cost} ক্রেডিট পুরোটা ফেরত — ব্যালেন্স: {bal} ক্রেডিট। "
-                          "একটু পরে আবার চেষ্টা করো।",
-                          reply_markup=flow_studio_keyboard(chat))
-                return False
+                # Omni paid-tier + Nano Banana quota both exhausted:
+                # still deliver a video (local scene card + camera
+                # motion), honestly labelled — never just an error.
+                img = _local_poster(prompt or "Mahadi Ai Flow Video",
+                                    get_font_pref(chat))
+                local_card = True
             cap = prompt if prompt and re.search(r"[\u0980-\u09FF]", prompt) else None
             vid = ken_burns(img, seconds=min(10, st["duration"]), caption=cap,
                             font_name=get_font_pref(chat))
-            engine = "বিকল্প: Nano Banana + ক্যামেরা মুভমেন্ট (Omni লিমিটে ছিল)"
+            engine = ("বিকল্প: লোকাল সিন কার্ড + ক্যামেরা মুভমেন্ট "
+                      "(Omni paid লিমিট + Nano Banana কোটা শেষ; চরিত্র নড়ে না)"
+                      if local_card else
+                      "বিকল্প: Nano Banana + ক্যামেরা মুভমেন্ট (Omni paid লিমিটে ছিল)")
         except Exception as e:
             log.warning("flow fallback failed: %s", e)
             bal = flow_refund(chat, cost)
@@ -3620,6 +3688,64 @@ def send_flow_video(chat, prompt="", image_data=None, images=None, video_data=No
     pending_action[chat] = ("flowvideo", time.time())
     return True
 
+def send_grok_video(chat, prompt="", image_data=None):
+    """Grok Imagine video via xAI API (paid, ~$0.05/sec 480p).
+    Needs XAI_API_KEY in Render env (Mahadi pastes himself; no key
+    was created yet). Flow credits, refunded on any failure."""
+    if not feature_on("video"):
+        return send_text(chat, "❌ এই ফিচারটা এখন বন্ধ আছে।")
+    st = flow_settings(chat); cost = flow_cost(chat)
+    if not grok_video_ready():
+        send_text(chat, "🚀 Grok ভিডিও অপশন তৈরি আছে, কিন্তু এখনো চালু হয়নি।\n"
+                  "কারণ: xAI Grok API key বসানো নেই (Free অ্যাকাউন্টে key তৈরি হয়নি, "
+                  "আর Grok ভিডিও paid API — প্রতি সেকেন্ডে প্রায় $0.05)।\n"
+                  "চালু করতে: console.x.ai-তে API key বানিয়ে Render Environment-এ "
+                  "XAI_API_KEY নামে নিজে বসাতে হবে (key চ্যাটে দেবে না)। "
+                  "ততদিন Flow/Vids ভিডিও ব্যবহার করো।",
+                  reply_markup=flow_studio_keyboard(chat))
+        pending_action[chat] = ("grokvideo", time.time())
+        return False
+    ok, bal = flow_spend(chat, cost)
+    if not ok:
+        send_text(chat, f"🎟️ ক্রেডিট কম! আছে {bal}, লাগবে {cost}। 🎁 /claim দিয়ে আজকের ফ্রি ক্রেডিট নাও।",
+                  reply_markup=flow_studio_keyboard(chat))
+        pending_action[chat] = ("grokvideo", time.time()); return False
+    typing(chat, "upload_video")
+    send_text(chat, f"🚀 Grok Imagine দিয়ে ভিডিও বানাচ্ছি... কয়েক মিনিট লাগতে পারে। "
+              f"({cost} ক্রেডিট কাটা হয়েছে, বাকি {bal})")
+    full = prompt or "Animate this scene cinematically with natural motion and sound."
+    if image_data:
+        full += (". Keep every person/character exactly the same as in the "
+                 "image: same face, identity, clothes and colours.")
+    try:
+        vid = _EnvXAI().video(full, image_bytes=image_data,
+                              duration=min(15, st["duration"]),
+                              aspect_ratio=st["aspect"],
+                              resolution="720p" if st["resolution"] != "360p" else "480p")
+        if not vid or len(vid) < 10000: raise RuntimeError("empty grok video")
+    except Exception as e:
+        bal = flow_refund(chat, cost)
+        status = getattr(e, "status", None)
+        why = ("xAI ব্যালেন্স/বিলিং শেষ বা key-তে অনুমতি নেই" if status in (401, 402, 403)
+               else "Grok API লিমিট/সময় শেষ" if status in (429, 504)
+               else "Grok API থেকে ভিডিও আসেনি")
+        log.warning("grok video failed status=%s %s", status, e)
+        send_text(chat, f"⚠️ Grok ভিডিও হলো না — {why}।\n"
+                  f"🎟️ {cost} ক্রেডিট পুরোটা ফেরত — ব্যালেন্স: {bal} ক্রেডিট।",
+                  reply_markup=flow_studio_keyboard(chat))
+        pending_action[chat] = ("grokvideo", time.time()); return False
+    caption = safe_truncate(prompt, 140) if prompt else "🚀 Grok ভিডিও"
+    caption += f"\n🚀 Grok Imagine Video (xAI)\n🎟️ -{cost} ক্রেডিট • বাকি {bal} ক্রেডিট"
+    w, h = (720, 1280) if st["aspect"] == "9:16" else (1280, 720)
+    api("sendVideo", {"chat_id": chat, "supports_streaming": "true", "width": w,
+                      "height": h, "caption": caption},
+        files={"video": ("mahadi-ai-grok-video.mp4", vid, "video/mp4")})
+    send_text(chat, "✅ Grok ভিডিও হয়ে গেছে। আবার বানাতে নতুন বর্ণনা লেখো, অথবা ছবি পাঠাও।",
+              reply_markup=flow_studio_keyboard(chat))
+    pending_action[chat] = ("grokvideo", time.time())
+    return True
+
+
 def frames_to_video(frames, sec=2.5, caption=None, font_name="galada"):
     if caption:
         fixed = []
@@ -3632,10 +3758,10 @@ def frames_to_video(frames, sec=2.5, caption=None, font_name="galada"):
         for i, data in enumerate(frames):
             open(os.path.join(d, f"f{i:03d}.jpg"), "wb").write(data)
         out = os.path.join(d, "out.mp4")
-        vf = ("scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,"
-              "eq=saturation=1.18:contrast=1.06,unsharp=5:5:0.7:5:5:0.0,fps=30,format=yuv420p")
+        vf = ("scale=720:1280:force_original_aspect_ratio=increase:flags=bilinear,crop=720:1280,"
+              "eq=saturation=1.18:contrast=1.06,fps=24,format=yuv420p")
         ffmpeg(["-framerate", f"1/{sec}", "-i", os.path.join(d, "f%03d.jpg"), "-vf", vf,
-                "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-b:v", "12M",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-movflags", "+faststart", out])
         return open(out, "rb").read()
 
@@ -3828,10 +3954,10 @@ def _vids_render(chat, topic, scenes, opts=None):
             fn = os.path.join(d, f"s{i}.jpg")
             open(fn, "wb").write(_vids_scene_card(i+1, len(scenes), t, n, topic, show_text=opts.get("text", True)))
             inputs += ["-loop", "1", "-t", str(sec), "-i", fn]
-            frames = int(sec * 30)
-            filters.append(f"[{i}:v]scale=1296:2304,zoompan=z='1+0.12*on/{frames}':"
+            frames = int(sec * 24)
+            filters.append(f"[{i}:v]scale=864:1536:flags=bilinear,zoompan=z='1+0.12*on/{frames}':"
                            f"d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                           f"s=1080x1920:fps=30,format=yuv420p[v{i}]")
+                           f"s=720x1280:fps=24,format=yuv420p[v{i}]")
         filters.append("".join(f"[v{i}]" for i in range(len(scenes)))
                        + f"concat=n={len(scenes)}:v=1:a=0[vout]")
         voice = os.path.join(d, "voice.mp3"); have_voice = False
@@ -3876,8 +4002,8 @@ def _vids_render(chat, topic, scenes, opts=None):
             "-filter_complex", ";".join(filters), "-map", "[vout]"]
         if have_voice or have_music:
             args += ["-map", "[aout]", "-shortest"]
-        args += ["-t", str(total), "-c:v", "libx264", "-preset", "medium",
-                 "-crf", "18", "-b:v", "8M", "-c:a", "aac", "-movflags",
+        args += ["-t", str(total), "-c:v", "libx264", "-preset", "veryfast",
+                 "-crf", "23", "-c:a", "aac", "-movflags",
                  "+faststart", out]
         ffmpeg(args)
         return open(out, "rb").read(), have_voice, have_music
@@ -4632,6 +4758,7 @@ HELP = ("✨🤖✨ Mahadi Ai — তোমার অত্যাধুনিক
 ACTION_INFO = {
  "image": ("🖼 ছবি", "ছবির বর্ণনা লেখো — যেমন: সামোসা, গ্রামের সূর্যাস্ত, a cute cat"),
  "vids": ("🎞 Vids সিন ভিডিও", "ভিডিওর বিষয় লেখো — যেমন: বাংলাদেশের নদী / মজার ওয়াজের গল্প। চাইলে নিজের সিন দাও: সিন১ | সিন২ | সিন৩ (সর্বোচ্চ ৮ সিন)।\n📅 দিনে সর্বোচ্চ ২০টা Vids ভিডিও, 🎟️ ১২ ক্রেডিট। ⚠️ এটা Google Vids-এর অ্যাকাউন্ট থেকে আসে না — বট নিজে Google Vids-স্টাইলে সিন সাজিয়ে ভয়েসওভারসহ ভিডিও বানায়; Veo-র মতো চরিত্রের আসল নড়াচড়া নয়।"),
+ "grokvideo": ("🚀 Grok ভিডিও", "ভিডিওর বর্ণনা লেখো, অথবা ছবি পাঠাও — Grok Imagine (xAI) দিয়ে আসল মোশন ভিডিও হবে।\n🎟️ Flow ক্রেডিট লাগবে। ⚠️ Grok paid API: Render-এ XAI_API_KEY বসানো না থাকলে চালু হবে না, তখন সৎভাবে জানাবো।"),
  "flowvideo": ("🎬 Flow Video", "ভিডিওর বর্ণনা লেখো, অথবা ছবি পাঠাও — যেমন: বৃষ্টিতে গ্রামের রাস্তা, cinematic\n🎟️ 50 ক্রেডিট ফ্রি/দিন, 720p সেকেন্ডে ৩ ক্রেডিট, 360p সেকেন্ডে ১"),
  "voice": ("🔊 ভয়েস", "যে লেখাটা ভয়েসে শুনতে চাও সেটা লেখো"),
  "translate": ("🌐 অনুবাদ", "যে লেখাটা অনুবাদ করতে চাও সেটা পাঠাও"),
@@ -4660,7 +4787,7 @@ ACTION_INFO = {
  "broadcast": ("📢 Broadcast", "সবার কাছে পাঠানোর মেসেজটা লেখো"),
  "cartoon": ("🎨 2D কার্টুন ভিডিও", "১) 🎙 তোমার ভয়েস/অডিও পাঠাও  ২) 🧩 skill ফাইল পাঠাও (.md/.txt/.zip) — দুটো পেলেই আমি নিজে 2D অ্যানিমেশন কার্টুন ভিডিও বানিয়ে দেবো (চরিত্র নড়বে, মুখ ভয়েসের সাথে নড়বে, বাংলা ক্যাপশন থাকবে)।\nশুধু ভয়েস দিলেও হবে — তখন বাটনে চাপ দিলেই ডিফল্ট স্টাইলে বানাবো। স্ক্রিপ্ট/টাইটেল লিখে পাঠালেও নেবো।"),
 }
-ACTION_FEATURE = {"image":"image","flowvideo":"video","vids":"vids","clip":"video","cartoon":"cartoon","voice":"voice","poster":"poster","music":"music",
+ACTION_FEATURE = {"image":"image","flowvideo":"video","grokvideo":"video","vids":"vids","clip":"video","cartoon":"cartoon","voice":"voice","poster":"poster","music":"music",
                   "clone_text":"clone","weather":"tools","prayer":"tools","remind":"tools",
                   "calc":"tools","qr":"tools"}
 ACTION_EXTRA = {"study":[("❓ কুইজ","act:quiz")],
@@ -4671,7 +4798,8 @@ ACTION_EXTRA = {"study":[("❓ কুইজ","act:quiz")],
                 "story":[("✨ Prompt Maker","act:prompt")],
                 "prompt":[("📖 গল্প","act:story")],
                 "image":[("🍌 ছবির মডেল","imagemodels"),("🔤 ফন্ট","fonts")],
-                "flowvideo":[("🎟️ আমার Credits","flowcredits"),("🎁 আজকের ফ্রি ক্রেডিট","flowclaim")],
+                "flowvideo":[("🚀 Grok ভিডিও","grokvideo"),("🎟️ আমার Credits","flowcredits"),("🎁 আজকের ফ্রি ক্রেডিট","flowclaim")],
+                "grokvideo":[("🎬 Flow Video","flowvideo"),("🎟️ Credits","flowcredits")],
                 "vids":[("🎬 Flow Video","act:flowvideo"),("🎟️ Credits","flowcredits")],
                 "clip":[("🎬 Flow Video","act:flowvideo")],
                 "voice":[("🔊 ভয়েস মডেল","voice")],
@@ -5365,7 +5493,7 @@ def run_action(chat, action, arg):
     # Flow Video pays its own per-second credits; cartoon is charged
     # when the video actually renders; clip when a clip is made;
     # translate when a translation is produced.
-    if action not in ("cartoon", "flowvideo", "clip", "translate", "promo", "broadcast", "qr"):
+    if action not in ("cartoon", "flowvideo", "grokvideo", "clip", "translate", "promo", "broadcast", "qr"):
         if not charge_feature(chat, action):
             pending_action[chat] = (action, time.time()); return
     if action == "cartoon":
@@ -5383,6 +5511,8 @@ def run_action(chat, action, arg):
     elif action == "flowvideo":
         job = flow_jobs.get(chat) or {}
         send_flow_video(chat, prompt=arg, images=job.get("images") or None)
+    elif action == "grokvideo":
+        send_grok_video(chat, prompt=arg)
     elif action == "voice":
         first, _, rest = arg.partition(" ")
         model = VOICE_ALIASES.get(first.strip().lower())
@@ -5672,6 +5802,10 @@ def handle(msg):
             arg = re.sub(r"^/(?:clip|trim|editvideo)(?:@\w+)?\s*", "", text).strip()
             if not arg: set_pending(chat, "clip"); return
             run_action(chat, "clip", arg)
+        elif re.match(r"^/(?:grokvideo|grok-video)(?:@\w+)?(?:\s|$)", text):
+            prompt = re.sub(r"^/(?:grokvideo|grok-video)(?:@\w+)?\s*", "", text).strip()
+            if prompt: run_action(chat, "grokvideo", prompt)
+            else: set_pending(chat, "grokvideo")
         elif text.startswith(("/gemini", "/groq", "/grok", "/claude", "/expert", "/deepseek")):
             # Old language brains removed: every old provider command
             # now goes to the one Gemini brain, same-language gated.
@@ -5792,6 +5926,8 @@ def handle(msg):
                 send_text(chat, f"✅ ফ্রেম {len(frames_by_chat[chat])} যোগ হলো। আরও ছবি পাঠাও, শেষ হলে বাটনে চাপ দাও অথবা লেখো: শেষ",
                           reply_markup={"inline_keyboard": [[{"text": "🎬 ভিডিও বানাও", "callback_data": "makevideo"},
                                                               {"text": "❌ বাতিল", "callback_data": "act:cancel"}]]})
+            elif get_pending(chat) == "grokvideo":
+                send_grok_video(chat, prompt=photo_caption or "", image_data=data)
             elif get_pending(chat) == "flowvideo":
                 st = flow_settings(chat); mode = st["mode"]
                 if mode in ("frames", "ingredients"):
@@ -6084,6 +6220,8 @@ def handle_callback(cb):
         elif what in ("voice", "music", "text"):
             vids_set(chat, **{what: not st[what]})
         send_vids_menu(chat); return
+    if data == "grokvideo":
+        set_pending(chat, "grokvideo"); return
     if data in ("flowvideo", "video", "videomodels") or data.startswith("vidmodel:"):
         # Old video buttons now open Flow Video Studio.
         send_flow_menu(chat); return
@@ -6229,7 +6367,7 @@ def setup_bot_profile():
         cmds = [{"command": c, "description": d} for c, d in [
             ("start", "✨ শুরু করো — লগইন লাগবে না"), ("menu", "🌐 সব ফিচার"), ("image", "🍌 Nano Banana ছবি বানাও"), ("frames", "স্লাইডশো"),
             ("makevideo", "ভিডিও বানাও"), ("voice", "ভয়েস (male/female/…)"), ("voices", "ভয়েস মডেল বেছে নাও"), ("clone", "ভয়েস ক্লোন করো"), ("translate", "অনেক ভাষায় অনুবাদ"), ("languages", "অনুবাদের ভাষা বেছে নাও"),
-            ("imagemodels", "ছবির মডেল শুধু Nano Banana"), ("vids", "Vids সিন ভিডিও — দিনে সর্বোচ্চ ২০ (১২ ক্রেডিট)"), ("flowvideo", "Flow Video — Omni Flash (৫০ ক্রেডিট/দিন ফ্রি)"), ("credits", "ক্রেডিট ব্যালেন্স ও সব ফিচারের দাম"), ("claim", "প্রতিদিন ফ্রি ক্রেডিট (২০০ ফিচার + ৫০ Flow)"), ("clip", "ভিডিও এডিট/ক্লিপ (নিজের ভিডিও/YouTube)"), ("poster", "বাংলা ফন্টে পোস্টার"), ("fonts", "বাংলা ফন্ট বেছে নাও"), ("caption", "টাইটেল+হ্যাশট্যাগ"), ("script", "ভিডিও স্ক্রিপ্ট"), ("title", "টাইটেল"),
+            ("imagemodels", "ছবির মডেল শুধু Nano Banana"), ("vids", "Vids সিন ভিডিও — দিনে সর্বোচ্চ ২০ (১২ ক্রেডিট)"), ("flowvideo", "Flow Video — Omni Flash (৫০ ক্রেডিট/দিন ফ্রি)"), ("grokvideo", "Grok Imagine ভিডিও (xAI paid API key লাগবে)"), ("credits", "ক্রেডিট ব্যালেন্স ও সব ফিচারের দাম"), ("claim", "প্রতিদিন ফ্রি ক্রেডিট (২০০ ফিচার + ৫০ Flow)"), ("clip", "ভিডিও এডিট/ক্লিপ (নিজের ভিডিও/YouTube)"), ("poster", "বাংলা ফন্টে পোস্টার"), ("fonts", "বাংলা ফন্ট বেছে নাও"), ("caption", "টাইটেল+হ্যাশট্যাগ"), ("script", "ভিডিও স্ক্রিপ্ট"), ("title", "টাইটেল"),
             ("deepsearch", "Deep Search — গভীর অনুসন্ধান"), ("social", "নাম/Username সার্চ (ছবি থেকে নয়)"), ("hashtag", "হ্যাশট্যাগ (কপি+ডাউনলোড)"), ("keyword", "Keyword (কপি+ডাউনলোড)"), ("code", "Code (কপি+ডাউনলোড)"), ("prompt", "Prompt Maker — সুন্দর prompt বানাও"), ("story", "গল্প (কপি+ডাউনলোড)"), ("study", "পড়া বোঝাও"), ("quiz", "কুইজ"),
             ("cartoon", "2D কার্টুন ভিডিও (voice+skill ফাইল)"), ("skills", "আমার custom skills তালিকা"), ("gemini", "Gemini ব্রেইনে উত্তর (সব ভাষা)"), ("music", "গান বানাও (Lyria/লোকাল সুর)"), ("assets", "Assets — পয়েন্ট/রেফারেল/NFT"), ("tasks", "Task options মেনু"), ("nft", "Binance NFT প্যাকেজ+গাইড"),
             ("weather", "আবহাওয়া"), ("prayer", "নামাজের সময়"), ("remind", "রিমাইন্ডার"),
